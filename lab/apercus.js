@@ -51,5 +51,16 @@ const Apercu = (() => {
     return s;
   };
   [1, 2, 3, 4].forEach(n => S["desliza" + n] = desliza(n));
+  // Memory parlante : grille 3 × 4, une carte sélectionnée (bleu-vert), une paire d'Evo trouvée, micro rouge
+  S.memoria = () => {
+    let s = "";
+    for(let j = 0; j < 4; j++) for(let i = 0; i < 3; i++){
+      const x = 30 + i * 21, y = 4 + j * 16, k = j * 3 + i;
+      if(k === 1 || k === 8) s += carte(x, y, 18, 14, OKF, OK) + c(x + 9, y + 7.5, 4.5, "#F2B27A") + `<path d="M${x + 4.5} ${y + 8}q4.5 5 9 0v2.5q-4.5 3-9 0z" fill="#8B5CF6"/>`;
+      else if(k === 4) s += r(x, y, 18, 14, "#D2EEF1", 4, 'stroke="#1E8C9A" stroke-width="1.6"') + ligne(x + 4, y + 5, 10, "#3B3550", 2.5) + ligne(x + 5, y + 9, 8, T, 2);
+      else s += carte(x, y, 18, 14) + ligne(x + 4, y + 5, 10, "#3B3550", 2.5) + ligne(x + 5, y + 9, 8, T, 2);
+    }
+    return s + r(30, 72, 42, 12, W, 6) + ligne(35, 76.5, 26, T, 3) + c(84, 78, 7, R) + `<rect x="82.4" y="74" width="3.2" height="5.5" rx="1.6" fill="${W}"/>`;
+  };
   return nom => S[nom] ? `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${S[nom]()}</svg>` : "";
 })();
