@@ -39,6 +39,13 @@
   .bulle p{margin:0;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--violet-dark)}
   .bulle div{font-size:16px;font-weight:600;min-height:20px}
   .bulle.alerte{background:#FFF1DE}.bulle.alerte p{color:#A8620A}
+  /* compte à rebours avant que les cartes se referment : dans la bulle, jamais sur les images */
+  .bulle{position:relative}
+  .bulle.compte{padding-right:64px}
+  .chrono{display:none;position:absolute;right:8px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#E8962E;color:#fff;font-size:22px;font-weight:700;place-items:center}
+  .bulle.compte .chrono{display:grid}
+  .chrono.tic{animation:tic .3s ease-out}
+  @keyframes tic{from{transform:scale(1.25)}to{transform:scale(1)}}
   .bulle.ok{background:#E6F6EE}.bulle.ok p{color:#237A4F}
   .mic{position:relative;isolation:isolate;width:68px;height:68px;flex:none;border-radius:50%;background:var(--violet);box-shadow:0 5px 0 var(--violet-dark);display:grid;place-items:center;transition:background .2s}
   .mic svg{width:30px;height:30px}
@@ -64,7 +71,7 @@
   <p class="consigne"><svg viewBox="0 0 24 24" fill="none" stroke="#4A33B0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#4A33B0"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg>Pronuncia la palabra para voltear la carta</p>
   <div class="grille" id="grille"></div>
   <div class="bas">
-    <div class="bulle" id="bulle"><p id="b-t">TU TURNO</p><div id="b-x">Toca el micro y di una palabra</div></div>
+    <div class="bulle" id="bulle"><p id="b-t">TU TURNO</p><div id="b-x">Toca el micro y di una palabra</div><span class="chrono" id="chrono" aria-live="polite"></span></div>
     <button class="mic" id="mic" data-etat="pret" aria-label="Hablar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></button>
   </div>
   <p class="aide">Toca una carta para escucharla</p>
@@ -169,11 +176,17 @@ function selectionner(c){
       if(paires === 6) setTimeout(fin, 900);
     } else {
       [a, b].forEach(c => el(c).classList.add("faux"));
-      bulle("alerte", "NO SON IGUALES", "Recuerda dónde están y sigue");
+      bulle("alerte compte", "NO SON IGUALES", "Recuerda dónde están");
+      // compte à rebours 3, 2, 1, 0 (3 s et demie) avant de refermer
+      let n = 3; const tic = () => { const ch = $("chrono"); ch.textContent = n; ch.classList.remove("tic"); void ch.offsetWidth; ch.classList.add("tic"); };
+      tic();
+      const t = setInterval(() => { n--; if(n >= 0) tic(); if(n < 0) clearInterval(t); }, 1000);
       setTimeout(() => {
+        clearInterval(t);
         [a, b].forEach(c => el(c).classList.remove("retournee", "faux", "sel"));
         choisies = []; bloque = false;
-      }, 1500);
+        bulle("", "TU TURNO", "Toca el micro y di una palabra");
+      }, 3500);
     }
   }, 1350);
 }
