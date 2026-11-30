@@ -33,7 +33,6 @@
   .carte.trouvee .face{border:3px solid #3DBE7E}
   .carte.faux .face{border:3px solid #E8962E}
   .carte.trouvee .face::after{content:"";position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:#3DBE7E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat}
-  .face small{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;font-weight:600;color:var(--gray)}
   /* le micro, en bas */
   .bas{display:flex;align-items:center;gap:12px;margin-top:10px}
   .bulle{flex:1;min-height:52px;padding:8px 14px;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(60,40,140,.08);display:flex;flex-direction:column;justify-content:center}
@@ -76,7 +75,8 @@
 <script>
 // Memory parlante (étape Pratique) : 12 cartes, 6 paires d'images d'Evo cachées.
 // Sur le dos de chaque carte : un mot en français et sa traduction. Toucher une carte la fait ENTENDRE ;
-// la DIRE la sélectionne (fond bleu-vert, contour bleu). Deux cartes sélectionnées se retournent :
+// la DIRE la sélectionne (fond bleu-vert, contour bleu) ; le micro se relance alors seul pour la 2e carte.
+// Deux cartes sélectionnées se retournent :
 // même image d'Evo = paire trouvée (contour vert), sinon elles se referment.
 Lab.webAudio();   // sur iPhone, le lecteur <audio> rend le micro sourd après une reconnaissance
 const IMAGES = ["photo", "velo", "avion", "dort", "eiffel", "logo"].map(n => "../img/memoria/" + n + ".webp");
@@ -130,7 +130,7 @@ function start(){
   choisies = []; paires = 0; essais = 0; bloque = false;
   $("grille").innerHTML = cartes.map((c, i) => `<button class="carte" data-i="${i}" aria-label="${c.p.fr}">
       <div class="flip"><div class="dos"><i>${SPK}</i><b>${c.p.fr}</b><span>${c.p.es}</span></div>
-      <div class="face"><img src="${c.img}" alt="Evo"><small>${c.p.fr}</small></div></div></button>`).join("");
+      <div class="face"><img src="${c.img}" alt="Evo"></div></div></button>`).join("");
   $("paires").textContent = "Parejas 0 / 6";
   bulle("", "TU TURNO", "Toca el micro y di una palabra");
   $("ecran").style.display = "none";
@@ -151,8 +151,12 @@ function selectionner(c){
   if(choisies.includes(c)){ bulle("alerte", "YA LA ELEGISTE", "Di otra palabra"); return; }
   choisies.push(c); el(c).classList.add("sel");
   bulle("ok", "¡BIEN DICHO!", "« " + c.p.fr + " »");
-  Lab.play(c.p);                                   // on réentend la bonne prononciation
-  if(choisies.length < 2) return;
+  if(choisies.length < 2){
+    // on réentend la bonne prononciation, puis le micro se relance seul pour la 2e carte
+    Lab.playToEnd(c.p).then(() => { if(choisies.length === 1 && !bloque && fini) relancerSeul(); });
+    return;
+  }
+  Lab.play(c.p);
   bloque = true; essais++;
   const [a, b] = choisies;
   setTimeout(() => { el(a).classList.add("retournee"); el(b).classList.add("retournee"); }, 700);
@@ -210,7 +214,7 @@ function reco(){
   };
   return R;
 }
-const ecoute = () => { clearTimeout(tPrep); if(!fini && !voix) { etat("ecoute"); bulle("", "¡HABLA AHORA!", "Di la palabra de una carta"); } };
+const ecoute = () => { clearTimeout(tPrep); if(!fini && !voix) { etat("ecoute"); bulle("", "¡HABLA AHORA!", choisies.length === 1 ? "Ahora di la segunda carta" : "Di la palabra de una carta"); } };
 $("mic").onclick = () => {
   if(enCours && !fini) return terminer();
   if(bloque) return;
@@ -218,6 +222,12 @@ $("mic").onclick = () => {
   Lab.stop(); entendu = ""; alts = []; voix = false; relance = 0; journal = [];
   lancer();
 };
+// Relance automatique (sans toucher le micro) ; si le téléphone la refuse, on invite à toucher le micro
+function relancerSeul(){
+  if(!SR) return;
+  entendu = ""; alts = []; voix = false; relance = 0; journal = [];
+  try{ lancer(); }catch(e){ bulle("", "SEGUNDA CARTA", "Toca el micro y di otra palabra"); }
+}
 function lancer(){
   const r = reco(); fini = false; enCours = true; debut = Date.now(); etat("prep"); bulle("", "UN MOMENTO…", ""); diag(relance ? "relance" : "start");
   clearTimeout(tPrep); tPrep = setTimeout(ecoute, 1200);
