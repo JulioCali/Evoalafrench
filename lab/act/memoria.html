@@ -152,11 +152,10 @@ function selectionner(c){
   choisies.push(c); el(c).classList.add("sel");
   bulle("ok", "¡BIEN DICHO!", "« " + c.p.fr + " »");
   if(choisies.length < 2){
-    // on réentend la bonne prononciation, puis le micro se relance seul pour la 2e carte
-    Lab.playToEnd(c.p).then(() => { if(choisies.length === 1 && !bloque && fini) relancerSeul(); });
+    // le micro se relance seul pour la 2e carte (sans rejouer l'audio du mot)
+    setTimeout(() => { if(choisies.length === 1 && !bloque && fini) relancerSeul(); }, 350);
     return;
   }
-  Lab.play(c.p);
   bloque = true; essais++;
   const [a, b] = choisies;
   setTimeout(() => { el(a).classList.add("retournee"); el(b).classList.add("retournee"); }, 700);
