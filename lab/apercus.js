@@ -57,6 +57,12 @@ const Apercu = (() => {
     + r(14, 38, 92, 16, "#EFEDF5", 5) + [0, 1].map(i => r(18 + i * 24, 41, 20, 10, W, 3) + ligne(22 + i * 24, 44.5, 12, "#3B3550", 3)).join("")
     + [[14, 62, 22], [40, 62, 18], [62, 62, 26], [92, 62, 14], [24, 76, 26], [54, 76, 20], [78, 76, 20]].map(([x, y, w], i) => i === 0 || i === 2 ? r(x, y, w, 11, "#EFEDF5", 3) : carte(x, y, w, 11) + ligne(x + 4, y + 4, w - 8, "#3B3550", 3)).join("");
   // Traduce la frase : image + haut-parleur + phrase française, zone de réponse, tuiles en espagnol
+  S.clasifica = () => {
+    const A = "#3E9BD6", AF = "#E4F2FB", B = "#E0962A", BF = "#FDF0DB", puce = (x, y, w, rot) => `<g transform="rotate(${rot} ${x + w / 2} ${y + 6})">${carte(x, y, w, 12)}${ligne(x + 5, y + 4.5, w - 10, "#3B3550", 3)}</g>`;
+    return puce(14, 8, 30, -4) + puce(50, 6, 24, 3) + puce(80, 10, 26, -2) + r(30, 24, 26, 12, "#ECE9F4", 6, 'stroke="#D9D4E8" stroke-dasharray="2 2"') + puce(62, 25, 30, 2)
+      + r(8, 46, 50, 38, AF, 8, `stroke="${A}" stroke-width="1.4" stroke-dasharray="3 2"`) + r(62, 46, 50, 38, BF, 8, `stroke="${B}" stroke-width="1.4" stroke-dasharray="3 2"`)
+      + ligne(18, 56, 30, A) + ligne(72, 56, 30, B) + r(16, 68, 34, 9, W, 4.5) + r(70, 68, 22, 9, W, 4.5);
+  };
   S.traduce = () => img(38, 4, 22, 18) + c(72, 13, 8, M) + `<g transform="translate(72 13) scale(.7)"><path d="M-5 -3h3l4-3.5v13L-2 3h-3z" fill="${V}"/></g>` + ligne(34, 27, 52, "#3B3550", 4)
     + r(14, 36, 92, 16, "#EFEDF5", 5) + [0, 1].map(i => r(18 + i * 24, 39, 20, 10, W, 3) + ligne(22 + i * 24, 42.5, 12, V, 3)).join("")
     + [[14, 60, 22], [40, 60, 18], [62, 60, 26], [92, 60, 14], [24, 74, 26], [54, 74, 20], [78, 74, 20]].map(([x, y, w], i) => i === 0 || i === 2 ? r(x, y, w, 11, "#EFEDF5", 3) : carte(x, y, w, 11) + ligne(x + 4, y + 4, w - 8, V, 3)).join("");
