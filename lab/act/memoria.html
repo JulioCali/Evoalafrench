@@ -39,10 +39,10 @@
   .bulle p{margin:0;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--violet-dark)}
   .bulle div{font-size:16px;font-weight:600;min-height:20px}
   .bulle.alerte{background:#FFF1DE}.bulle.alerte p{color:#A8620A}
-  /* compte à rebours avant que les cartes se referment : dans la bulle, jamais sur les images */
+  /* compte à rebours du début (cartes montrées) : dans la bulle, jamais sur les images */
   .bulle{position:relative}
   .bulle.compte{padding-right:64px}
-  .chrono{display:none;position:absolute;right:8px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#E8962E;color:#fff;font-size:22px;font-weight:700;place-items:center}
+  .chrono{display:none;position:absolute;right:8px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--violet);color:#fff;font-size:22px;font-weight:700;place-items:center}
   .bulle.compte .chrono{display:grid}
   .chrono.tic{animation:tic .3s ease-out}
   @keyframes tic{from{transform:scale(1.25)}to{transform:scale(1)}}
@@ -139,8 +139,23 @@ function start(){
       <div class="flip"><div class="dos"><i>${SPK}</i><b>${c.p.fr}</b><span>${c.p.es}</span></div>
       <div class="face"><img src="${c.img}" alt="Evo"></div></div></button>`).join("");
   $("paires").textContent = "Parejas 0 / 6";
-  bulle("", "TU TURNO", "Toca el micro y di una palabra");
   $("ecran").style.display = "none";
+  apercu();
+}
+// Début de partie : toutes les images d'Evo se montrent 3 s et demie (compte à rebours 3, 2, 1, 0 dans la bulle,
+// jamais sur les images), puis les cartes se retournent côté mot. Le micro attend la fin.
+function apercu(){
+  bloque = true;
+  [...$("grille").children].forEach(b => b.classList.add("retournee"));
+  bulle("compte", "MEMORIZA", "Recuerda dónde están");
+  let n = 3; const tic = () => { const ch = $("chrono"); ch.textContent = n; ch.classList.remove("tic"); void ch.offsetWidth; ch.classList.add("tic"); };
+  tic();
+  const t = setInterval(() => { n--; if(n >= 0) tic(); if(n <= 0) clearInterval(t); }, 1000);
+  setTimeout(() => {
+    [...$("grille").children].forEach(b => b.classList.remove("retournee"));
+    bloque = false;
+    bulle("", "TU TURNO", "Toca el micro y di una palabra");
+  }, 3500);
 }
 const el = c => $("grille").children[cartes.indexOf(c)];
 function bulle(type, titre, texte){ $("bulle").className = "bulle " + type; $("b-t").textContent = titre; $("b-x").textContent = texte; }
@@ -176,17 +191,12 @@ function selectionner(c){
       if(paires === 6) setTimeout(fin, 900);
     } else {
       [a, b].forEach(c => el(c).classList.add("faux"));
-      bulle("alerte compte", "NO SON IGUALES", "Recuerda dónde están");
-      // compte à rebours 3, 2, 1, 0 (3 s et demie) avant de refermer
-      let n = 3; const tic = () => { const ch = $("chrono"); ch.textContent = n; ch.classList.remove("tic"); void ch.offsetWidth; ch.classList.add("tic"); };
-      tic();
-      const t = setInterval(() => { n--; if(n >= 0) tic(); if(n < 0) clearInterval(t); }, 1000);
+      bulle("alerte", "NO SON IGUALES", "Recuerda dónde están y sigue");
       setTimeout(() => {
-        clearInterval(t);
         [a, b].forEach(c => el(c).classList.remove("retournee", "faux", "sel"));
         choisies = []; bloque = false;
         bulle("", "TU TURNO", "Toca el micro y di una palabra");
-      }, 3500);
+      }, 1500);
     }
   }, 1350);
 }
