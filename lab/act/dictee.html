@@ -14,6 +14,7 @@
   .gros.on{animation:pulse 1s infinite}
   .lent{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #E3E0EC;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--violet-dark);line-height:1.1}
   .lent.on{background:var(--lav)}
+  .lent[hidden]{display:none}
   /* zone de réponse et tuiles (comme Memoriza y escribe, mode phrase) */
   .rep{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:58px;margin:22px 0 6px;padding:8px 58px 8px 10px;border-radius:14px;background:#EFEDF5}
   .rep .mot{padding:8px 12px;border-radius:10px;background:#fff;font-size:17px;font-weight:600;box-shadow:0 2px 0 #DDD8EC}
@@ -54,6 +55,13 @@
 // Dictado (étape Pratique) : on entend une phrase en français (sans la voir), on la reconstruit avec des tuiles
 // de mots en français, puis « Comprobar ». Deux mots pièges au plus, pris dans une phrase proche du même thème.
 // Correction : ce qui a été écrit, erreurs en rouge, la bonne phrase et sa traduction ; réessayer ou continuer.
+// Variante « Traduce la frase » (?mode=traduce, étape Compréhension) : la phrase française est affichée avec son
+// image et son audio, on la traduit avec des tuiles en ESPAGNOL. Le dictado (par défaut) reste en français.
+const TRAD = new URLSearchParams(location.search).get("mode") === "traduce";
+const CLE = TRAD ? "es" : "fr";                     // la langue des tuiles
+const TITRE = TRAD ? "Traduce la frase" : "Dictado";
+document.title = TITRE + " · Laboratorio Evoala";
+document.querySelector(".top .tag").href = "../grille.html?act=" + encodeURIComponent(TITRE);
 const N = 8; let demarre = false, theme = "", list = [], k = 0, score = 0, essai = 0, fini = false, tuiles = [], pris = [], mots = [];
 const $ = id => document.getElementById(id);
 const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="#4A33B0" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -73,15 +81,16 @@ function decouper(fr){
   return t;
 }
 const colle = (items, ms) => items.map((h, i) => h + (/['’]$/.test(ms[i]) ? "" : " ")).join("").trim();
-const ok = p => p.fr && p.es && p.audio && !/…|\.\.\.|\d/.test(p.fr) && decouper(p.fr).length >= 3 && decouper(p.fr).length <= 8;   // une vraie phrase : 3 à 8 mots
+const ok = p => p.fr && p.es && p.audio && !/…|\.\.\.|\d/.test(p.fr + p.es) && !/\//.test(p.es)
+  && decouper(p[CLE]).length >= (TRAD ? 2 : 3) && decouper(p[CLE]).length <= 8 && (!TRAD || p.icon);   // dictado : 3 à 8 mots
 
 // Mots pièges : ceux d'une phrase proche du même thème (mêmes mots en commun, même longueur), absents de la bonne
 function pieges(p){
-  const mp = decouper(p.fr).map(norm), cands = Lab.voisins(p, 15, x => ok(x) && x.fr !== p.fr);
-  const note = x => { const mx = decouper(x.fr).map(norm); return mx.filter(w => mp.includes(w)).length * 3 - Math.abs(mx.length - mp.length) * 2; };
+  const mp = decouper(p[CLE]).map(norm), cands = Lab.voisins(p, 15, x => ok(x) && x[CLE] !== p[CLE]);
+  const note = x => { const mx = decouper(x[CLE]).map(norm); return mx.filter(w => mp.includes(w)).length * 3 - Math.abs(mx.length - mp.length) * 2; };
   const out = [];
   for(const x of cands.sort((a, b) => note(b) - note(a)))
-    for(const w of decouper(x.fr)) if(out.length < 2 && !mp.includes(norm(w)) && !out.some(o => norm(o) === norm(w))) out.push(w);
+    for(const w of decouper(x[CLE])) if(out.length < 2 && !mp.includes(norm(w)) && !out.some(o => norm(o) === norm(w))) out.push(w);
   return out;
 }
 
@@ -98,11 +107,16 @@ function ask(){
     $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${score} / ${list.length}</h2><p class="muted">${score === list.length ? "¡Perfecto!" : "¡Sigue practicando!"}</p><button class="btn" onclick="start()">Otra vez</button></div>`;
     return;
   }
-  const p = list[k]; mots = decouper(p.fr);
+  const p = list[k]; mots = decouper(p[CLE]);
   if(!essai) list[k].tuiles = Lab.shuffle([...mots, ...pieges(p)]);
   tuiles = list[k].tuiles; pris = [];
-  $("zone").innerHTML = `<div class="titre">Escribe lo que escuchas</div>
-    <div class="ecoute"><button class="gros" id="spk" aria-label="Escuchar otra vez">${SPK}</button><button class="lent" id="lent" aria-label="Escuchar más lento">más<br>lento</button></div>
+  const haut = TRAD
+    ? `<div class="titre">Traduce la frase</div>
+       <div class="ecoute" style="gap:14px">${Lab.icon(p, 96)}<button class="gros" id="spk" aria-label="Escuchar otra vez" style="width:64px;height:64px;box-shadow:0 4px 0 #A99BE4">${SPK.replace('<svg', '<svg style="width:30px;height:30px"')}</button><button class="lent" id="lent" aria-label="Escuchar más lento" hidden>más<br>lento</button></div>
+       <p style="margin:10px 0 0;text-align:center;font-size:21px;font-weight:600">${p.fr}</p>`
+    : `<div class="titre">Escribe lo que escuchas</div>
+       <div class="ecoute"><button class="gros" id="spk" aria-label="Escuchar otra vez">${SPK}</button><button class="lent" id="lent" aria-label="Escuchar más lento">más<br>lento</button></div>`;
+  $("zone").innerHTML = `${haut}
     <div class="rep" id="rep"></div>
     <div class="tuiles" id="tuiles">${tuiles.map((t, i) => `<button class="tuile" data-i="${i}">${t}</button>`).join("")}</div>
     <button class="okb" id="ok" disabled>Comprobar</button>`;
@@ -134,7 +148,8 @@ function verifier(){
   fini = true;
   const p = list[k], e = pris.map(i => tuiles[i]);
   const juste = e.join(" ").toLowerCase() === mots.join(" ").toLowerCase();
-  if(juste){ if(!essai) score++; ouvrir("bien", "¡Excelente!", `« ${p.fr} »<br><span class="trad">${p.es}</span>`); }
+  if(juste){ if(!essai) score++; ouvrir("bien", "¡Excelente!", TRAD ? `« ${p.fr} »<br><b>${p.es}</b>` : `« ${p.fr} »<br><span class="trad">${p.es}</span>`); }
+  else if(TRAD) ouvrir("presque", "¡Casi!", `Escribiste: « ${colle(diff(e, mots), e)} »<br>« ${p.fr} » quiere decir:<br><b>${p.es}</b>`, true);
   else ouvrir("presque", "¡Casi!", `Escribiste: « ${colle(diff(e, mots), e)} »<br>Se escribe: « ${p.fr} »<br><span class="trad">${p.es}</span>`, true);
   Lab.play(p);
 }
@@ -165,8 +180,8 @@ function fermer(){ $("sheet").className = "sheet"; }
 
 // Premier écran : un toucher pour commencer (débloque l'audio sur iPhone)
 function accueil(){
-  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>Dictado</h2>
-    <p class="muted">Escucha la frase en francés y escríbela con las palabras.</p>
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${TITRE}</h2>
+    <p class="muted">${TRAD ? "Lee y escucha la frase en francés, y tradúcela con las palabras en español." : "Escucha la frase en francés y escríbela con las palabras."}</p>
     <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">Empezar</button></div>`;
   Lab.themeSelect($("theme"), v => { theme = v; }); $("theme").value = theme;
   $("go").onclick = start;

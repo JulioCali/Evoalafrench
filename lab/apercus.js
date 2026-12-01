@@ -56,6 +56,10 @@ const Apercu = (() => {
   S.dictee = () => c(60, 18, 13, M) + `<g transform="translate(60 18) scale(1.15)"><path d="M-5 -3h3l4-3.5v13L-2 3h-3z" fill="${V}"/><path d="M4.5 -3.5a5 5 0 0 1 0 7" stroke="${V}" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`
     + r(14, 38, 92, 16, "#EFEDF5", 5) + [0, 1].map(i => r(18 + i * 24, 41, 20, 10, W, 3) + ligne(22 + i * 24, 44.5, 12, "#3B3550", 3)).join("")
     + [[14, 62, 22], [40, 62, 18], [62, 62, 26], [92, 62, 14], [24, 76, 26], [54, 76, 20], [78, 76, 20]].map(([x, y, w], i) => i === 0 || i === 2 ? r(x, y, w, 11, "#EFEDF5", 3) : carte(x, y, w, 11) + ligne(x + 4, y + 4, w - 8, "#3B3550", 3)).join("");
+  // Traduce la frase : image + haut-parleur + phrase française, zone de réponse, tuiles en espagnol
+  S.traduce = () => img(38, 4, 22, 18) + c(72, 13, 8, M) + `<g transform="translate(72 13) scale(.7)"><path d="M-5 -3h3l4-3.5v13L-2 3h-3z" fill="${V}"/></g>` + ligne(34, 27, 52, "#3B3550", 4)
+    + r(14, 36, 92, 16, "#EFEDF5", 5) + [0, 1].map(i => r(18 + i * 24, 39, 20, 10, W, 3) + ligne(22 + i * 24, 42.5, 12, V, 3)).join("")
+    + [[14, 60, 22], [40, 60, 18], [62, 60, 26], [92, 60, 14], [24, 74, 26], [54, 74, 20], [78, 74, 20]].map(([x, y, w], i) => i === 0 || i === 2 ? r(x, y, w, 11, "#EFEDF5", 3) : carte(x, y, w, 11) + ligne(x + 4, y + 4, w - 8, V, 3)).join("");
   // version 4 paires : grille 2 × 4
   S.memoria4 = () => {
     let s = "";
