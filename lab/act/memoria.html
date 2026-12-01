@@ -80,13 +80,20 @@
 <div class="ecran" id="ecran"></div>
 <script src="../lab.js"></script>
 <script>
-// Memory parlante (étape Pratique) : 12 cartes, 6 paires d'images d'Evo cachées.
+// Memory parlante (étape Pratique) : 12 cartes, 6 paires d'images d'Evo cachées (ou 8 cartes, 4 paires, avec ?paires=4).
 // Sur le dos de chaque carte : un mot en français et sa traduction. Toucher une carte la fait ENTENDRE ;
 // la DIRE la sélectionne (fond bleu-vert, contour bleu) ; le micro se relance alors seul pour la 2e carte.
 // Deux cartes sélectionnées se retournent :
 // même image d'Evo = paire trouvée (contour vert), sinon elles se referment.
 Lab.webAudio();   // sur iPhone, le lecteur <audio> rend le micro sourd après une reconnaissance
-const IMAGES = ["photo", "velo", "baguette", "dort", "eiffel", "logo"].map(n => "../img/memoria/" + n + ".webp?v=3");
+const TOUTES = ["photo", "velo", "baguette", "dort", "eiffel", "logo"].map(n => "../img/memoria/" + n + ".webp?v=3");
+// Nombre de paires : 6 (12 cartes, 3 colonnes) ou 4 avec ?paires=4 (8 cartes, 2 colonnes)
+const NP = new URLSearchParams(location.search).get("paires") === "4" ? 4 : 6, NC = NP * 2;
+const TITRE = NP === 4 ? "Memory parlante · 4 parejas" : "Memory parlante";
+let IMAGES = TOUTES;
+document.title = TITRE + " · Laboratorio Evoala";
+document.querySelector(".entete .tag").href = "../grille.html?act=" + encodeURIComponent(TITRE);
+if(NP === 4) document.getElementById("grille").style.gridTemplateColumns = "repeat(2,minmax(0,1fr))";
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const $ = id => document.getElementById(id);
 const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="#4A33B0" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -104,7 +111,25 @@ function ressemblance(a, b){
 }
 const HOMO = [["et","est","ai","es","e"],["a","as","ah"],["la","las"],["son","sont"],["on","ont"],["mes","mais","mai","met","mets"],["ce","se"],["cest","ces","ses","sest","sait","sais"],["vert","verre","vers","ver"],["un","hein"]];
 const memeMot = (c, d) => c === d || HOMO.some(g => g.includes(c) && g.includes(d)) || (c.length >= 4 && ressemblance(c, d) >= 0.75);
+// Nombres : la reconnaissance vocale écrit souvent les nombres en chiffres (« 41 » pour « quarante et un »).
+// On lit la valeur d'un nombre écrit en lettres, pour accepter aussi la réponse en chiffres.
+const NOMBRES = { zero:0, un:1, une:1, deux:2, trois:3, quatre:4, cinq:5, six:6, sept:7, huit:8, neuf:9, dix:10, onze:11, douze:12, treize:13, quatorze:14, quinze:15, seize:16, vingt:20, vingts:20, trente:30, quarante:40, cinquante:50, soixante:60 };
+function valeurNombre(fr){
+  const t = norm(fr.replace(/-/g, " ")).split(" ").filter(Boolean);
+  if(!t.length) return null;
+  let total = 0, dernier = 0;
+  for(const m of t){
+    if(m === "et") continue;
+    if(m === "cent" || m === "cents"){ total = (total - dernier) + (dernier || 1) * 100; dernier = 0; continue; }
+    if(!(m in NOMBRES)) return null;                       // un mot qui n'est pas un nombre : ce n'est pas un nombre
+    if((m === "vingt" || m === "vingts") && dernier === 4){ total += 76; dernier = 80; continue; }   // quatre-vingt = 80
+    total += NOMBRES[m]; dernier = NOMBRES[m];
+  }
+  return total;
+}
+const chiffresDits = texte => (texte.match(/\d+/g) || []).map(Number);
 function correspond(texte, fr){
+  const v = valeurNombre(fr); if(v !== null && chiffresDits(texte).includes(v)) return true;
   const cible = norm(fr).split(" ").filter(Boolean), dit = norm(texte).split(" ").filter(Boolean);
   let j = 0;
   for(const m of cible){
@@ -124,21 +149,22 @@ function carteDite(texte){
 function start(){
   const court = p => p.fr && p.es && p.audio && !/…|\.\.\./.test(p.fr) && norm(p.fr).split(" ").length <= 3 && p.es.length <= 24;
   let pool = Lab.phrases(theme).filter(court);
-  if(pool.length < 12) pool = Lab.phrases("").filter(court);
+  if(pool.length < NC) pool = Lab.phrases("").filter(court);
   const pris = [];
   for(const p of pool){
     const n = norm(p.fr);
     // pas deux mots qui se confondent à l'oral (l'un contenu dans l'autre)
     if(pris.some(q => { const m = norm(q.fr); return m === n || m.includes(n) || n.includes(m); })) continue;
-    pris.push(p); if(pris.length === 12) break;
+    pris.push(p); if(pris.length === NC) break;
   }
+  IMAGES = Lab.shuffle([...TOUTES]).slice(0, NP);
   const imgs = Lab.shuffle([...IMAGES, ...IMAGES]);
   cartes = pris.map((p, i) => ({ p, img: imgs[i], trouvee: false }));
   choisies = []; paires = 0; essais = 0; bloque = false;
   $("grille").innerHTML = cartes.map((c, i) => `<button class="carte" data-i="${i}" aria-label="${c.p.fr}">
       <div class="flip"><div class="dos"><i>${SPK}</i><b>${c.p.fr}</b><span>${c.p.es}</span></div>
       <div class="face"><img src="${c.img}" alt="Evo"></div></div></button>`).join("");
-  $("paires").textContent = "Parejas 0 / 6";
+  $("paires").textContent = `Parejas 0 / ${NP}`;
   $("ecran").style.display = "none";
   apercu();
 }
@@ -185,10 +211,10 @@ function selectionner(c){
     if(a.img === b.img){
       a.trouvee = b.trouvee = true; paires++;
       [a, b].forEach(c => { el(c).classList.remove("sel"); el(c).classList.add("trouvee"); });
-      $("paires").textContent = `Parejas ${paires} / 6`;
-      bulle("ok", "¡PAREJA!", paires === 6 ? "¡Encontraste todas!" : "Sigue: di otra palabra");
+      $("paires").textContent = `Parejas ${paires} / ${NP}`;
+      bulle("ok", "¡PAREJA!", paires === NP ? "¡Encontraste todas!" : "Sigue: di otra palabra");
       choisies = []; bloque = false;
-      if(paires === 6) setTimeout(fin, 900);
+      if(paires === NP) setTimeout(fin, 900);
     } else {
       [a, b].forEach(c => el(c).classList.add("faux"));
       bulle("alerte", "NO SON IGUALES", "Recuerda dónde están y sigue");
@@ -275,8 +301,8 @@ function arreter(){
 // Écrans de début et de fin
 function accueil(){
   $("ecran").style.display = "grid";
-  $("ecran").innerHTML = `<div class="card end"><h2>Memory parlante</h2>
-    <div class="apercu">${IMAGES.map(s => `<img src="${s}" alt="">`).join("")}</div>
+  $("ecran").innerHTML = `<div class="card end"><h2>${TITRE}</h2>
+    <div class="apercu">${TOUTES.map(s => `<img src="${s}" alt="">`).join("")}</div>
     <p class="muted">Encuentra las parejas de Evo. Para voltear una carta, <b>pronuncia</b> la palabra escrita en ella.</p>
     <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">Empezar</button></div>`;
   Lab.themeSelect($("theme"), v => { theme = v; }); $("theme").value = theme;
@@ -285,7 +311,7 @@ function accueil(){
 function fin(){
   $("ecran").style.display = "grid";
   $("ecran").innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt=""><h2>¡Bravo!</h2>
-    <p class="muted">Encontraste las 6 parejas en ${essais} intentos.</p><button class="btn" id="otra">Otra vez</button></div>`;
+    <p class="muted">Encontraste las ${NP} parejas en ${essais} intentos.</p><button class="btn" id="otra">Otra vez</button></div>`;
   $("otra").onclick = accueil;
 }
 Lab.load().then(accueil);

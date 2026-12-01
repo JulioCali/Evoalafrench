@@ -32,5 +32,6 @@ const ACTS = [
   { href: "act/desliza.html?nivel=2", etape: "comprehension", em: "👆", title: "Desliza · Traducción y audio", desc: "La palabra, su imagen y su traducción: ¿el audio corresponde? Desliza sí o no.", apercu: "desliza2", status: "proto" },
   { href: "act/desliza.html?nivel=3", etape: "memorisation", em: "👆", title: "Desliza · Palabra, imagen y audio", desc: "La palabra y su imagen, sin traducción: ¿el audio corresponde? Desliza sí o no.", apercu: "desliza3", status: "proto" },
   { href: "act/desliza.html?nivel=4", etape: "memorisation", em: "👆", title: "Desliza · Solo audio", desc: "Solo el audio y una traducción: ¿es lo que oyes? Desliza sí o no.", apercu: "desliza4", status: "proto" },
-  { href: "act/memoria.html", etape: "pratique", em: "🗣️", title: "Memory parlante", desc: "Encuentra las parejas de Evo: para voltear una carta, pronuncia la palabra escrita en ella.", apercu: "memoria", status: "proto" }
+  { href: "act/memoria.html", etape: "pratique", em: "🗣️", title: "Memory parlante", desc: "Encuentra las parejas de Evo: para voltear una carta, pronuncia la palabra escrita en ella.", apercu: "memoria", status: "proto" },
+  { href: "act/memoria.html?paires=4", etape: "pratique", em: "🗣️", title: "Memory parlante · 4 parejas", desc: "La misma actividad, más corta: 8 cartas y 4 parejas de Evo.", apercu: "memoria4", status: "proto" }
 ];

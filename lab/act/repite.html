@@ -213,7 +213,25 @@ function memeMot(cible, dit){
   if(HOMO.some(g => g.includes(cible) && g.includes(dit))) return true;
   return cible.length >= 4 && ressemblance(cible, dit) >= 0.75;   // « bonjour » ≠ « bonsoir »
 }
+// Nombres : la reconnaissance vocale écrit souvent les nombres en chiffres (« 41 » pour « quarante et un »).
+// On lit la valeur d'un nombre écrit en lettres, pour accepter aussi la réponse en chiffres.
+const NOMBRES = { zero:0, un:1, une:1, deux:2, trois:3, quatre:4, cinq:5, six:6, sept:7, huit:8, neuf:9, dix:10, onze:11, douze:12, treize:13, quatorze:14, quinze:15, seize:16, vingt:20, vingts:20, trente:30, quarante:40, cinquante:50, soixante:60 };
+function valeurNombre(fr){
+  const t = norm(fr.replace(/-/g, " ")).split(" ").filter(Boolean);
+  if(!t.length) return null;
+  let total = 0, dernier = 0;
+  for(const m of t){
+    if(m === "et") continue;
+    if(m === "cent" || m === "cents"){ total = (total - dernier) + (dernier || 1) * 100; dernier = 0; continue; }
+    if(!(m in NOMBRES)) return null;                       // un mot qui n'est pas un nombre : ce n'est pas un nombre
+    if((m === "vingt" || m === "vingts") && dernier === 4){ total += 76; dernier = 80; continue; }   // quatre-vingt = 80
+    total += NOMBRES[m]; dernier = NOMBRES[m];
+  }
+  return total;
+}
+const chiffresDits = texte => (texte.match(/\d+/g) || []).map(Number);
 function evaluer(texte){
+  const v = valeurNombre(list[k].fr); if(v !== null && chiffresDits(texte).includes(v)) return { manque: [], ok: true };
   const cible = norm(list[k].fr).split(" ").filter(Boolean), dit = norm(texte).split(" ").filter(Boolean);
   let j = 0; const manque = [];
   // un mot élidé (« dorange » pour « d'orange ») peut avoir été entendu en deux morceaux (« d orange »)
