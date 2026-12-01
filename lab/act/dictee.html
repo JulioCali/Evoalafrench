@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lab Evoala"><meta name="theme-color" content="#6C4FE0">
+<title>Dictado · Laboratorio Evoala</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+  .wrap{padding-bottom:200px}
+  .titre{font-size:22px;font-weight:600;color:var(--violet);margin:6px 0 10px}
+  .ecoute{display:flex;justify-content:center;align-items:center;gap:18px;margin:14px 0 6px}
+  .gros{width:124px;height:124px;border-radius:50%;background:#C4BAF4;box-shadow:0 6px 0 #A99BE4;display:grid;place-items:center;transition:transform .1s}
+  .gros:active{transform:translateY(4px);box-shadow:0 2px 0 #A99BE4}
+  .gros svg{width:56px;height:56px;fill:#4A33B0}
+  .gros.on{animation:pulse 1s infinite}
+  .lent{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #E3E0EC;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--violet-dark);line-height:1.1}
+  .lent.on{background:var(--lav)}
+  /* zone de réponse et tuiles (comme Memoriza y escribe, mode phrase) */
+  .rep{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:58px;margin:22px 0 6px;padding:8px 58px 8px 10px;border-radius:14px;background:#EFEDF5}
+  .rep .mot{padding:8px 12px;border-radius:10px;background:#fff;font-size:17px;font-weight:600;box-shadow:0 2px 0 #DDD8EC}
+  .rep .vide{color:#A9A4BC;font-size:14px;padding-left:4px}
+  .efface{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:46px;height:42px;border-radius:10px;background:#fff;display:grid;place-items:center;box-shadow:0 2px 0 #DDD8EC}
+  .efface svg{width:24px;height:24px;fill:none;stroke:var(--violet-dark);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .efface:disabled{opacity:.35;box-shadow:none}
+  .tuiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+  .tuile{min-width:46px;height:50px;padding:0 14px;border-radius:12px;background:#fff;border:1.5px solid #E3E0EC;box-shadow:0 3px 0 #E3E0EC;font-size:18px;font-weight:600;transition:transform .08s}
+  .tuile:active{transform:translateY(2px);box-shadow:0 1px 0 #E3E0EC}
+  .tuile.prise{background:#EFEDF5;border-color:transparent;box-shadow:none;color:transparent;pointer-events:none}
+  /* panneau de résultat */
+  .sheet{position:fixed;left:0;right:0;bottom:0;padding:22px 20px max(22px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;text-align:center;transform:translateY(110%);transition:transform .3s ease-out;z-index:5}
+  .sheet.on{transform:none}
+  .sheet .in{max-width:720px;margin:0 auto}
+  .sheet .tt{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+  .sheet .tt img{width:52px;margin-top:-34px}
+  .sheet h3{margin:0;font-size:24px;font-weight:700}
+  .sheet p{margin:0 0 14px;font-size:16px;line-height:1.6}
+  .sheet p b.err{color:var(--red);text-decoration:underline}
+  .sheet p .trad{color:var(--gray)}
+  .sheet .okb{margin-top:6px}
+  .sheet .alt[hidden]{display:none}
+  .sheet .alt{display:block;width:100%;margin-top:12px;font-weight:600;color:#8A7F6A;font-size:15px;padding:6px}
+  .sheet.bien{background:#D3EFB8}.sheet.bien h3{color:#3E8E1F}.sheet.bien .okb{background:#7BC94A;box-shadow:0 4px 0 #5DA532}
+  .sheet.presque{background:#FFE7C2}.sheet.presque h3{color:#A8620A}.sheet.presque .okb{background:#E8962E;box-shadow:0 4px 0 #C27716}
+  @keyframes pulse{0%,100%{box-shadow:0 6px 0 #A99BE4,0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 6px 0 #A99BE4,0 0 0 12px rgba(108,79,224,0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../" aria-label="Volver">‹</a><div class="prog" style="flex:1;margin:0"><i id="bar"></i></div><a class="tag" href="../grille.html?act=Dictado" style="text-decoration:none">📋</a></div>
+  <div id="zone"></div>
+</div>
+<div class="sheet" id="sheet"><div class="in"><div class="tt"><img id="sh-evo" src="/img/ui/evo-happy.png" alt=""><h3 id="sh-t"></h3></div><p id="sh-p"></p><button class="okb" id="sh-ok">Continuar</button><button class="alt" id="sh-alt" hidden>Continuar</button></div></div>
+<script src="../lab.js"></script>
+<script>
+// Dictado (étape Pratique) : on entend une phrase en français (sans la voir), on la reconstruit avec des tuiles
+// de mots en français, puis « Comprobar ». Deux mots pièges au plus, pris dans une phrase proche du même thème.
+// Correction : ce qui a été écrit, erreurs en rouge, la bonne phrase et sa traduction ; réessayer ou continuer.
+const N = 8; let demarre = false, theme = "", list = [], k = 0, score = 0, essai = 0, fini = false, tuiles = [], pris = [], mots = [];
+const $ = id => document.getElementById(id);
+const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="#4A33B0" stroke-width="2" stroke-linecap="round"/></svg>';
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+
+// Découpe en mots : ponctuation finale retirée, élisions en deux tuiles (« n'ai » → « n' » + « ai »),
+// 1er mot en minuscule pour que sa majuscule ne trahisse pas sa place
+function elision(w){
+  if(/^(aujourd|quelqu|presqu|prud)['’]/i.test(w)) return [w];
+  const m = w.match(/^([a-zàâçéèêëîïôûù]{1,6}['’])(.+)$/i);
+  return m ? [m[1], ...elision(m[2])] : [w];
+}
+function decouper(fr){
+  const corps = fr.replace(/\s*[?!.¿¡…]+\s*$/, "").replace(/^\s*[¿¡]/, "").trim();
+  const t = corps.split(/\s+/).flatMap(elision);
+  if(t.length) t[0] = t[0][0].toLowerCase() + t[0].slice(1);
+  return t;
+}
+const colle = (items, ms) => items.map((h, i) => h + (/['’]$/.test(ms[i]) ? "" : " ")).join("").trim();
+const ok = p => p.fr && p.es && p.audio && !/…|\.\.\.|\d/.test(p.fr) && decouper(p.fr).length >= 3 && decouper(p.fr).length <= 8;   // une vraie phrase : 3 à 8 mots
+
+// Mots pièges : ceux d'une phrase proche du même thème (mêmes mots en commun, même longueur), absents de la bonne
+function pieges(p){
+  const mp = decouper(p.fr).map(norm), cands = Lab.voisins(p, 15, x => ok(x) && x.fr !== p.fr);
+  const note = x => { const mx = decouper(x.fr).map(norm); return mx.filter(w => mp.includes(w)).length * 3 - Math.abs(mx.length - mp.length) * 2; };
+  const out = [];
+  for(const x of cands.sort((a, b) => note(b) - note(a)))
+    for(const w of decouper(x.fr)) if(out.length < 2 && !mp.includes(norm(w)) && !out.some(o => norm(o) === norm(w))) out.push(w);
+  return out;
+}
+
+function start(){
+  demarre = true;
+  let pool = Lab.phrases(theme).filter(ok);
+  if(pool.length < 4) pool = Lab.phrases("").filter(ok);
+  list = pool.slice(0, N); k = 0; score = 0; essai = 0; ask();
+}
+function ask(){
+  fermer(); fini = false;
+  $("bar").style.width = (k / list.length * 100) + "%";
+  if(k >= list.length){
+    $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${score} / ${list.length}</h2><p class="muted">${score === list.length ? "¡Perfecto!" : "¡Sigue practicando!"}</p><button class="btn" onclick="start()">Otra vez</button></div>`;
+    return;
+  }
+  const p = list[k]; mots = decouper(p.fr);
+  if(!essai) list[k].tuiles = Lab.shuffle([...mots, ...pieges(p)]);
+  tuiles = list[k].tuiles; pris = [];
+  $("zone").innerHTML = `<div class="titre">Escribe lo que escuchas</div>
+    <div class="ecoute"><button class="gros" id="spk" aria-label="Escuchar otra vez">${SPK}</button><button class="lent" id="lent" aria-label="Escuchar más lento">más<br>lento</button></div>
+    <div class="rep" id="rep"></div>
+    <div class="tuiles" id="tuiles">${tuiles.map((t, i) => `<button class="tuile" data-i="${i}">${t}</button>`).join("")}</div>
+    <button class="okb" id="ok" disabled>Comprobar</button>`;
+  $("spk").onclick = () => ecouter(1);
+  $("lent").onclick = () => ecouter(.75);
+  $("tuiles").onclick = e => { const b = e.target.closest(".tuile"); if(!b || fini) return; pris.push(+b.dataset.i); majRep(); };
+  $("rep").onclick = e => { const b = e.target.closest("[data-j]"); if(!b || fini) return; pris.splice(+b.dataset.j, 1); majRep(); };
+  $("ok").onclick = verifier;
+  majRep(); ecouter(1);
+}
+// Écoute normale ou plus lente (le lecteur du labo garde la voix, seul le débit change)
+async function ecouter(vitesse){
+  const b = $("spk"), l = $("lent"); if(!b) return;
+  b.classList.add("on"); l.classList.toggle("on", vitesse < 1);
+  Lab.vitesse(vitesse);
+  await Lab.playToEnd(list[k]);
+  Lab.vitesse(1);
+  b.classList.remove("on"); l.classList.remove("on");
+}
+function majRep(){
+  const html = pris.map((i, j) => `<button class="mot" data-j="${j}">${tuiles[i]}</button>`).join("");
+  $("rep").innerHTML = (html || `<span class="vide">Toca las palabras en orden</span>`) +
+    `<button class="efface" id="efface" aria-label="Borrar" ${pris.length ? "" : "disabled"}><svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5m0-5l-5 5"/></svg></button>`;
+  $("efface").onclick = e => { e.stopPropagation(); if(fini || !pris.length) return; pris.pop(); majRep(); };
+  document.querySelectorAll(".tuile").forEach(b => b.classList.toggle("prise", pris.includes(+b.dataset.i)));
+  $("ok").disabled = !pris.length;
+}
+function verifier(){
+  fini = true;
+  const p = list[k], e = pris.map(i => tuiles[i]);
+  const juste = e.join(" ").toLowerCase() === mots.join(" ").toLowerCase();
+  if(juste){ if(!essai) score++; ouvrir("bien", "¡Excelente!", `« ${p.fr} »<br><span class="trad">${p.es}</span>`); }
+  else ouvrir("presque", "¡Casi!", `Escribiste: « ${colle(diff(e, mots), e)} »<br>Se escribe: « ${p.fr} »<br><span class="trad">${p.es}</span>`, true);
+  Lab.play(p);
+}
+// Différence mot par mot (plus longue sous-suite commune) : ce qui n'est pas à sa place est en rouge
+function diff(e, a){
+  const n = e.length, m = a.length, L = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
+  const eg = (x, y) => x.toLowerCase() === y.toLowerCase();
+  for(let i = n - 1; i >= 0; i--) for(let j = m - 1; j >= 0; j--) L[i][j] = eg(e[i], a[j]) ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+  const out = []; let i = 0, j = 0;
+  while(i < n){
+    if(j < m && eg(e[i], a[j])){ out.push(e[i]); i++; j++; }
+    else if(j < m && L[i+1][j] < L[i][j+1]) j++;
+    else { out.push(`<b class="err">${e[i]}</b>`); i++; }
+  }
+  return out;
+}
+function ouvrir(type, titre, html, reessayer){
+  $("sh-evo").src = type === "bien" ? "/img/ui/evo-happy.png" : "/img/ui/evo.png";
+  $("sheet").className = "sheet " + type + " on";
+  $("sh-t").textContent = titre; $("sh-p").innerHTML = html;
+  $("sh-alt").hidden = !reessayer;
+  $("sh-ok").textContent = reessayer ? "Intentar otra vez" : "Continuar";
+  $("sh-ok").onclick = reessayer ? () => { essai++; ask(); } : suivant;
+  $("sh-alt").onclick = suivant;
+}
+function suivant(){ k++; essai = 0; ask(); }
+function fermer(){ $("sheet").className = "sheet"; }
+
+// Premier écran : un toucher pour commencer (débloque l'audio sur iPhone)
+function accueil(){
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>Dictado</h2>
+    <p class="muted">Escucha la frase en francés y escríbela con las palabras.</p>
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">Empezar</button></div>`;
+  Lab.themeSelect($("theme"), v => { theme = v; }); $("theme").value = theme;
+  $("go").onclick = start;
+}
+Lab.load().then(accueil);
+</script>
+</body>
+</html>
