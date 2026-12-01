@@ -76,7 +76,7 @@ function elision(w){
 }
 function decouper(fr){
   const corps = fr.replace(/\s*[?!.¿¡…]+\s*$/, "").replace(/^\s*[¿¡]/, "").trim();
-  const t = corps.split(/\s+/).flatMap(elision);
+  const t = corps.replace(/[,;:«»"]/g, " ").split(/\s+/).filter(Boolean).flatMap(elision);
   if(t.length) t[0] = t[0][0].toLowerCase() + t[0].slice(1);
   return t;
 }
@@ -114,7 +114,7 @@ function ask(){
     ? `<div class="titre">Traduce la frase</div>
        <div class="ecoute" style="gap:14px">${Lab.icon(p, 96)}<button class="gros" id="spk" aria-label="Escuchar otra vez" style="width:64px;height:64px;box-shadow:0 4px 0 #A99BE4">${SPK.replace('<svg', '<svg style="width:30px;height:30px"')}</button><button class="lent" id="lent" aria-label="Escuchar más lento" hidden>más<br>lento</button></div>
        <p style="margin:10px 0 0;text-align:center;font-size:21px;font-weight:600">${p.fr}</p>`
-    : `<div class="titre">Escribe lo que escuchas</div>
+    : `<div class="titre">Toca las palabras en el orden en que las escuchas</div>
        <div class="ecoute"><button class="gros" id="spk" aria-label="Escuchar otra vez">${SPK}</button><button class="lent" id="lent" aria-label="Escuchar más lento">más<br>lento</button></div>`;
   $("zone").innerHTML = `${haut}
     <div class="rep" id="rep"></div>
@@ -181,7 +181,7 @@ function fermer(){ $("sheet").className = "sheet"; }
 // Premier écran : un toucher pour commencer (débloque l'audio sur iPhone)
 function accueil(){
   $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${TITRE}</h2>
-    <p class="muted">${TRAD ? "Lee y escucha la frase en francés, y tradúcela con las palabras en español." : "Escucha la frase en francés y escríbela con las palabras."}</p>
+    <p class="muted">${TRAD ? "Lee y escucha la frase en francés, y tradúcela con las palabras en español." : "Escucha la frase en francés y toca las palabras en el orden en que las escuchas."}</p>
     <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">Empezar</button></div>`;
   Lab.themeSelect($("theme"), v => { theme = v; }); $("theme").value = theme;
   $("go").onclick = start;
