@@ -32,6 +32,10 @@ const Apercu = (() => {
       return s;
     },
     audios: () => img(46, 8, 28, 22) + ligne(36, 35, 48, "#3B3550", 5) + [0, 1, 2].map(i => { const x = 30 + i * 30; return c(x, 58, 9, M) + hp(x, 58, .8) + c(x, 77, 4.5, i === 1 ? V : W) + `<circle cx="${x}" cy="77" r="4.5" fill="none" stroke="${i === 1 ? V : G}" stroke-width="1.4"/>`; }).join(""),
+    // la carte se remplit (mot, image, traduction déjà là ; le son encore en pointillés), 4 cadeaux dessous dont 3 ouverts
+    boites: () => carte(32, 4, 56, 56) + ligne(42, 10, 36, "#3B3550", 5) + img(48, 18, 24, 18) + r(40, 40, 40, 6, L, 3) + `<rect x="44" y="49" width="32" height="7" rx="3.5" fill="none" stroke="${M}" stroke-width="1.2" stroke-dasharray="2 2"/>`
+      + [0, 1, 2, 3].map(i => { const x = 22 + i * 21, col = ["#7B66D9", "#3E9BD6", "#D9659B", "#E0962A"][i], o = i < 3 ? .35 : 1;
+          return `<g opacity="${o}">${r(x, 72, 14, 12, col, 2)}${i === 3 ? r(x - 1.5, 67, 17, 5, col, 1.5) + r(x + 6, 67, 2, 17, "#FFC93C", 0) : ""}</g>`; }).join(""),
     // carte à moitié grattée : le contenu apparaît là où le doigt est passé, le reste est encore sous la couche lavande
     gratte: () => carte(30, 6, 60, 78) + img(44, 13, 32, 26) + ligne(38, 46, 44, "#3B3550", 5) + ligne(46, 54, 28) + r(40, 62, 40, 9, L, 4.5)
       + `<path d="M30 12a6 6 0 0 1 6-6h54v30c-10 6-18-4-30 4s-20-2-30 6z" fill="${M}"/><path d="M30 60c10-6 18 4 30-2s20 2 30-4v24a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6z" fill="${M}"/>`
