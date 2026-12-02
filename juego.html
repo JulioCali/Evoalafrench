@@ -1083,7 +1083,13 @@ function speakEs(text){
   playing = TTS; window.esSpeak ? window.esSpeak(u) : speechSynthesis.speak(u);
 }
 async function playModel(p){
-  if(p.audio && p.audio[0] === "tts"){ try{ MODEL.pause(); }catch(e){} return speakEs(p.fr); }
+  if(p.audio && p.audio[0] === "tts"){                              // version espagnole : mp3 du serveur, sinon voix du téléphone
+    try{ MODEL.pause(); }catch(e){}
+    MODEL.src = "/api/tts?t=" + encodeURIComponent(String(p.fr).trim()); playing = MODEL;
+    MODEL.onerror = () => { MODEL.onerror = null; speakEs(p.fr); };
+    MODEL.play().catch(e => { if(e && e.name !== "NotAllowedError" && e.name !== "AbortError") speakEs(p.fr); });
+    return;
+  }
   const [f, id] = p.audio;
   if(!urls[id]){ const b = await (bundles[f] ??= fetch(f).then(r => r.json())); const bin = Uint8Array.from(atob(b[id]), c => c.charCodeAt(0)); urls[id] = URL.createObjectURL(new Blob([bin], { type: "audio/mpeg" })); }
   try{ MODEL.pause(); }catch(e){}

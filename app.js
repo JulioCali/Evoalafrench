@@ -852,7 +852,7 @@ async function playQueue(mix){
     if(QPLAY !== tok) return;
     const [file, id] = r.dataset.audio.split("#");
     r.classList.add("playing"); r.scrollIntoView({ block: "center", behavior: "smooth" });
-    try{ if(file === "tts"){ markHeard(r.dataset.key); await speak(r.dataset.key); } else { const u = await audioUrl(file, id); markHeard(r.dataset.key); await playUrl(u); } }catch(e){}
+    try{ if(file === "tts"){ markHeard(r.dataset.key); await sayEs(r.dataset.key); } else { const u = await audioUrl(file, id); markHeard(r.dataset.key); await playUrl(u); } }catch(e){}
     r.classList.remove("playing");
     if(QPLAY !== tok) return;
     await new Promise(ok => setTimeout(ok, 700));
@@ -1015,7 +1015,7 @@ async function playRow(row){
   document.querySelectorAll(".row.playing").forEach(r => r.classList.remove("playing"));
   row.classList.add("playing");
   try{
-    if(file === "tts"){ const p = speak(row.dataset.key); markHeard(row.dataset.key); await p; }
+    if(file === "tts"){ const p = sayEs(row.dataset.key); markHeard(row.dataset.key); await p; }
     else { const u = await audioUrl(file, id); markHeard(row.dataset.key); await playUrl(u); }
   }catch(e){ toast(t("noPlay")); }
   row.classList.remove("playing");
@@ -1042,6 +1042,9 @@ function speak(text){
     window.esSpeak(u);                                      // es-mode.js (réglages pour l'iPhone)
   });
 }
+/* Version espagnole : mp3 fabriqué par le serveur (/api/tts, voix d'Espagne) ; si le serveur ne répond pas, voix du téléphone. */
+const ttsUrl = text => "/api/tts?t=" + encodeURIComponent(String(text || "").trim());
+function sayEs(text){ return playUrl(ttsUrl(text)).catch(() => speak(text)); }
 // précharge l'audio de la page affichée
 function preload(){ const r = app.querySelector(".row[data-audio^='snd']"); if(r) bundle(r.dataset.audio.split("#")[0]); }
 

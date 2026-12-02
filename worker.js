@@ -1,5 +1,6 @@
 /* Evoala · petit serveur Cloudflare
    - /api/stt      : reçoit un enregistrement audio et renvoie le texte entendu (Whisper, Workers AI)
+   - /api/tts      : version espagnole — mp3 d'une phrase du guide (Deepgram Aura 2, Workers AI)
    - /api/hotmart  : Hotmart prévient ici d'un achat ou d'un remboursement -> on donne ou retire l'accès
    - /content*.json et /snd/pNN.json : contenu complet seulement pour les acheteurs ;
      les autres reçoivent la version gratuite (pages FREE + "Sobre París"), avec des cadenas
@@ -154,6 +155,34 @@ async function stt(req, env){
     }catch(e2){ return json({ error: "stt", detail: String(e2 && e2.message || e2) }, 502); }
   }
 }
+/* /api/tts?t=… : version « apprendre l'espagnol » — lit une phrase du guide en espagnol d'Espagne (Deepgram Aura 2, Workers AI)
+   et renvoie un mp3, joué comme les autres audios (marche aussi sur iPhone en mode silencieux).
+   Seules les phrases de content-es.json sont acceptées ; chaque mp3 est gardé en cache pour ne pas le refaire. */
+let ES_PHRASES = null;
+async function tts(req, env){
+  const url = new URL(req.url), text = (url.searchParams.get("t") || "").trim();
+  if(!text || text.length > 200) return json({ error: "text" }, 400);
+  const cache = caches.default, key = new Request(new URL("/api/tts?v=1&t=" + encodeURIComponent(text), url.origin));
+  const hit = await cache.match(key); if(hit) return hit;
+  if(!ES_PHRASES){
+    const c = await (await asset(req, env, "/content-es.json")).json();
+    ES_PHRASES = new Set(); c.sections.forEach(s => s.tabs.forEach(t => (t.subs || [t]).forEach(v => v.groups.forEach(g => g.phrases.forEach(p => ES_PHRASES.add(p.fr.trim()))))));
+  }
+  if(!ES_PHRASES.has(text)) return json({ error: "unknown" }, 404);
+  try{
+    const say = text.replace(/\s*(…|\.\.\.)\s*/g, ", ").replace(/^[,\s]+|[,\s]+$/g, "");
+    const r = await env.AI.run("@cf/deepgram/aura-2-es", { text: say, speaker: "carina", encoding: "mp3" });
+    let body = r;
+    if(r && !(r instanceof ReadableStream) && !(r instanceof ArrayBuffer) && !(r instanceof Uint8Array)){
+      body = r.audio ? Uint8Array.from(atob(r.audio), c => c.charCodeAt(0)) : r.body || r;
+    }
+    const buf = await new Response(body).arrayBuffer();
+    if(buf.byteLength < 200) throw new Error("audio vide");
+    const res = new Response(buf, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+    await cache.put(key, res.clone());
+    return res;
+  }catch(e){ return json({ error: "tts", detail: String(e && e.message || e) }, 502); }
+}
 const asset = (req, env, path) => env.ASSETS.fetch(new Request(new URL(path, req.url), { headers: req.headers }));
 
 export default {
@@ -170,6 +199,7 @@ export default {
       return new Response(r.body, { status: r.status, headers: h });
     }
     if(path === "/api/stt") return stt(req, env);
+    if(path === "/api/tts") return tts(req, env);
     if(path === "/api/hotmart") return hotmart(req, env);
 
     if(path === "/content.json" || path === "/content-en.json" || path === "/content-es.json"){   // content-es.json : version « apprendre l'espagnol » (es.evoala.net)
