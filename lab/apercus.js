@@ -32,6 +32,10 @@ const Apercu = (() => {
       return s;
     },
     audios: () => img(46, 8, 28, 22) + ligne(36, 35, 48, "#3B3550", 5) + [0, 1, 2].map(i => { const x = 30 + i * 30; return c(x, 58, 9, M) + hp(x, 58, .8) + c(x, 77, 4.5, i === 1 ? V : W) + `<circle cx="${x}" cy="77" r="4.5" fill="none" stroke="${i === 1 ? V : G}" stroke-width="1.4"/>`; }).join(""),
+    // carte à moitié grattée : le contenu apparaît là où le doigt est passé, le reste est encore sous la couche lavande
+    gratte: () => carte(30, 6, 60, 78) + img(44, 13, 32, 26) + ligne(38, 46, 44, "#3B3550", 5) + ligne(46, 54, 28) + r(40, 62, 40, 9, L, 4.5)
+      + `<path d="M30 12a6 6 0 0 1 6-6h54v30c-10 6-18-4-30 4s-20-2-30 6z" fill="${M}"/><path d="M30 60c10-6 18 4 30-2s20 2 30-4v24a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6z" fill="${M}"/>`
+      + c(98, 40, 7, "#FFC93C") + c(98, 40, 4.5, "#E8A317") + `<path d="M93 18l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5zM18 62l1.2 2.4 2.4 1.2-2.4 1.2-1.2 2.4-1.2-2.4-2.4-1.2 2.4-1.2z" fill="#FFC93C"/>`,
     repite: () => r(42, 6, 36, 9, L, 4.5) + hp(48, 10.5, .55) + img(44, 19, 32, 26) + ligne(34, 50, 52, "#3B3550", 5) + ligne(44, 58, 32) + c(60, 75, 10, R) + `<rect x="57.5" y="69" width="5" height="8" rx="2.5" fill="${W}"/><path d="M55 74.5a5 5 0 0 0 10 0M60 79.5v2.5" stroke="${W}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
     escribe: () => img(46, 6, 28, 22) + ligne(42, 32, 36) + r(12, 40, 96, 16, "#EFEDF5", 5) + r(16, 43, 16, 10, W, 3) + ["g", "i", "r"].map((t, i) => `<text x="${40 + i * 8}" y="52" font-size="10" font-weight="700" fill="#3B3550" font-family="sans-serif">${t}</text>`).join("") + r(66, 43, 1.5, 10, V, 1) + r(94, 43, 11, 10, W, 3) + [0, 1, 2, 3, 4].map(i => carte(17 + i * 18, 64, 14, 15) + (i === 1 ? "" : ligne(21 + i * 18, 70, 6, "#3B3550", 3))).join(""),
     imagen: () => c(20, 14, 7, M) + hp(20, 14, .6) + ligne(32, 12, 48, "#3B3550", 5) + [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => { const x = 14 + i * 48, y = 26 + j * 31, ok = i === 0 && j === 0; return carte(x, y, 44, 28, ok ? OKF : W, ok ? OK : "#E6E2F0") + img(x + 15, y + 4, 14, 11) + ligne(x + 10, y + 19, 24, ok ? OK : T); }).join(""),
