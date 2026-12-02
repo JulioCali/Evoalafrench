@@ -36,6 +36,12 @@
   .loupe::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5),rgba(255,255,255,0) 40%)}
   .manche{position:absolute;left:38px;top:38px;width:18px;height:58px;margin-left:-9px;border-radius:9px;background:linear-gradient(90deg,#5B47B8,#7B66D9);transform-origin:50% 0;transform:rotate(-45deg);box-shadow:0 4px 10px rgba(60,40,140,.25)}
   .scene.fini .outil{opacity:0}
+  /* les 3 zones à trouver (image, mot, traduction) : pointillé léger ; trouvée = il disparaît ; si on s'arrête, celles qui restent pulsent */
+  .cible{position:absolute;z-index:4;pointer-events:none;border:2.5px dashed #C9BFF7;border-radius:18px;transition:opacity .35s,transform .35s}
+  .cible.ok{opacity:0;transform:scale(1.08)}
+  .scene.aide .cible:not(.ok){animation:cherche 1.2s ease-in-out infinite}
+  @keyframes cherche{0%,100%{border-color:#C9BFF7;box-shadow:0 0 0 0 rgba(108,79,224,0)}50%{border-color:#6C4FE0;box-shadow:0 0 0 6px rgba(108,79,224,.15)}}
+  .scene.fini .cible{opacity:0}
   /* la victoire, comme dans les autres mini-jeux */
   .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1)}
   @keyframes gagne{0%{transform:scale(.96)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
@@ -82,14 +88,17 @@
 // La lupa (Découverte) — toute la carte (image ou chiffre, mot, prononciation écrite, traduction) est floue.
 // On fait glisser une loupe dessus : sous la loupe, la carte est nette et agrandie, et les zones explorées restent nettes.
 // La loupe flotte au-dessus du doigt pour que le doigt ne cache pas ce qu'on regarde.
-// À 60 % explorés, toute la carte devient nette : elle scintille, puis le mot est prononcé. Résultat toujours « vu ».
+// 3 zones à trouver (l'image, le mot avec sa prononciation écrite, la traduction), entourées d'un pointillé léger.
+// Une zone est trouvée quand on en a exploré la moitié : elle devient nette d'un coup. Les coins ne comptent pas.
+// Quand les 3 sont trouvées, la carte scintille, puis le mot est prononcé. Si on s'arrête 3 s, les zones restantes pulsent.
+// Résultat toujours « vu ».
 // Mode labo : choix du thème, série de 6 mots. Mode parcours (?parcours=1) : reçoit un mot (ou un lot) par postMessage.
 const Q = new URLSearchParams(location.search);
 const PARCOURS = Q.get("parcours") === "1";
 const EN = Q.get("langue") === "en";
 const T = EN ? { titre: "The magnifying glass", sous: "Move the magnifying glass over the blurry card to discover a new word.", consigne: "Move the magnifying glass over the card", gagne: "New word!", ecouter: "Listen again", suivant: "Next", reveler: "Reveal the card", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
                : { titre: "La lupa", sous: "Mueve la lupa sobre la tarjeta borrosa para descubrir una palabra nueva.", consigne: "Mueve la lupa sobre la tarjeta", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", reveler: "Descubrir la tarjeta", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
-const N = 6, SEUIL = 0.6, RAYON = 36, GROS = 1.6, DECALAGE = 78;   // rayon dévoilé (px), grossissement, hauteur de la loupe au-dessus du doigt
+const N = 6, SEUIL = 0.5, RAYON = 36, GROS = 1.6, DECALAGE = 78;   // rayon dévoilé (px), grossissement, hauteur de la loupe au-dessus du doigt
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let theme = "", list = [], k = 0, t0 = 0, enAttente = null, resultats = [];
@@ -177,7 +186,37 @@ function explorer(p){
   const majMasque = () => { const u = `url(${mc.toDataURL()})`; nette.style.webkitMaskImage = u; nette.style.maskImage = u; };
   majMasque();
   const CASE = 12, cols = Math.ceil(W / CASE), rows = Math.ceil(H / CASE), grille = new Uint8Array(cols * rows);
-  let faites = 0, fini = false, actif = false, aMaj = false, inactif = null;
+  let fini = false, actif = false, aMaj = false, inactif = null, aideT = null;
+  // les zones à trouver, en coordonnées de la carte (le mot et sa prononciation écrite forment une seule zone)
+  const rc = ca.getBoundingClientRect(), boite = els => {
+    const rs = els.filter(Boolean).map(e => e.getBoundingClientRect());
+    const l = Math.min(...rs.map(r => r.left)), t = Math.min(...rs.map(r => r.top)), r_ = Math.max(...rs.map(r => r.right)), b = Math.max(...rs.map(r => r.bottom));
+    return { x: l - rc.left - 6, y: t - rc.top - 4, w: r_ - l + 12, h: b - t + 8 };
+  };
+  const cibles = [boite([ca.querySelector(".ill")]), boite([ca.querySelector(".fr"), ca.querySelector(".pr")]), boite([ca.querySelector(".tr")])].map(z => {
+    const d = document.createElement("div"); d.className = "cible";
+    Object.assign(d.style, { left: z.x + "px", top: z.y + "px", width: z.w + "px", height: z.h + "px" });
+    sc.appendChild(d);
+    const cases = [];
+    for(let cy = Math.max(0, Math.floor(z.y / CASE)); cy <= Math.min(rows - 1, Math.floor((z.y + z.h) / CASE)); cy++)
+      for(let cx = Math.max(0, Math.floor(z.x / CASE)); cx <= Math.min(cols - 1, Math.floor((z.x + z.w) / CASE)); cx++){
+        const mx = cx * CASE + CASE / 2, my = cy * CASE + CASE / 2;
+        if(mx >= z.x && mx <= z.x + z.w && my >= z.y && my <= z.y + z.h) cases.push(cy * cols + cx);
+      }
+    return { ...z, el: d, cases, ok: false };
+  });
+  const verifier = () => {
+    cibles.forEach(c => {
+      if(c.ok) return;
+      const vus = c.cases.reduce((a, i) => a + grille[i], 0);
+      if(vus / c.cases.length >= SEUIL){
+        c.ok = true; c.el.classList.add("ok");
+        g.beginPath(); g.roundRect ? g.roundRect(c.x / R4, c.y / R4, c.w / R4, c.h / R4, 4) : g.rect(c.x / R4, c.y / R4, c.w / R4, c.h / R4); g.fill();   // la zone devient nette d'un coup
+        etincelle(c.x + c.w / 2, c.y + c.h / 2);
+      }
+    });
+    if(!fini && cibles.every(c => c.ok)){ fini = true; clearTimeout(inactif); clearTimeout(aideT); sc.classList.remove("aide"); setTimeout(() => reveler(p), 350); }
+  };
   // place la loupe (centre en x, y dans la carte) et ce qu'elle montre
   const placer = (x, y) => {
     x = Math.max(0, Math.min(W, x)); y = Math.max(0, Math.min(H, y));
@@ -186,17 +225,21 @@ function explorer(p){
     return { x, y };
   };
   placer(W / 2, H / 2);
-  const relancerAide = () => { clearTimeout(inactif); inactif = setTimeout(() => !fini && $("reveler")?.classList.add("on"), 7000); };
+  const relancerAide = () => {
+    clearTimeout(inactif); clearTimeout(aideT); sc.classList.remove("aide");
+    aideT = setTimeout(() => !fini && sc.classList.add("aide"), 3000);
+    inactif = setTimeout(() => !fini && $("reveler")?.classList.add("on"), 9000);
+  };
   relancerAide();
   const devoiler = (x, y) => {
     g.beginPath(); g.arc(x / R4, y / R4, RAYON / R4, 0, 7); g.fill();
     for(let cy = Math.max(0, Math.floor((y - RAYON) / CASE)); cy <= Math.min(rows - 1, Math.floor((y + RAYON) / CASE)); cy++)
       for(let cx = Math.max(0, Math.floor((x - RAYON) / CASE)); cx <= Math.min(cols - 1, Math.floor((x + RAYON) / CASE)); cx++){
         const mx = cx * CASE + CASE / 2, my = cy * CASE + CASE / 2;
-        if((mx - x) ** 2 + (my - y) ** 2 <= RAYON * RAYON && !grille[cy * cols + cx]){ grille[cy * cols + cx] = 1; faites++; }
+        if((mx - x) ** 2 + (my - y) ** 2 <= RAYON * RAYON) grille[cy * cols + cx] = 1;
       }
+    verifier();
     if(!aMaj){ aMaj = true; requestAnimationFrame(() => { aMaj = false; majMasque(); }); }
-    if(faites / grille.length >= SEUIL && !fini){ fini = true; clearTimeout(inactif); reveler(p); }
   };
   const pos = e => { const r = ca.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top - DECALAGE }; };
   let last = null;
@@ -209,7 +252,7 @@ function explorer(p){
   });
   const lever = () => { actif = false; };
   sc.addEventListener("pointerup", lever); sc.addEventListener("pointercancel", lever);
-  sc._stop = () => { fini = true; clearTimeout(inactif); };
+  sc._stop = () => { fini = true; clearTimeout(inactif); clearTimeout(aideT); sc.classList.remove("aide"); };
 }
 
 function reveler(p){
@@ -221,6 +264,16 @@ function reveler(p){
   etoiles();
   setTimeout(() => { $("ecoute").classList.add("on"); prononcer(p); }, 750);
   setTimeout(() => $("suivant").classList.add("on"), 1400);
+}
+// petite étincelle quand une zone est trouvée
+function etincelle(x, y){
+  const sc = $("scene");
+  for(let i = 0; i < 6; i++){
+    const e = document.createElement("span"); e.className = "etoile"; e.innerHTML = STAR;
+    const a = i / 6 * Math.PI * 2; e.style.left = x - 9 + "px"; e.style.top = y - 9 + "px"; e.style.width = e.style.height = "18px";
+    e.style.setProperty("--dx", Math.cos(a) * 40 + "px"); e.style.setProperty("--dy", Math.sin(a) * 30 + "px");
+    sc.appendChild(e); setTimeout(() => e.remove(), 1200);
+  }
 }
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
 function etoiles(){
