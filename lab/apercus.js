@@ -32,6 +32,11 @@ const Apercu = (() => {
       return s;
     },
     audios: () => img(46, 8, 28, 22) + ligne(36, 35, 48, "#3B3550", 5) + [0, 1, 2].map(i => { const x = 30 + i * 30; return c(x, 58, 9, M) + hp(x, 58, .8) + c(x, 77, 4.5, i === 1 ? V : W) + `<circle cx="${x}" cy="77" r="4.5" fill="none" stroke="${i === 1 ? V : G}" stroke-width="1.4"/>`; }).join(""),
+    // le mot en haut, une loupe ronde avec une image floue très agrandie, 4 points dont 2 remplis
+    zoom: () => carte(30, 4, 60, 82) + ligne(42, 11, 36, "#3B3550", 5) + `<defs><filter id="flouZ"><feGaussianBlur stdDeviation="2.2"/></filter><clipPath id="loupeZ"><circle cx="58" cy="42" r="17"/></clipPath></defs>`
+      + `<rect x="68" y="50" width="6" height="18" rx="3" fill="${V}" transform="rotate(-45 71 59)"/>` + c(58, 42, 20, V) + c(58, 42, 17, "#FFF4E2")
+      + `<g clip-path="url(#loupeZ)" filter="url(#flouZ)">${c(52, 36, 12, "#7CC36B")}${r(60, 28, 16, 28, "#F5B946", 3)}</g>`
+      + [0, 1, 2, 3].map(i => c(51 + i * 6, 70, 2, i < 2 ? V : L)).join(""),
     // la carte se remplit (mot, image, traduction déjà là ; le son encore en pointillés), 4 cadeaux dessous dont 3 ouverts
     boites: () => carte(32, 4, 56, 56) + ligne(42, 10, 36, "#3B3550", 5) + img(48, 18, 24, 18) + r(40, 40, 40, 6, L, 3) + `<rect x="44" y="49" width="32" height="7" rx="3.5" fill="none" stroke="${M}" stroke-width="1.2" stroke-dasharray="2 2"/>`
       + [0, 1, 2, 3].map(i => { const x = 22 + i * 21, col = ["#7B66D9", "#3E9BD6", "#D9659B", "#E0962A"][i], o = i < 3 ? .35 : 1;
