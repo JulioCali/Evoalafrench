@@ -14,6 +14,16 @@
   }catch(e){}
   window.ES_MODE = on;
   if(!on) return;
+  /* iPhone : la voix du téléphone est coupée par le bouton silencieux et se bloque parfois.
+     esSpeak() joue d'abord un son muet (l'iPhone passe alors en mode « lecture », comme pour les autres audios),
+     relance la voix si elle est en pause, et n'annule la phrase précédente que s'il y en a une. */
+  var SIL = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==", silent = null;
+  window.esSpeak = function(u){
+    try{ if(!silent){ silent = new Audio(SIL); silent.setAttribute("playsinline", ""); } silent.currentTime = 0; var pr = silent.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
+    try{ if(speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); }catch(e){}
+    try{ speechSynthesis.resume(); }catch(e){}
+    speechSynthesis.speak(u);
+  };
   document.documentElement.classList.add("es-mode");
   var S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
   var k = function(x){ x = String(x); return x.indexOf("evoala-") === 0 && x !== "evoala-es" ? "es:" + x : x; };

@@ -1071,16 +1071,16 @@ const MODEL = new Audio();     // un seul lecteur, débloqué au premier toucher
 MODEL.onended = () => playing = null;
 // version espagnole : la phrase est lue par la voix du téléphone (voix d'Espagne si possible)
 let ES_VOICE = null;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function pickVoice(){ try{ const es = speechSynthesis.getVoices().filter(v => /^es([-_]|$)/i.test(v.lang));
   ES_VOICE = es.find(v => /^es[-_]ES/i.test(v.lang) && /google/i.test(v.name)) || es.find(v => /^es[-_]ES/i.test(v.lang)) || es[0] || null; }catch(e){} }
 if(window.speechSynthesis){ pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
 const TTS = { pause(){ try{ speechSynthesis.cancel(); }catch(e){} } };
 function speakEs(text){
   if(!window.speechSynthesis) return;
-  TTS.pause();
   const u = new SpeechSynthesisUtterance(String(text || "").replace(/\s*(…|\.\.\.)\s*/g, ", ").replace(/^[,\s]+|[,\s]+$/g, ""));
-  u.lang = "es-ES"; if(ES_VOICE) u.voice = ES_VOICE; u.rate = 0.9; u.onend = () => { if(playing === TTS) playing = null; };
-  playing = TTS; speechSynthesis.speak(u);
+  u.lang = "es-ES"; if(ES_VOICE && !IOS) u.voice = ES_VOICE;   // iPhone : on laisse iOS choisir sa voix espagnole (certaines voix listées restent muettes) u.rate = 0.9; u.onend = () => { if(playing === TTS) playing = null; };
+  playing = TTS; window.esSpeak ? window.esSpeak(u) : speechSynthesis.speak(u);
 }
 async function playModel(p){
   if(p.audio && p.audio[0] === "tts"){ try{ MODEL.pause(); }catch(e){} return speakEs(p.fr); }

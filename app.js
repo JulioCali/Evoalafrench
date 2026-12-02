@@ -1024,6 +1024,7 @@ async function playRow(row){
 /* Version espagnole : la phrase est lue par la voix du téléphone (synthèse vocale du navigateur, gratuite).
    On prend une voix d'Espagne (es-ES) si le téléphone en a une, sinon n'importe quelle voix espagnole. */
 let ES_VOICE = null;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function pickVoice(){
   try{ const vs = speechSynthesis.getVoices(), es = vs.filter(v => /^es[-_]/i.test(v.lang) || v.lang === "es");
     ES_VOICE = es.find(v => /^es[-_]ES/i.test(v.lang) && /google/i.test(v.name)) || es.find(v => /^es[-_]ES/i.test(v.lang)) || es[0] || null; }catch(e){}
@@ -1033,13 +1034,12 @@ function speak(text){
   return new Promise((ok, ko) => {
     if(!window.speechSynthesis) return ko(new Error("tts"));
     const say = String(text || "").replace(/\s*(…|\.\.\.)\s*/g, ", ").replace(/^[,\s]+|[,\s]+$/g, "");
-    try{ speechSynthesis.cancel(); }catch(e){}
     const u = new SpeechSynthesisUtterance(say);
-    u.lang = "es-ES"; if(ES_VOICE) u.voice = ES_VOICE; u.rate = 0.9;
+    u.lang = "es-ES"; if(ES_VOICE && !IOS) u.voice = ES_VOICE;   // iPhone : on laisse iOS choisir sa voix espagnole (certaines voix listées restent muettes) u.rate = 0.9;
     let done = false; const fin = () => { if(!done){ done = true; ok(); } };
     u.onend = fin; u.onerror = e => (e.error === "interrupted" || e.error === "canceled") ? fin() : ko(e);
     setTimeout(fin, 1500 + say.length * 160);              // sécurité : certains téléphones n'envoient pas « fin »
-    speechSynthesis.speak(u);
+    window.esSpeak(u);                                      // es-mode.js (réglages pour l'iPhone)
   });
 }
 // précharge l'audio de la page affichée
