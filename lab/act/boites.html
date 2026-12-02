@@ -109,8 +109,8 @@
 const Q = new URLSearchParams(location.search);
 const PARCOURS = Q.get("parcours") === "1";
 const EN = Q.get("langue") === "en";
-const T = EN ? { titre: "Surprise gifts", sous: "Open the 4 gifts, one by one, to discover a new word.", ouvre: "Open the gift", gagne: "New word!", ecouter: "Listen again", suivant: "Next", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
-               : { titre: "Regalos sorpresa", sous: "Abre los 4 regalos, uno por uno, para descubrir una palabra nueva.", ouvre: "Abre el regalo", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
+const T = EN ? { titre: "Surprise gifts", sous: "Open the 4 gifts, one by one, to discover a new word.", ouvre: "Tap the gift to open it", gagne: "New word!", ecouter: "Listen again", suivant: "Next", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
+               : { titre: "Regalos sorpresa", sous: "Abre los 4 regalos, uno por uno, para descubrir una palabra nueva.", ouvre: "Toca el regalo para abrirlo", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
 const N = 6;
 const ETAPES = ["mot", "img", "tr", "son"];
 const COULEURS = [["#7B66D9", "#5B47B8", "#FFC93C"], ["#3E9BD6", "#2C7AB0", "#FFE08A"], ["#D9659B", "#B4487B", "#FFFFFF"], ["#E0962A", "#B97716", "#7B66D9"]];   // boîte, ombre, ruban
@@ -184,7 +184,7 @@ function carte(){
       </div>
     </div>
     <div class="bas" id="bas">
-      <div class="cadeaux">${ETAPES.map((e, i) => `<button class="cadeau${i ? " attente" : " prochain"}" data-i="${i}" aria-label="${T.ouvre} ${i + 1}">${SVG_CADEAU(COULEURS[i])}</button>`).join("")}</div>
+      <div class="cadeaux">${ETAPES.map((e, i) => `<button class="cadeau${i ? " attente" : " prochain"}" data-i="${i}" aria-label="${EN ? "Gift" : "Regalo"} ${i + 1}">${SVG_CADEAU(COULEURS[i])}</button>`).join("")}</div>
       <div class="fin-btns"><button class="ecoute" id="ecoute"><span class="c">${Lab.SPK}</span>${T.ecouter}</button><button class="okb next" id="suivant">${T.suivant}</button></div>
     </div>`;
   verifierHd($("carte"));
