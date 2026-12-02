@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lab Evoala"><meta name="theme-color" content="#6C4FE0">
+<title>La lupa · Laboratorio Evoala</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+  body{overflow-x:hidden}
+  .wrap{padding-bottom:40px}
+  .segs{flex:1;display:flex;gap:4px}
+  .segs i{flex:1;height:10px;border-radius:99px;background:#E4DEFA;transition:background .25s}
+  .segs i.ici{background:#C4BAF4}.segs i.vu{background:#3E9BD6}
+  .cpt{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
+  .consigne{margin:14px 0 14px;text-align:center;font-size:17px;font-weight:600;color:var(--violet-dark);min-height:26px;transition:opacity .3s}
+  .scene{position:relative;max-width:400px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+  .scene.fini{touch-action:auto}
+  .carte{position:relative;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12);display:flex;flex-direction:column;align-items:center;padding:26px 22px 26px;min-height:420px;justify-content:center;overflow:hidden;isolation:isolate}
+  .ill{width:180px;height:180px;border-radius:28px;background:#FFF6E8;display:grid;place-items:center;flex:none}
+  .ill .ic{border-radius:22px}
+  .ill .chiffre{font-size:84px;font-weight:700;color:var(--violet-dark);line-height:1;letter-spacing:-.02em}
+  .ill .chiffre.long{font-size:60px}
+  .fr{margin:20px 0 0;font-weight:700;letter-spacing:-.01em;line-height:1.18;text-align:center;font-size:34px}
+  .fr.m{font-size:28px}.fr.l{font-size:23px}
+  .pr{margin:6px 0 0;font-size:15px;font-weight:500;color:#8C86A3;letter-spacing:.02em;text-align:center}
+  .tr{margin:14px 0 0;padding:8px 18px;border-radius:14px;background:var(--lav2);font-size:18px;color:var(--gray);text-align:center;line-height:1.35}
+  /* trois couches de la même carte : floue dessous, nette dessus (visible seulement là où on a exploré), et nette agrandie dans la loupe */
+  .carte.floue > :not(.reflet){filter:blur(9px) saturate(.6);transition:filter .5s ease-out}
+  .scene.fini .carte.floue > :not(.reflet){filter:none}
+  .nette{position:absolute;left:0;top:0;width:100%;z-index:2;pointer-events:none;box-shadow:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+  .scene.fini .nette{opacity:0;transition:opacity .5s}
+  .outil{position:absolute;z-index:6;left:0;top:0;width:0;height:0;pointer-events:none;transition:opacity .4s}
+  .scene.attend .outil .bouge{animation:invite 1.8s ease-in-out infinite}
+  @keyframes invite{0%,100%{transform:translate(0,0)}25%{transform:translate(-18px,6px)}75%{transform:translate(18px,-6px)}}
+  .loupe{position:absolute;left:-62px;top:-62px;width:124px;height:124px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 6px #6C4FE0,0 0 0 9px #C4BAF4,0 10px 22px rgba(60,40,140,.3)}
+  .loupe .clone{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:none;border-radius:0}
+  .loupe::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5),rgba(255,255,255,0) 40%)}
+  .manche{position:absolute;left:38px;top:38px;width:18px;height:58px;margin-left:-9px;border-radius:9px;background:linear-gradient(90deg,#5B47B8,#7B66D9);transform-origin:50% 0;transform:rotate(-45deg);box-shadow:0 4px 10px rgba(60,40,140,.25)}
+  .scene.fini .outil{opacity:0}
+  /* la victoire, comme dans les autres mini-jeux */
+  .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes gagne{0%{transform:scale(.96)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
+  .reflet{position:absolute;inset:-40%;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,236,170,.75) 50%,transparent 60%);transform:translateX(-70%);opacity:0}
+  .carte.gagne .reflet{animation:reflet 1s ease-in-out .1s forwards}
+  @keyframes reflet{0%{transform:translateX(-70%);opacity:1}100%{transform:translateX(70%);opacity:1}}
+  .halo{position:absolute;inset:-8px;border-radius:34px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 0 4px #FFD666,0 0 34px 8px rgba(255,200,60,.55)}
+  .scene.gagne .halo{animation:halo 1.6s ease-out forwards}
+  @keyframes halo{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+  .etoile{position:absolute;z-index:7;pointer-events:none;opacity:0;animation:etoile 1.1s ease-out forwards}
+  .etoile svg{width:100%;height:100%;fill:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.8))}
+  @keyframes etoile{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}}
+  /* bas de l'écran */
+  .bas{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:22px;min-height:132px}
+  .ecoute{display:inline-flex;align-items:center;gap:12px;padding:10px 24px 10px 12px;border-radius:16px;background:var(--lav);color:var(--violet-dark);font-weight:600;font-size:17px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+  .ecoute.on{opacity:1;transform:none;pointer-events:auto}
+  .ecoute .c{width:44px;height:44px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center}
+  .ecoute .c svg{width:22px;height:22px;fill:#4A33B0}
+  .ecoute.joue .c{animation:pulse 1s infinite}
+  .ecoute.attend .c{background:var(--violet)}.ecoute.attend .c svg{fill:#fff}
+  .bas .okb{max-width:400px;margin-top:0;opacity:0;pointer-events:none;transition:opacity .3s}
+  .bas .okb.on{opacity:1;pointer-events:auto}
+  .reveler{font-size:14px;font-weight:600;color:var(--violet);text-decoration:underline;opacity:0;transition:opacity .4s;pointer-events:none}
+  .reveler.on{opacity:1;pointer-events:auto}
+  .liste{display:flex;flex-direction:column;gap:8px;margin:12px 0 18px;text-align:left}
+  .liste button{display:flex;align-items:center;gap:12px;background:var(--lav2);border-radius:14px;padding:8px 12px;font-size:15px;color:var(--ink);text-align:left}
+  .liste .ic,.liste .mini{--s:40px;border-radius:10px}
+  .liste .mini{width:40px;height:40px;display:grid;place-items:center;background:#FFF6E8;color:var(--violet-dark);font-weight:700;font-size:15px;flex:none}
+  .liste small{display:block;color:var(--gray);font-size:13px}
+  .liste .hp{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;flex:none}
+  .liste .hp svg{width:16px;height:16px;fill:#4A33B0}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 10px rgba(108,79,224,0)}}
+  body.parcours .top{display:none}
+  body.parcours .wrap{padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../" aria-label="Volver">‹</a><div class="segs" id="segs"></div><span class="cpt" id="cpt"></span><a class="tag" href="../grille.html?act=La%20lupa" style="text-decoration:none">📋</a></div>
+  <div id="zone"></div>
+</div>
+<script src="../lab.js"></script>
+<script>
+// La lupa (Découverte) — toute la carte (image ou chiffre, mot, prononciation écrite, traduction) est floue.
+// On fait glisser une loupe dessus : sous la loupe, la carte est nette et agrandie, et les zones explorées restent nettes.
+// La loupe flotte au-dessus du doigt pour que le doigt ne cache pas ce qu'on regarde.
+// À 60 % explorés, toute la carte devient nette : elle scintille, puis le mot est prononcé. Résultat toujours « vu ».
+// Mode labo : choix du thème, série de 6 mots. Mode parcours (?parcours=1) : reçoit un mot (ou un lot) par postMessage.
+const Q = new URLSearchParams(location.search);
+const PARCOURS = Q.get("parcours") === "1";
+const EN = Q.get("langue") === "en";
+const T = EN ? { titre: "The magnifying glass", sous: "Move the magnifying glass over the blurry card to discover a new word.", consigne: "Move the magnifying glass over the card", gagne: "New word!", ecouter: "Listen again", suivant: "Next", reveler: "Reveal the card", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
+               : { titre: "La lupa", sous: "Mueve la lupa sobre la tarjeta borrosa para descubrir una palabra nueva.", consigne: "Mueve la lupa sobre la tarjeta", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", reveler: "Descubrir la tarjeta", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
+const N = 6, SEUIL = 0.6, RAYON = 36, GROS = 1.6, DECALAGE = 78;   // rayon dévoilé (px), grossissement, hauteur de la loupe au-dessus du doigt
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let theme = "", list = [], k = 0, t0 = 0, enAttente = null, resultats = [];
+
+const motDe = p => ({ ...p, trad: p.trad ?? p.es });
+const ok = p => p.fr && (p.es || p.trad) && p.audio && !/…|\.\.\./.test(p.fr);
+const taille = fr => fr.length <= 14 ? "" : fr.length <= 26 ? "m" : "l";
+const hdOk = {};
+function illu(p, s){
+  if(p.num != null && p.num !== "") return `<span class="chiffre${String(p.num).length > 3 ? " long" : ""}">${esc(p.num)}</span>`;
+  if(!p.icon) return "";
+  const orig = "/" + p.icon[0], hd = orig.replace("/img/icons/", "/img/icons-hd/");
+  return `<div class="ic" data-orig="${orig}" style="--s:${s}px;background-image:url('${hdOk[hd] === false ? orig : hd}');--i:${p.icon[1]}"></div>`;
+}
+function verifierHd(el){
+  el.querySelectorAll(".ic[data-orig]").forEach(d => {
+    const hd = d.style.backgroundImage.slice(5, -2); if(hdOk[hd] !== undefined) return;
+    const im = new Image(); im.onload = () => { hdOk[hd] = true; }; im.onerror = () => { hdOk[hd] = false; el.querySelectorAll(`.ic[data-orig="${d.dataset.orig}"]`).forEach(x => x.style.backgroundImage = `url('${d.dataset.orig}')`); }; im.src = hd;
+  });
+}
+
+// ---------- Mode labo ----------
+function accueil(){
+  $("cpt").textContent = ""; $("segs").innerHTML = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${T.titre}</h2>
+    <p class="muted">${T.sous}</p>
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">${T.empezar}</button></div>`;
+  Lab.themeSelect($("theme"), v => { theme = v; });
+  $("theme").value = theme;
+  $("go").onclick = start;
+}
+function start(){
+  let pool = Lab.phrases(theme).filter(ok);
+  if(pool.length < 3) pool = Lab.phrases("").filter(ok);
+  list = pool.slice(0, N).map(motDe); k = 0; resultats = [];
+  carte();
+}
+function segments(){ $("segs").innerHTML = list.map((_, i) => `<i class="${i < k ? "vu" : i === k ? "ici" : ""}"></i>`).join(""); }
+function finSerie(){
+  segments(); $("cpt").textContent = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt="" onerror="this.src='/img/ui/evo.png'"><h2>${T.fin(list.length)}</h2>
+    <div class="liste">${list.map((p, i) => `<button data-i="${i}">${p.num ? `<span class="mini">${esc(p.num)}</span>` : illu(p, 40)}<span><b>${esc(p.fr)}</b><small>${esc(p.trad)}</small></span><span class="hp">${Lab.SPK}</span></button>`).join("")}</div>
+    <button class="btn" id="encore">${T.encore}</button></div>`;
+  verifierHd($("zone"));
+  $("zone").querySelectorAll(".liste button").forEach(b => b.onclick = () => Lab.play(list[+b.dataset.i]));
+  $("encore").onclick = start;
+}
+
+// ---------- Une carte ----------
+function contenu(p){
+  return `<div class="ill">${illu(p, 160)}</div>
+    <p class="fr ${taille(p.fr)}">${esc(p.fr)}</p>
+    ${p.pr ? `<p class="pr">${esc(p.pr)}</p>` : ""}
+    <p class="tr">${esc(p.trad)}</p>`;
+}
+function carte(){
+  const p = list[k]; t0 = Date.now(); enAttente = null;
+  if(!PARCOURS || list.length > 1){ segments(); $("cpt").textContent = `${k + 1} / ${list.length}`; }
+  $("zone").innerHTML = `<p class="consigne" id="consigne">${T.consigne}</p>
+    <div class="scene attend" id="scene"><div class="halo"></div>
+      <div class="carte floue" id="carte"><div class="reflet"></div>${contenu(p)}</div>
+      <div class="carte nette" id="nette">${contenu(p)}</div>
+      <div class="outil" id="outil"><div class="bouge"><div class="loupe"><div class="carte clone" id="clone">${contenu(p)}</div></div><div class="manche"></div></div></div>
+    </div>
+    <div class="bas">
+      <button class="ecoute" id="ecoute"><span class="c">${Lab.SPK}</span><span id="ecoute-t">${T.ecouter}</span></button>
+      <button class="okb next" id="suivant">${T.suivant}</button>
+      <button class="reveler" id="reveler">${T.reveler}</button>
+    </div>`;
+  verifierHd($("scene"));
+  $("ecoute").onclick = () => prononcer(p);
+  $("suivant").onclick = suivant;
+  $("reveler").onclick = () => reveler(p);
+  Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => explorer(p));
+}
+
+// Le masque de la couche nette : une petite toile (1/4 de la taille) où l'on peint des disques là où la loupe est passée.
+// La part explorée est comptée sur une grille de cases de 12 px.
+function explorer(p){
+  const sc = $("scene"), ca = $("carte"), nette = $("nette"), clone = $("clone"), outil = $("outil");
+  const W = ca.offsetWidth, H = ca.offsetHeight;
+  nette.style.height = H + "px"; clone.style.width = W + "px"; clone.style.height = H + "px";
+  const R4 = 4, mc = document.createElement("canvas"); mc.width = Math.ceil(W / R4); mc.height = Math.ceil(H / R4);
+  const g = mc.getContext("2d"); g.fillStyle = "#000";
+  const majMasque = () => { const u = `url(${mc.toDataURL()})`; nette.style.webkitMaskImage = u; nette.style.maskImage = u; };
+  majMasque();
+  const CASE = 12, cols = Math.ceil(W / CASE), rows = Math.ceil(H / CASE), grille = new Uint8Array(cols * rows);
+  let faites = 0, fini = false, actif = false, aMaj = false, inactif = null;
+  // place la loupe (centre en x, y dans la carte) et ce qu'elle montre
+  const placer = (x, y) => {
+    x = Math.max(0, Math.min(W, x)); y = Math.max(0, Math.min(H, y));
+    outil.style.transform = `translate(${x}px,${y}px)`;
+    clone.style.transform = `translate(${62 - x * GROS}px,${62 - y * GROS}px) scale(${GROS})`;
+    return { x, y };
+  };
+  placer(W / 2, H / 2);
+  const relancerAide = () => { clearTimeout(inactif); inactif = setTimeout(() => !fini && $("reveler")?.classList.add("on"), 7000); };
+  relancerAide();
+  const devoiler = (x, y) => {
+    g.beginPath(); g.arc(x / R4, y / R4, RAYON / R4, 0, 7); g.fill();
+    for(let cy = Math.max(0, Math.floor((y - RAYON) / CASE)); cy <= Math.min(rows - 1, Math.floor((y + RAYON) / CASE)); cy++)
+      for(let cx = Math.max(0, Math.floor((x - RAYON) / CASE)); cx <= Math.min(cols - 1, Math.floor((x + RAYON) / CASE)); cx++){
+        const mx = cx * CASE + CASE / 2, my = cy * CASE + CASE / 2;
+        if((mx - x) ** 2 + (my - y) ** 2 <= RAYON * RAYON && !grille[cy * cols + cx]){ grille[cy * cols + cx] = 1; faites++; }
+      }
+    if(!aMaj){ aMaj = true; requestAnimationFrame(() => { aMaj = false; majMasque(); }); }
+    if(faites / grille.length >= SEUIL && !fini){ fini = true; clearTimeout(inactif); reveler(p); }
+  };
+  const pos = e => { const r = ca.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top - DECALAGE }; };
+  let last = null;
+  sc.addEventListener("pointerdown", e => { if(fini) return; actif = true; sc.classList.remove("attend"); sc.setPointerCapture(e.pointerId); last = placer(pos(e).x, pos(e).y); e.preventDefault(); });
+  sc.addEventListener("pointermove", e => {
+    if(fini || !actif) return;
+    const q = placer(pos(e).x, pos(e).y), d = Math.hypot(q.x - last.x, q.y - last.y); if(d < 2) return;   // il faut bouger : un toucher seul ne dévoile rien
+    for(let s = 0; s <= d; s += RAYON / 2) devoiler(last.x + (q.x - last.x) * s / d, last.y + (q.y - last.y) * s / d);
+    last = q; relancerAide(); $("consigne").style.opacity = .35;
+  });
+  const lever = () => { actif = false; };
+  sc.addEventListener("pointerup", lever); sc.addEventListener("pointercancel", lever);
+  sc._stop = () => { fini = true; clearTimeout(inactif); };
+}
+
+function reveler(p){
+  const sc = $("scene"); if(!sc || sc.classList.contains("fini")) return;
+  sc._stop?.(); sc.classList.add("fini"); sc.classList.remove("attend");
+  $("reveler").classList.remove("on");
+  $("consigne").textContent = T.gagne; $("consigne").style.opacity = 1;
+  $("carte").classList.add("gagne"); sc.classList.add("gagne");
+  etoiles();
+  setTimeout(() => { $("ecoute").classList.add("on"); prononcer(p); }, 750);
+  setTimeout(() => $("suivant").classList.add("on"), 1400);
+}
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
+function etoiles(){
+  const sc = $("scene"), W = sc.clientWidth, H = $("carte").offsetHeight;
+  for(let i = 0; i < 14; i++){
+    const e = document.createElement("span"); e.className = "etoile"; e.innerHTML = STAR;
+    const a = Math.random() * Math.PI * 2, bord = Math.random() < .5;
+    e.style.left = (bord ? (Math.random() < .5 ? 6 : W - 28) : Math.random() * (W - 22)) + "px";
+    e.style.top = (bord ? Math.random() * (H - 22) : (Math.random() < .5 ? 6 : H - 28)) + "px";
+    e.style.animationDelay = Math.random() * .35 + "s"; e.style.setProperty("--dx", Math.cos(a) * 34 + "px"); e.style.setProperty("--dy", Math.sin(a) * 34 + "px");
+    const t = 14 + Math.random() * 16; e.style.width = e.style.height = t + "px";
+    sc.appendChild(e); setTimeout(() => e.remove(), 1700);
+  }
+}
+async function prononcer(p){
+  const b = $("ecoute"); if(!b) return;
+  b.classList.remove("attend"); $("ecoute-t").textContent = T.ecouter;
+  b.classList.add("joue");
+  const okA = await Lab.playToEnd(p);
+  b.classList.remove("joue");
+  if(!okA){
+    b.classList.add("attend"); $("ecoute-t").textContent = T.touche;
+    if(!enAttente){ enAttente = () => { retirerAttente(); setTimeout(() => prononcer(p), 0); };
+      document.addEventListener("touchend", enAttente, true); document.addEventListener("click", enAttente, true); }
+  }
+}
+function retirerAttente(){ if(enAttente){ document.removeEventListener("touchend", enAttente, true); document.removeEventListener("click", enAttente, true); enAttente = null; } }
+function suivant(){
+  Lab.stop(); retirerAttente();
+  const p = list[k]; resultats.push({ id: p.id || (p.audio ? p.audio.join("#") : p.fr), duree_ms: Date.now() - t0 });
+  k++;
+  if(k < list.length) return carte();
+  if(PARCOURS) return renvoyer();
+  finSerie();
+}
+
+// ---------- Mode parcours ----------
+function renvoyer(){
+  const msg = resultats.length === 1
+    ? { source: "evolab", act: "lupa", resultat: "vu", id: resultats[0].id, essais: 1, duree_ms: resultats[0].duree_ms }
+    : { source: "evolab", act: "lupa", resultats: resultats.map(r => ({ id: r.id, resultat: "vu" })), duree_ms: resultats.reduce((a, r) => a + r.duree_ms, 0) };
+  (window.parent !== window ? window.parent : window).postMessage(msg, "*");
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>✓</h2></div>`;
+  if(Q.get("demo")) console.log("[lupa] résultat", JSON.stringify(msg));
+}
+function recevoir(data){
+  if(!data || typeof data !== "object" || data.source === "evolab") return;
+  const mots = data.lot?.length ? data.lot : data.mot ? [data.mot] : null; if(!mots) return;
+  list = mots.map(motDe); k = 0; resultats = []; carte();
+}
+if(PARCOURS){
+  document.body.classList.add("parcours");
+  window.addEventListener("message", e => recevoir(e.data));
+  (window.parent !== window ? window.parent : window).postMessage({ source: "evolab", act: "lupa", pret: true }, "*");
+  const demo = Q.get("demo");
+  if(demo) Lab.load().then(() => {
+    const tous = Lab.phrases("").filter(ok), pick = f => tous.filter(f).slice(0, 1).map(motDe);
+    if(demo === "lot") recevoir({ lot: tous.slice(0, 3).map(motDe) });
+    else recevoir({ mot: (demo === "num" ? pick(p => p.num) : demo === "long" ? pick(p => p.fr.length >= 36) : pick(p => p.icon))[0] });
+  });
+} else Lab.load().then(accueil);
+</script>
+</body>
+</html>
