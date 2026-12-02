@@ -81,3 +81,12 @@ Prototypes d'activités, séparés de l'appli. Servi sur **lab.evoala.net** (et 
 - `lab/index.html` : la liste des activités (tableau `ACTS`, avec un statut : Prototipo / En prueba / Lista para la app).
 - `lab/lab.js` : outils communs (phrases et audios du guide, choix du thème, illustration).
 - `lab/act/` : une page par activité (Memory, Escucha y elige…).
+
+## Version « apprendre l'espagnol » (es.evoala.net)
+
+Même appli, pour les francophones qui apprennent l'espagnol d'Espagne. Elle s'active sur une adresse qui commence par `es.` (es.evoala.net), ou sur n'importe quelle adresse de l'appli avec `?es` à la fin (aperçu ; `?fr` pour revenir).
+- `es-mode.js` : détecte la version espagnole (chargé avant `app.js` et dans `juego.html`) ; en aperçu, les données du téléphone restent séparées de la version française.
+- `content-es.json` : phrases en espagnol d'Espagne, traductions françaises, prononciation écrite pour francophones. **Ne pas le modifier à la main** : il est fabriqué par `python3 tools/build_es.py` à partir de `content.json` (à relancer après une modification de `content.json`). Les phrases adaptées à l'Espagne sont dans `OVR`, les menus en français dans `FR`.
+- `tools/pron_es.py` : les règles de la prononciation écrite (syllabe accentuée en MAJUSCULES, th, kh, rr…).
+- Audio : voix du téléphone (synthèse vocale du navigateur, gratuite), voix d'Espagne si le téléphone en a une. Reconnaissance vocale du jeu en espagnol (`/api/stt?lang=es`).
+- Pas de Guía de Paris, pas d'astuces culturelles, pas de comptes ; interface en français ; décors du jeu avec panneaux en espagnol.

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Evo cruza París · Evoala</title>
+<script src="es-mode.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -194,6 +195,30 @@ const $ = id => document.getElementById(id);
 document.documentElement.lang = EN ? "en" : "es";
 if(EN){ $("help").textContent = T.help; document.title = "Evo crosses Paris · Evoala";
   [[".hud .back", "Back to the app"], ["#mic", "Record"], ["#hintb", "Hint"], ["#lis", "Listen"]].forEach(([q, v]) => document.querySelector(q)?.setAttribute("aria-label", v)); }
+/* ---------- Version « apprendre l'espagnol » (es-mode.js) : textes en français, phrases à dire en espagnol ---------- */
+const ES = !!window.ES_MODE;
+if(ES){
+  Object.assign(T, { help:"Dis-la en espagnol pour qu'Evo saute le mur", mic:"Touche pour la dire en espagnol", rec:"Je t'écoute… (touche pour finir)", wait:"Je vérifie…", wall:"Mur", of:"sur",
+    ok:"Très bien !", almost:"Presque !", almostS:"Écoute et réessaie.", no:"Evo n'a pas pu sauter.", noS:"Réessaie.", heard:"On a entendu", silent:"On ne t'a pas entendu.", silentS:"Parle un peu plus fort, près du téléphone.",
+    unclear:"On n'a pas compris.", unclearS:"Écoute le modèle et répète lentement.", skip:"Sauter avec de l'aide", first:"du premier coup", help2:"avec de l'aide", practice:"avec de l'entraînement",
+    perfect:"Parfait !", great:"Excellent !", l1:"Écoute et répète", l1s:"Lis la phrase et répète-la après l'audio", l2:"Remets la phrase dans l'ordre", l2s:"Touche les mots dans le bon ordre", l3:"Dis-la toi-même", l3s:"Dis la phrase en espagnol sans la voir",
+    play:"Jouer", done:"Fait", again:"Rejouer", nlv:"Niveau", lvdone:"terminé !", nextL:"Niveau", order:"Forme la phrase en espagnol :", orderS:"Remets les syllabes dans l'ordre :", wrong:"Pas tout à fait.", wrongS:"Écoute et réessaie.", rep:"Écoute et répète en espagnol",
+    startL:"3 niveaux", e1:"Très bien ! Maintenant, remets les phrases dans l'ordre.", e2:"Tu sais les former. On essaie de les dire sans les voir ?", e3:"Tu maîtrises ces phrases. Bravo !", tutoBack:"Continuer", lvl3:"Niveau 3",
+    bravo:"Bravo !", made:"Tu as réussi !", back:"Retour au guide", start:"Aide Evo à sauter les murs", startP:"Evo court sur les toits. Devant chaque mur, <b>dis la phrase en espagnol</b> et Evo sautera.", go:"C'est parti !", phr:"phrases" });
+  document.documentElement.lang = "fr"; document.title = "Evo saute les murs · Evoala"; $("help").textContent = T.help;
+  [[".hud .back", "Retour au guide"], ["#mic", "Enregistrer"], ["#hintb", "Indice"], ["#lis", "Écouter"]].forEach(([q, v]) => document.querySelector(q)?.setAttribute("aria-label", v));
+  // panneaux des décors (dessinés en français) : traduits en espagnol au moment du dessin
+  const SIGN = {"CABINE":"PROBADOR","MENU":"MENÚ","Soupe 7 €":"Sopa 7 €","Steak 18 €":"Filete 18 €","Crème brûlée":"Crema catalana","BISTROT":"BAR","TABAC":"ESTANCO",
+    "PARIS":"ESPAÑA","SOUVENIRS DE PARIS":"RECUERDOS DE ESPAÑA","LIBRAIRIE · LIVRES · MUSIQUE":"LIBRERÍA · LIBROS · MÚSICA","RUE DE RIVOLI":"CALLE MAYOR","RUE DU BAC":"GRAN VÍA",
+    "BD ST-MICHEL":"PASEO DEL PRADO","CINÉMA":"CINE","MUSÉE":"MUSEO","ENTRÉE":"ENTRADA","Café 2,50 €":"Café 1,50 €","Crème 4 €":"Cortado 1,80 €","Croissant 1,40 €":"Cruasán 1,40 €",
+    "BOULANGERIE":"PANADERÍA","2 € le kg":"2 € el kg","3 € le kg":"3 € el kg","PHARMACIE":"FARMACIA","CABINET":"CONSULTA","RESTAURANT":"RESTAURANTE","BRASSERIE":"CERVECERÍA",
+    "LE PETIT ZINC":"CASA PEPE","PLAT DU":"PLATO DEL","JOUR":"DÍA","MODE":"MODA","CHAUSSURES":"ZAPATOS","MAISON":"HOGAR","SOLDES":"REBAJAS","LA POSTE":"CORREOS","BANQUE":"BANCO",
+    "TGV 14:05":"AVE 14:05","TER 14:20":"MD 14:20","TGV 14:42":"AVE 14:42","IC 15:10":"ALVIA 15:10","Lyon":"Sevilla","Rouen":"Toledo","Marseille":"Valencia","Bordeaux":"Málaga"};
+  const ft = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function(txt, ...a){
+    let x = String(txt); x = SIGN[x] ?? x.replace(/^Prochaine station : /, "Próxima estación: ").replace(/^Station : /, "Estación: ");
+    return ft.call(this, x, ...a); };
+}
 // niveaux faits pour cette carte / page (0 à 3), gardés pour l'appli
 const LKEY = SET && SET.key ? SET.key : "demo";
 const lvDone = () => { try{ return (JSON.parse(localStorage.getItem("evoala-levels") || "{}") || {})[LKEY] || 0; }catch(e){ return 0; } };
@@ -237,6 +262,7 @@ function drawSkyline(){
   ctx.fillStyle = "#B7AAEA";                                       // immeubles lointains
   for(let k = -1; k < W / 70 + 2; k++){ const wx = k * 70 - (off % 70), hh = 60 + ((Math.abs(Math.floor((k * 70 + off) / 70)) * 37) % 70);
     ctx.fillRect(wx, base - hh, 60, hh); ctx.beginPath(); ctx.moveTo(wx - 4, base - hh); ctx.lineTo(wx + 30, base - hh - 18); ctx.lineTo(wx + 64, base - hh); ctx.fill(); }
+  if(ES) return;                                                   // version espagnole : pas de tour Eiffel
   const ex = ((900 - off * 0.6) % (W + 600) + W + 600) % (W + 600) - 200, eb = base;   // tour Eiffel (simple)
   ctx.strokeStyle = "#9A8AE0"; ctx.lineWidth = 3; ctx.beginPath();
   ctx.moveTo(ex - 40, eb); ctx.quadraticCurveTo(ex - 10, eb - 70, ex - 4, eb - 170); ctx.lineTo(ex, eb - 200); ctx.lineTo(ex + 4, eb - 170); ctx.quadraticCurveTo(ex + 10, eb - 70, ex + 40, eb);
@@ -264,7 +290,8 @@ function drawWalls(){
   // drapeau d'arrivée
   const fx = wallX(PH.length - 1) + 360 - G.x + evoX(); if(fx < W + 60 && !TH.noWalls){
     ctx.fillStyle = "#555"; ctx.fillRect(fx, y - 120, 4, 120);
-    [["#1E4FB5",0],["#fff",1],["#EF3340",2]].forEach(([c, k]) => { ctx.fillStyle = c; ctx.fillRect(fx + 4 + k * 18, y - 120, 18, 36); });
+    if(ES) [["#C60B1E",0,9],["#FFC400",9,18],["#C60B1E",27,9]].forEach(([c, t, h]) => { ctx.fillStyle = c; ctx.fillRect(fx + 4, y - 120 + t, 54, h); });   // drapeau espagnol
+    else [["#1E4FB5",0],["#fff",1],["#EF3340",2]].forEach(([c, k]) => { ctx.fillStyle = c; ctx.fillRect(fx + 4 + k * 18, y - 120, 18, 36); });
   }
 }
 /* ---------- Décors selon la page (le fond et les obstacles suivent le thème) ----------
@@ -808,6 +835,7 @@ Object.assign(THEMES, {
       fillRR(x - 6, y - h + 4, w + 12, 58, 8, c); ctx.beginPath(); ctx.arc(x + w / 2, y - h + 14, w / 2 + 6, Math.PI, 0); ctx.fill();
       ctx.fillStyle = dim(done, "#2F3F7A", "#E7E1F7"); ctx.fillRect(x + 4, y - h + 18, w - 8, 6); ctx.fillStyle = dim(done, "#2F3F7A", "#E7E1F7"); ctx.font = "700 7px Poppins"; ctx.textAlign = "center"; ctx.fillText("LA POSTE", x + w / 2, y - h + 40); } }
 });
+if(ES) THEMES.metro.stations = ["Pinar de Chamartín", "Chamartín", "Plaza de Castilla", "Cuatro Caminos", "Bilbao", "Tribunal", "Gran Vía", "Sol", "Tirso de Molina", "Antón Martín", "Atocha", "Pacífico", "Valdecarros"];
 const TH = THEMES[THEME] || THEMES.roofs;
 
 function drawFrame(dt){ ctx.save(); TH.back(); ctx.restore(); ctx.save(); TH.ground(); ctx.restore(); drawWalls(); drawEvo(dt); drawParts(dt); }
@@ -882,7 +910,13 @@ function showCard(){
   else if(LV < 3) setTimeout(() => { if(G.state === "wall" && PH[G.i] === p) playModel(p); }, 500);   // l'audio se lance tout seul (niveaux 1 et 2)
 }
 // tutoriel : au premier mur, on explique la carte, le micro, l'ampoule et le haut-parleur
-const COACH = EN ? [
+const COACH = ES ? [
+  ["#dots", "Tes murs", "En haut, tu vois combien de murs il te reste."],
+  ["#es", "La phrase", "Evo s'arrête devant chaque mur et tu entends la phrase. Lis-la et répète-la en espagnol pour qu'il saute."],
+  ["#lis", "Écoute", "Tu ne te souviens plus comment ça se dit ? Touche le haut-parleur pour écouter le modèle."],
+  ["#hintb", "Besoin d'aide ?", "L'ampoule te montre comment se prononce la phrase."],
+  ["#mic", "À toi !", "Touche le micro et dis la phrase. Evo saute si on te comprend bien."]]
+ : EN ? [
   ["#dots", "Your walls", "At the top you see how many walls are left."],
   ["#es", "The phrase", "Evo stops in front of each wall and you hear the phrase. Read it and repeat it in French so he jumps."],
   ["#lis", "Listen", "Don't remember how it sounds? Tap the speaker to hear the model."],
@@ -895,11 +929,14 @@ const COACH = EN ? [
   ["#hintb", "¿Necesitas ayuda?", "La bombilla te muestra cómo se pronuncia la frase."],
   ["#mic", "¡Tu turno!", "Toca el micrófono y di la frase. Evo saltará si se entiende bien."]];
 // tutoriel du jeu : chaque explication une fois (avec un compte) ou à chaque visite (sans compte)
-const COACH_LV = EN ? [["#lvls", "3 levels", "Listen and repeat, put the phrase in order, then say it yourself. Each level opens when you finish the previous one."]]
+const COACH_LV = ES ? [["#lvls", "3 niveaux", "Écoute et répète, remets la phrase dans l'ordre, puis dis-la toi-même. Chaque niveau s'ouvre quand tu as fini le précédent."]]
+  : EN ? [["#lvls", "3 levels", "Listen and repeat, put the phrase in order, then say it yourself. Each level opens when you finish the previous one."]]
   : [["#lvls", "3 niveles", "Escucha y repite, ordena la frase y, al final, dila tú solo. Cada nivel se abre al terminar el anterior."]];
-const COACH_2 = EN ? [["#pool", "Put it in order", "Tap the words in the right order, then tap “Confirm”. Tap a word again to send it back."]]
+const COACH_2 = ES ? [["#pool", "Remets dans l'ordre", "Touche les mots dans le bon ordre, puis « Confirmer ». Touche un mot pour le renvoyer."]]
+  : EN ? [["#pool", "Put it in order", "Tap the words in the right order, then tap “Confirm”. Tap a word again to send it back."]]
   : [["#pool", "Ordena la frase", "Toca las palabras en el orden correcto y luego «Confirmar». Si te equivocas, toca una palabra para devolverla."]];
-const COACH_3 = EN ? [["#es", "Now without seeing it", "You only see the phrase in English: say it in French."], ["#hintb", "Stuck?", "The light bulb shows you the French phrase."]]
+const COACH_3 = ES ? [["#es", "Maintenant sans la voir", "Tu ne vois que la phrase en français : dis-la en espagnol."], ["#hintb", "Tu bloques ?", "L'ampoule te montre la phrase en espagnol."]]
+  : EN ? [["#es", "Now without seeing it", "You only see the phrase in English: say it in French."], ["#hintb", "Stuck?", "The light bulb shows you the French phrase."]]
   : [["#es", "Ahora sin verla", "Solo ves la frase en español: dila en francés."], ["#hintb", "¿Te bloqueas?", "La bombilla te muestra la frase en francés."]];
 function coachDue(id){
   if(!SET || !(SET.coach || SET.tuto)) return false;
@@ -917,7 +954,7 @@ function coach(steps = COACH, onEnd){
     const w = r.width + pad * 2, h = r.height + pad * 2;
     spot.style.cssText = `top:${r.top - pad}px;left:${r.left - pad}px;width:${w}px;height:${h}px;border-radius:${sel === "#mic" ? w / 2 : round ? 20 : 14}px`;
     const last = k === COACH_.length - 1;
-    bub.innerHTML = `<img src="img/ui/evo.png" alt=""><div style="flex:1"><b>${title}</b><p>${text}</p><div class="bf"><button>${last ? (steps === COACH_LV ? (EN ? "Got it" : "Entendido") : (EN ? "Let's play!" : "¡A jugar!")) : (EN ? "Next" : "Siguiente")}</button></div></div>`;
+    bub.innerHTML = `<img src="img/ui/evo.png" alt=""><div style="flex:1"><b>${title}</b><p>${text}</p><div class="bf"><button>${last ? (steps === COACH_LV ? (ES ? "Compris" : EN ? "Got it" : "Entendido") : (ES ? "À toi de jouer !" : EN ? "Let's play!" : "¡A jugar!")) : (ES ? "Suivant" : EN ? "Next" : "Siguiente")}</button></div></div>`;
     const bh = bub.offsetHeight;
     bub.style.top = (r.top - pad - 14 - bh > 10 ? r.top - pad - 14 - bh : r.bottom + pad + 14) + "px";
     bub.querySelector("button").onclick = () => { if(last){ blk.remove(); spot.remove(); bub.remove(); if(onEnd) onEnd(); } else { k++; show(); } };
@@ -956,11 +993,11 @@ function fail(said, s, why){
 
 /* ---------- Niveau 2 : remettre les mots (ou les syllabes) dans l'ordre ---------- */
 function syll(w){
-  const VW = "aeiouyàâäéèêëîïôöùûüœæ", isV = c => VW.includes(c.toLowerCase());
-  const KEEP = ["bl","br","cl","cr","dr","fl","fr","gl","gr","pl","pr","tr","vr","ch","ph","th","gn","qu","gu"];
+  const VW = "aeiouyàâäéèêëîïôöùûüœæáíóú", isV = c => VW.includes(c.toLowerCase());
+  const KEEP = ["bl","br","cl","cr","dr","fl","fr","gl","gr","pl","pr","tr","vr","ch","ph","th","gn","qu","gu"].concat(ES ? ["ll","rr"] : []);
   let gs = []; for(let j = 0; j < w.length;){ if(isV(w[j])){ let k = j; while(k < w.length && isV(w[k])) k++; gs.push([j, k]); j = k; } else j++; }
   const last = gs[gs.length - 1];
-  if(gs.length > 1 && w.slice(last[0], last[1]).toLowerCase() === "e" && /^(s|nt)?[.!?,]*$/i.test(w.slice(last[1]))) gs = gs.slice(0, -1);   // « e » muet final
+  if(!ES && gs.length > 1 && w.slice(last[0], last[1]).toLowerCase() === "e" && /^(s|nt)?[.!?,]*$/i.test(w.slice(last[1]))) gs = gs.slice(0, -1);   // « e » muet final
   if(gs.length < 2) return [w];
   const cuts = [];
   for(let g = 0; g < gs.length - 1; g++){
@@ -996,7 +1033,7 @@ $("ans").onclick = e => {
   ORDER.placed = ORDER.placed.filter(k => k !== c.dataset.k); c.remove(); okState();
   const b = $("pool").querySelector(`.tok[data-k="${c.dataset.k}"]`); if(b) b.classList.remove("gone");
 };
-$("okb").textContent = EN ? "Confirm" : "Confirmar";
+$("okb").textContent = ES ? "Confirmer" : EN ? "Confirm" : "Confirmar";
 function okState(){ $("okb").disabled = !ORDER || ORDER.placed.length !== ORDER.list.length || $("ans").classList.contains("ok"); }
 $("okb").onclick = () => { if(G.state !== "wall" || !ORDER || ORDER.placed.length !== ORDER.list.length) return; $("okb").disabled = true; checkOrder(); };
 function checkOrder(){
@@ -1025,13 +1062,28 @@ const SFX = { jump: new Audio("snd/jump.wav"), bump: new Audio("snd/bump.wav"), 
 // Sur iPhone, un lecteur n'est « débloqué » que s'il a vraiment lu un son pendant un toucher.
 // MODEL n'a pas encore de son au départ : on lui donne un bruitage (joué en muet) pour le débloquer,
 // sinon l'audio de la phrase ne peut pas se lancer tout seul ensuite.
-function unlockSfx(){ if(!MODEL.src) MODEL.src = "snd/ding.wav"; [...Object.values(SFX), MODEL].forEach(a => { a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); }); }
+function unlockSfx(){ if(ES && window.speechSynthesis){ try{ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }catch(e){} }
+  if(!MODEL.src) MODEL.src = "snd/ding.wav"; [...Object.values(SFX), MODEL].forEach(a => { a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); }); }
 function sfx(kind){ const a = SFX[kind]; if(!a) return; try{ a.currentTime = 0; a.play().catch(() => {}); }catch(e){} }
 // lecteur <audio> (et non Web Audio) : sur iPhone en mode silencieux, Web Audio est coupé mais pas <audio>
 const urls = {};
 const MODEL = new Audio();     // un seul lecteur, débloqué au premier toucher : l'audio peut ensuite se lancer tout seul
 MODEL.onended = () => playing = null;
+// version espagnole : la phrase est lue par la voix du téléphone (voix d'Espagne si possible)
+let ES_VOICE = null;
+function pickVoice(){ try{ const es = speechSynthesis.getVoices().filter(v => /^es([-_]|$)/i.test(v.lang));
+  ES_VOICE = es.find(v => /^es[-_]ES/i.test(v.lang) && /google/i.test(v.name)) || es.find(v => /^es[-_]ES/i.test(v.lang)) || es[0] || null; }catch(e){} }
+if(window.speechSynthesis){ pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
+const TTS = { pause(){ try{ speechSynthesis.cancel(); }catch(e){} } };
+function speakEs(text){
+  if(!window.speechSynthesis) return;
+  TTS.pause();
+  const u = new SpeechSynthesisUtterance(String(text || "").replace(/\s*(…|\.\.\.)\s*/g, ", ").replace(/^[,\s]+|[,\s]+$/g, ""));
+  u.lang = "es-ES"; if(ES_VOICE) u.voice = ES_VOICE; u.rate = 0.9; u.onend = () => { if(playing === TTS) playing = null; };
+  playing = TTS; speechSynthesis.speak(u);
+}
 async function playModel(p){
+  if(p.audio && p.audio[0] === "tts"){ try{ MODEL.pause(); }catch(e){} return speakEs(p.fr); }
   const [f, id] = p.audio;
   if(!urls[id]){ const b = await (bundles[f] ??= fetch(f).then(r => r.json())); const bin = Uint8Array.from(atob(b[id]), c => c.charCodeAt(0)); urls[id] = URL.createObjectURL(new Blob([bin], { type: "audio/mpeg" })); }
   try{ MODEL.pause(); }catch(e){}
@@ -1068,14 +1120,14 @@ $("mic").onclick = async () => {
   if(G.state !== "wall" && G.state !== "fail") return;
   if(mrec && mrec.state === "recording"){ mrec.stop(); return; }
   if(playing) try{ playing.pause(); }catch(e){}
-  let st; try{ st = await getStream(); }catch(e){ const fb = $("fb"); fb.className = "fb ko"; fb.innerHTML = EN ? "<b>Microphone blocked</b> Allow microphone access in your browser settings." : "<b>Micrófono bloqueado</b> Permite el acceso al micrófono en los ajustes del navegador."; return; }
+  let st; try{ st = await getStream(); }catch(e){ const fb = $("fb"); fb.className = "fb ko"; fb.innerHTML = ES ? "<b>Micro bloqué</b> Autorise le micro dans les réglages du navigateur." : EN ? "<b>Microphone blocked</b> Allow microphone access in your browser settings." : "<b>Micrófono bloqueado</b> Permite el acceso al micrófono en los ajustes del navegador."; return; }
   chunks = []; const opt = { audioBitsPerSecond: 32000 }; if(MIME) opt.mimeType = MIME;   // son léger (voix) = envoi plus rapide
   try{ mrec = new MediaRecorder(st, opt); }catch(e){ mrec = MIME ? new MediaRecorder(st, { mimeType: MIME }) : new MediaRecorder(st); }
   mrec.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
   mrec.onstop = check; heardVoice = false; mrec.start(); setMic("rec"); $("fb").className = "fb"; watchSilence(st);
 };
 // Whisper « invente » parfois du texte quand il n'entend rien de clair (génériques de sous-titres, chiffres…)
-const JUNK = /sous[- ]?titr|amara|radio[- ]?canada|abonnez|merci d'avoir regard|merci de votre attention|www\.|\.com|♪/i;
+const JUNK = /sous[- ]?titr|subt[ií]tul|gracias por ver|suscr[ií]bete|amara|radio[- ]?canada|abonnez|merci d'avoir regard|merci de votre attention|www\.|\.com|♪/i;
 function junk(said, target){
   const a = norm(said);
   if(!a) return true;
@@ -1087,8 +1139,8 @@ async function check(){
   cancelAnimationFrame(vad); setMic("wait"); releaseMic();
   const blob = new Blob(chunks, { type: (mrec && mrec.mimeType) || MIME || "audio/mp4" });
   let said = "";
-  try{ const r = await fetch("/api/stt", { method: "POST", headers: { "content-type": blob.type }, body: blob }); const d = await r.json(); if(!r.ok) throw new Error(d.error || r.status); said = d.text || ""; }
-  catch(e){ setMic("idle"); const fb = $("fb"); fb.className = "fb ko"; fb.innerHTML = (EN ? "<b>No connection</b> Check your internet and try again." : "<b>Sin conexión</b> Revisa internet y vuelve a intentarlo.") + `<small>(${e.message})</small>`; return; }
+  try{ const r = await fetch("/api/stt" + (ES ? "?lang=es" : ""), { method: "POST", headers: { "content-type": blob.type }, body: blob }); const d = await r.json(); if(!r.ok) throw new Error(d.error || r.status); said = d.text || ""; }
+  catch(e){ setMic("idle"); const fb = $("fb"); fb.className = "fb ko"; fb.innerHTML = (ES ? "<b>Pas de connexion</b> Vérifie internet et réessaie." : EN ? "<b>No connection</b> Check your internet and try again." : "<b>Sin conexión</b> Revisa internet y vuelve a intentarlo.") + `<small>(${e.message})</small>`; return; }
   setMic("idle"); G.tries++;
   if(junk(said, PH[G.i].fr)) return fail("", 0, heardVoice ? "unclear" : "silent");
   const s = score(said, PH[G.i].fr);
@@ -1101,7 +1153,7 @@ function cirsHTML(done){ let h = ""; for(let n = 1; n <= 3; n++){ h += `<span cl
 function endGame(){
   saveLv(LV);
   const done = Math.max(lvDone(), LV);
-  $("endT").textContent = `${T.nlv} ${LV} ${T.lvdone}`.replace(/^/, EN ? "" : "¡");
+  $("endT").textContent = `${T.nlv} ${LV} ${T.lvdone}`.replace(/^/, EN || ES ? "" : "¡");
   $("endC").innerHTML = cirsHTML(done);
   $("endP").textContent = T["e" + LV];
   document.querySelector("#end img").src = "img/ui/evo-happy.png";

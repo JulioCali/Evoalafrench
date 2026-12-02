@@ -144,7 +144,8 @@ async function stt(req, env){
   if(!buf.byteLength) return json({ error: "empty" }, 400);
   if(buf.byteLength > 3_000_000) return json({ error: "too_big" }, 413);   // ~1 min max : une phrase suffit
   try{
-    const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(buf), language: "fr", task: "transcribe" });
+    const lang = new URL(req.url).searchParams.get("lang") === "es" ? "es" : "fr";   // version « apprendre l'espagnol » : ?lang=es
+    const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: b64(buf), language: lang, task: "transcribe" });
     return json({ text: (r && r.text || "").trim(), model: "turbo" });
   }catch(e){
     try{
@@ -163,7 +164,7 @@ export default {
     const host = url.hostname, isLab = host.startsWith("lab.");
     if(path === "/lab" || path.startsWith("/lab/")){
       if(!isLab && !host.endsWith(".workers.dev")) return json({ error: "not found" }, 404);
-    } else if(isLab && !/^\/(content(-en)?\.json|snd\/|img\/)/.test(path)){
+    } else if(isLab && !/^\/(content(-en|-es)?\.json|snd\/|img\/)/.test(path)){
       const r = await env.ASSETS.fetch(new Request(new URL("/lab" + (path === "/" ? "/" : path), req.url), { headers: req.headers }));
       const h = new Headers(r.headers); h.set("x-robots-tag", "noindex, nofollow");
       return new Response(r.body, { status: r.status, headers: h });
@@ -171,7 +172,7 @@ export default {
     if(path === "/api/stt") return stt(req, env);
     if(path === "/api/hotmart") return hotmart(req, env);
 
-    if(path === "/content.json" || path === "/content-en.json"){
+    if(path === "/content.json" || path === "/content-en.json" || path === "/content-es.json"){   // content-es.json : version « apprendre l'espagnol » (es.evoala.net)
       const acc = await access(req);
       const r = await asset(req, env, path);
       if(!r.ok) return r;

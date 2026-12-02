@@ -18,8 +18,31 @@ const PARIS_CATS = ["Sobre París","Iconos","Sagrados","Museos","Castillos","Par
 const PER_PAGE = 10;
 
 /* ---------- Langue : es (espagnol) / en (anglais) ----------
-   Le contenu anglais est dans content-en.json (même structure que content.json). */
-let LANG = (() => { try{ return localStorage.getItem("evoala-lang") === "en" ? "en" : "es"; }catch(e){ return "es"; } })();
+   Le contenu anglais est dans content-en.json (même structure que content.json).
+   Version « apprendre l'espagnol » (ES_MODE, voir es-mode.js) : interface en français (LANG = "fr"),
+   contenu dans content-es.json (phrases en espagnol d'Espagne, traductions en français), audio = voix du téléphone,
+   sans Guía de Paris ni astuces culturelles, sans comptes. */
+const ES_MODE = !!window.ES_MODE;
+let LANG = ES_MODE ? "fr" : (() => { try{ return localStorage.getItem("evoala-lang") === "en" ? "en" : "es"; }catch(e){ return "es"; } })();
+const HOME_FR = [
+  ["Essentiels","Les mots qui sauvent et qu'on utilise beaucoup"],
+  ["Achats","Achète ce qu'il te faut pendant ton voyage"],
+  ["Voyager","Déplace-toi en Espagne sans souci"],
+  ["Exploration","Trouve ton chemin"],
+  ["Repas","Commande ce que tu veux manger"],
+  ["Logement","Gère ton arrivée, profite de ton séjour"],
+  ["Imprévus","On ne sait jamais"],
+  ["Avis","Partage, commente, échange."],
+];
+const ROW_FR = {"Las indispensables":"Les indispensables","Las parisinas":"Les courantes","Las salvavidas":"Dépannage",
+  "La ropa":"Vêtements","Los recuerdos":"Souvenirs","Los productos culturales":"Culture et high-tech",
+  "En el avión":"En avion","En el taxi":"En taxi","En el tren":"En train",
+  "El camino en la calle":"Le chemin dans la rue","El camino en metro":"Se déplacer en métro","Las salidas":"Les sorties",
+  "En el restaurante":"Au restaurant","En el café":"Au café","En la panadería":"À la boulangerie","En el mercado":"Au marché",
+  "En el hotel":"À l'hôtel","En el Airbnb":"En Airbnb","Emergencias":"Urgences","En la farmacia":"À la pharmacie","Con el doctor":"Chez le médecin",
+  "La comida":"La nourriture","El clima":"La météo","Los lugares":"Les lieux","Los precios":"Les prix",
+  "Los colores":"Les couleurs","Los números":"Les nombres","La ciudad":"La ville"};
+const TILE_FR = {Esenciales:"Essentiels",Compras:"Achats",Transporte:"Transports",Visitas:"Exploration",Comida:"Repas",Hospedaje:"Logement",Imprevistos:"Imprévus",Opiniones:"Avis"};
 const HOME_EN = [
   ["Essentials","Words that save you and get used a lot"],
   ["Shopping","Buy what you need during your trip"],
@@ -56,13 +79,20 @@ const TXT = {
       pHead:"What to see in Paris?",pSub:"Discover your next visits in Paris",city:"Understanding the city",mapT:"Map of the districts",mapAlt:"Map of the Paris districts",
       move:"Getting around",safety:"Safety",hours:"Opening hours",credits:"Photo credits",src:"Source",lic:"License",
       paid:"Paid",free:"Free",metro:"Nearest metro",mline:"Metro line",rline:"RER line (train)",go:"Directions",crnote:"Tap a photo to see its author and license",
-      none:"No phrase found.",audioSoon:"🎧 Audio coming soon",noPlay:"Couldn't play the audio",noLoad:"Couldn't load the content.",home:"Home",lang:"Language",allGuides:"All guides",next:"Next page",pick:"Choose the category you want to study",tuto:"See the tutorial",gTitle:"French for travelers",gKicker:"Survival guide",prog:"Your progress",pSeen:"Pages visited",pHeard:"Phrases listened to",pPract:"Phrases practiced",starsL:"stars",progHow:"half listening, half practice",cont:"Pick up where you left off",startAt:"Start here",choose:"Choose a category",nPh:"phrases",swipe:"Swipe",practice:"Practice",again:"Play again",lvl:"Level",allDone:"Completed!",pageWon:"Page completed",pageAgain:"Tap to practice again",pageNext:"Continue with level",practicePage:"Practice this page",practiceSub:"You listened to everything! Help Evo jump the walls",more:"More categories",found:"phrases found",hintB:"Tap the picture",hint:" to see how the phrase is pronounced.",ok:"Got it",seePr:"See the pronunciation"}
+      none:"No phrase found.",audioSoon:"🎧 Audio coming soon",noPlay:"Couldn't play the audio",noLoad:"Couldn't load the content.",home:"Home",lang:"Language",allGuides:"All guides",next:"Next page",pick:"Choose the category you want to study",tuto:"See the tutorial",gTitle:"French for travelers",gKicker:"Survival guide",prog:"Your progress",pSeen:"Pages visited",pHeard:"Phrases listened to",pPract:"Phrases practiced",starsL:"stars",progHow:"half listening, half practice",cont:"Pick up where you left off",startAt:"Start here",choose:"Choose a category",nPh:"phrases",swipe:"Swipe",practice:"Practice",again:"Play again",lvl:"Level",allDone:"Completed!",pageWon:"Page completed",pageAgain:"Tap to practice again",pageNext:"Continue with level",practicePage:"Practice this page",practiceSub:"You listened to everything! Help Evo jump the walls",more:"More categories",found:"phrases found",hintB:"Tap the picture",hint:" to see how the phrase is pronounced.",ok:"Got it",seePr:"See the pronunciation"},
+  fr:{guide:"GUIDE DE",guide2:"Survie",from:"FR",start:"Commencer",dep:"DÉPART",now:"Maintenant",dest:"DESTINATION",me:"Mon moi espagnol",first:"PREMIÈRE CLASSE",
+      search:"Chercher en espagnol ou en français",searchL:"Chercher une phrase",resume:"Reprendre où tu t'es arrêté",toc:"Sommaire",tap:"Touche un thème",
+      paris:"Guide de Paris",parisSub:"",bonusT:"Bonus",bonusS:"Contenu supplémentaire",extra:"Contenu supplémentaire",
+      nGuide:"Guide",nBonus:"Bonus",nParis:"Paris",soon:"Cette partie arrive dans la prochaine version.",up:"Remonter ↑",
+      pHead:"",pSub:"",city:"",mapT:"",mapAlt:"",move:"",safety:"",hours:"",credits:"",src:"Source",lic:"Licence",
+      paid:"Payant",free:"Gratuit",metro:"",mline:"",rline:"",go:"Y aller",crnote:"",
+      none:"Aucune phrase trouvée.",audioSoon:"🎧 Audio bientôt disponible",noPlay:"Impossible de lire l'audio",noLoad:"Impossible de charger le contenu.",home:"Accueil",lang:"Langue",allGuides:"Accueil",next:"Page suivante",pick:"Choisis la catégorie que tu veux étudier",tuto:"Voir le tutoriel",gTitle:"L'espagnol pour voyager",gKicker:"Guide de survie",prog:"Ta progression",pSeen:"Pages visitées",pHeard:"Phrases écoutées",pPract:"Phrases pratiquées",starsL:"étoiles",progHow:"moitié écoute, moitié pratique",cont:"Reprends où tu t'es arrêté",startAt:"Commence ici",choose:"Choisis une catégorie",nPh:"phrases",swipe:"Fais glisser",practice:"Pratiquer",again:"Rejouer",lvl:"Niveau",allDone:"Terminé !",pageWon:"Page terminée",pageAgain:"Touche pour pratiquer encore",pageNext:"Continue avec le niveau",practicePage:"Pratiquer cette page",practiceSub:"Tu as tout écouté ! Aide Evo à sauter les murs",more:"Plus de catégories",found:"phrases trouvées",hintB:"Touche l'image",hint:" pour voir comment se prononce la phrase.",ok:"Compris",seePr:"Voir la prononciation"}
 };
 const t = k => TXT[LANG][k];
-const homeTitle = (e, i) => LANG === "en" ? (i < 0 ? [t("bonusT"), t("bonusS")] : HOME_EN[i]) : [e[0], e[1]];
-const rowLabel = l => LANG === "en" ? (ROW_EN[l] || l) : l;
+const homeTitle = (e, i) => LANG === "es" ? [e[0], e[1]] : (i < 0 ? [t("bonusT"), t("bonusS")] : (LANG === "fr" ? HOME_FR : HOME_EN)[i]);
+const rowLabel = l => LANG === "es" ? l : ((LANG === "fr" ? ROW_FR : ROW_EN)[l] || l);
 const TILE_ES = {Visitas:"Exploración"};
-const tileLabel = g => LANG === "en" ? (TILE_EN[g] || g) : (TILE_ES[g] || g);
+const tileLabel = g => LANG === "es" ? (TILE_ES[g] || g) : ((LANG === "fr" ? TILE_FR : TILE_EN)[g] || g);
 
 const ICON = {
   home:'<svg viewBox="0 0 24 24"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>',
@@ -98,7 +128,15 @@ const LK = {
       done:"I bought it",check:"Checking…",notYet:"We don't see your purchase yet. It can take a few minutes. If you paid with another email, log in with that one.",
       unlocked:"Guide unlocked! Bon voyage 🇫🇷",verT:"Confirm your email",verS:e => `We sent a link to <b>${e}</b>. Open it, then tap “I confirmed”.`,
       verDone:"I confirmed",verAgain:"Resend the email",verSent:"Email sent. Check your spam folder too.",verNo:"Your email isn't confirmed yet.",
-      paris:n => `The Paris Guide has <b>${n} places</b> with photos, metro and map.`,signupSent:"We sent you an email to confirm your address."}
+      paris:n => `The Paris Guide has <b>${n} places</b> with photos, metro and map.`,signupSent:"We sent you an email to confirm your address."},
+  fr:{title:"Débloque le guide complet",page:n => `Cette page a <b>${n} phrases</b> avec audio et prononciation.`,
+      all:n => `Avec le guide complet : <b>${n} phrases</b> dans les 8 catégories et le Bonus.`,
+      buy:"Acheter le guide",soon:"L'achat sera bientôt disponible.",have:"Tu l'as déjà acheté ?",login:"Connecte-toi avec l'e-mail de ton achat",
+      orFree:"ou crée ton compte gratuit",same:e => `Paie avec le même e-mail (<b>${e}</b>) : ton compte se débloque tout seul.`,
+      done:"J'ai acheté",check:"Vérification…",notYet:"Nous ne voyons pas encore ton achat. Cela peut prendre quelques minutes.",
+      unlocked:"Guide débloqué ! Bon voyage 🇪🇸",verT:"Confirme ton e-mail",verS:e => `Nous avons envoyé un lien à <b>${e}</b>. Ouvre-le puis touche « J'ai confirmé ».`,
+      verDone:"J'ai confirmé",verAgain:"Renvoyer l'e-mail",verSent:"E-mail envoyé. Regarde aussi dans les spams.",verNo:"Ton e-mail n'est pas encore confirmé.",
+      paris:n => "",signupSent:"Nous t'avons envoyé un e-mail pour confirmer ton adresse."}
 };
 const lk = k => LK[LANG][k];
 const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -161,7 +199,7 @@ function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.
 
 /* ---------- Comptes : accueil, création de compte, connexion ----------
    Actif seulement sur le site publié (Netlify / domaine Evoala), où Firebase est autorisé. */
-const AUTH_ON = /netlify\.app$|pages\.dev$|workers\.dev$|web\.app$|evoala|^localhost$|^127\./.test(location.hostname);
+const AUTH_ON = !ES_MODE && /netlify\.app$|pages\.dev$|workers\.dev$|web\.app$|evoala|^localhost$|^127\./.test(location.hostname);   // version espagnole : sans comptes (tout reste sur le téléphone)
 if(AUTH_ON){ const s = document.createElement("script"); s.type = "module"; s.src = "auth.js"; document.head.appendChild(s); }
 const onboarded = { get(){ try{ return localStorage.getItem("evoala-onb") === "1"; }catch(e){ return true; } },
                     set(){ try{ localStorage.setItem("evoala-onb", "1"); }catch(e){} } };
@@ -183,10 +221,10 @@ const ACC = {
       resetSent:"We sent you an email to reset your password.", needEmail:"Type your email above, then tap here again.", account:"My account", signout:"Log out", signedOut:"Logged out.", signedAs:"Signed in as",
       err:{"auth/invalid-email":"That email doesn't look valid.","auth/missing-password":"Type a password.","auth/weak-password":"Your password needs at least 8 characters.","auth/email-already-in-use":"An account already exists with that email. Tap “Log in”.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account found with that email.","auth/too-many-requests":"Too many attempts. Please wait a few minutes.","auth/network-request-failed":"No connection. Check your internet.","auth/popup-closed-by-user":"The Google window was closed.","auth/unauthorized-domain":"This site isn't authorized in Firebase yet.","auth/operation-not-allowed":"This sign-in method isn't enabled yet.","off":"Accounts aren't available right now.","x":"Something went wrong. Please try again."}}
 };
-const a = k => ACC[LANG][k];
+const a = k => (ACC[LANG] || ACC.es)[k];
 const MINIFLAG = '<span class="miniflag" aria-hidden="true"><i></i><i></i><i></i></span>';
 const authErr = e => a("err")[e && e.code] || a("err")[e === "off" ? "off" : "x"];
-const langToggle = cls => `<div class="lang ${cls}" role="group" aria-label="${t("lang")}"><button class="${LANG==='es'?'on':''}" data-lang="es" aria-pressed="${LANG==='es'}">ES</button><button class="${LANG==='en'?'on':''}" data-lang="en" aria-pressed="${LANG==='en'}">EN</button></div>`;
+const langToggle = cls => ES_MODE ? "" : `<div class="lang ${cls}" role="group" aria-label="${t("lang")}"><button class="${LANG==='es'?'on':''}" data-lang="es" aria-pressed="${LANG==='es'}">ES</button><button class="${LANG==='en'?'on':''}" data-lang="en" aria-pressed="${LANG==='en'}">EN</button></div>`;
 
 function welcome(){
   const tile = (img, cls) => `<span class="wtile ${cls}"><img src="img/hub/${img}.webp" alt=""></span>`;
@@ -301,7 +339,14 @@ const HUB = {
       notify:"Let me know when a new guide is out",notifyToast:"Soon you'll be able to leave your email here.",how:"How do you learn?",
       steps:[["Choose your goal","Travel, start from scratch or prepare for the DELF."],["Listen and repeat","Each phrase has its audio and its written pronunciation."],["Use it in real life","On your phone, whenever you need it, even in France."]],
       guides:[["French A1","from scratch","Discover French and take your first steps"],["DELF A1","official exam","Talk about yourself, your home and your tastes, and earn your first diploma"],
-        ["DELF A2","official exam","Get by in daily life: ordering, buying, asking"],["DELF B1","official exam","Study and hold conversations with confidence"],["DELF B2","official exam","Debate and defend your ideas in French"]]}
+        ["DELF A2","official exam","Get by in daily life: ordering, buying, asking"],["DELF B1","official exam","Study and hold conversations with confidence"],["DELF B2","official exam","Debate and defend your ideas in French"]]},
+  fr:{t1:"Apprends l'espagnol",t2:"pour voyager",sub:"Les phrases dont tu as besoin en Espagne, avec l'audio, la prononciation et des jeux pour pratiquer.",
+      subWide:"",badge:"Version de test",kicker:"Guide de survie",title:"L'espagnol pour voyager",
+      mission:"Mission :",goal:"comprendre et te faire comprendre en Espagne pendant ton voyage.",chips:["Plus de 700 phrases utiles","Audio et prononciation","Jeux pour pratiquer","Tous niveaux"],
+      cta:"Commencer à apprendre",cta2:"Continuer à apprendre",heardOf:"phrases écoutées",heardS:"écoutées",practS:"pratiquées",others:"",othersSub:"",level:"Niveau",soon:"Bientôt",more:"",
+      notify:"",notifyToast:"",how:"Comment tu apprends ?",
+      steps:[["Choisis une situation","Au restaurant, à l'hôtel, dans la rue…"],["Écoute et répète","Chaque phrase a son audio et sa prononciation écrite."],["Utilise-la en vrai","Sur ton téléphone, quand tu en as besoin, même en Espagne."]],
+      guides:[]}
 };
 const HUB_LOOK = [["a1","A1","#0F7C72","#E3F4F1"],["delfa1","A1","#C2410C","#FDEBDD"],["delfa2","A2","#BE185D","#FCE4EF"],["delfb1","B1","#1D4ED8","#E2EAFD"],["delfb2","B2","#6D28D9","#EDE7FC"]];
 function hub(){
@@ -325,11 +370,11 @@ function hub(){
             : `<div class="fchips">${H.chips.map(c => `<span>${c}</span>`).join("")}</div>`}
           <button class="fcta" data-go="guia">${started ? H.cta2 : H.cta} ${arrow}</button></div>
       </section></div>
-    <div class="ghead"><b>${H.others}</b><span>${H.othersSub}</span></div>
-    <div class="ggrid">${H.guides.map(card).join("")}<div class="gmore"><span>+</span>${H.more}</div></div>
+    ${ES_MODE ? "" : `<div class="ghead"><b>${H.others}</b><span>${H.othersSub}</span></div>
+    <div class="ggrid">${H.guides.map(card).join("")}<div class="gmore"><span>+</span>${H.more}</div></div>`}
     <div class="hubfoot">
       <section class="how"><b>${H.how}</b>${H.steps.map((s, i) => `<div><span>${i+1}</span><p><strong>${s[0]}</strong><br>${s[1]}</p></div>`).join("")}</section>
-      <button class="notify" data-notify><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${H.notify}</button>
+      ${ES_MODE ? "" : `<button class="notify" data-notify><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${H.notify}</button>`}
     </div>
   </main>`;
 }
@@ -402,7 +447,7 @@ function home(){
   <div class="gch">${t("choose")}</div>
   <div class="gtiles">${HOME.map((e, i) => tile(e, i)).join("")}</div>
   <button class="gwide bonus" data-go="s8t0"><span class="gico">${mi("t-bonus")}</span><span class="gw"><b>${t("bonusT")}${doneOf(8) ? " " + doneChip(doneOf(8), "in") : ""}</b><small>${t("bonusS")} · ${bn ? `${bn}% · ` : ""}${btot} ${t("nPh")}</small></span>${secLocked(8) ? `<span class="wlock">${LOCK}</span>` : ""}<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-  <button class="gwide" data-go="p1"><span class="gico pimg"><img src="${UI['h:Guía de Paris']}" alt=""></span><span class="gw"><b>${t("paris")}</b><small>${t("parisSub")}</small></span>${C.parisN && !C.paris.length ? `<span class="wlock">${LOCK}</span>` : ""}<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  ${ES_MODE ? "" : `<button class="gwide" data-go="p1"><span class="gico pimg"><img src="${UI['h:Guía de Paris']}" alt=""></span><span class="gw"><b>${t("paris")}</b><small>${t("parisSub")}</small></span>${C.parisN && !C.paris.length ? `<span class="wlock">${LOCK}</span>` : ""}<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`}
   <div class="gend"></div>`;
 }
 
@@ -417,7 +462,7 @@ function navbar(where){
   const eiffel = '<svg class="nico" viewBox="0 0 24 24"><path d="M12 2v3M10.5 5h3l1 6h-5zM9.5 11h5l3.5 10h-3.8a2.2 2.2 0 0 0-4.4 0H6z"/><path d="M8 15h8"/></svg>';
   const it = (go, icon, label, on) => `<button class="${on?'on':''}" data-go="${go}">${icon}<span>${label}</span></button>`;
   const hrt = `<i class="nico nheart">${ICON.heart}</i>`;
-  return `<nav class="nav">${it("guia", mi("p-Guía"), t("nGuide"), where==="guide"||where==="home")}${it("listas", hrt, l("nav"), where==="listas")}${it("p1", eiffel, t("nParis"), where==="paris")}</nav>`;
+  return `<nav class="nav${ES_MODE ? " two" : ""}">${it("guia", mi("p-Guía"), t("nGuide"), where==="guide"||where==="home")}${it("listas", hrt, l("nav"), where==="listas")}${ES_MODE ? "" : it("p1", eiffel, t("nParis"), where==="paris")}</nav>`;
 }
 
 /* ---------- Pages de phrases ---------- */
@@ -639,7 +684,14 @@ const LT = {
       tip:"Tap the heart on any phrase to save it.",emptyT:"No lists yet",emptyS:"Tap the heart next to a phrase to save it here and review it whenever you like.",
       toGuide:"Go to the guide",fav:"My favorites",removed:"Removed from the list",remove:"Remove",undo:"Undo",rename:"Rename",del:"Delete the list",
       delQ:"Delete this list? The phrases stay in the guide.",emptyL:"This list is empty. Tap the heart on a phrase in the guide to add it.",opts:"List options",back:"My lists",
-      ideasL:["My trip to Paris","To review","At the restaurant","Emergencies"]}
+      ideasL:["My trip to Paris","To review","At the restaurant","Emergencies"]},
+  fr:{save:"Garder dans une liste",saved:"Gardée dans",change:"Changer",pick:"Choisis une ou plusieurs listes",newL:"Créer une nouvelle liste",done:"OK",
+      newT:"Nouvelle liste",name:"Nom de la liste",ideas:"Idées",color:"Couleur",create:"Créer et garder",createEmpty:"Créer la liste",phr:"phrases",phr1:"phrase",
+      nav:"Mes listes",mine:"Mes listes",mineSub:"Tes phrases gardées, à réviser quand tu veux",listen:"Écouter",all:"Tout écouter",stop:"Arrêter",mix:"Mélanger",
+      tip:"Touche le cœur d'une phrase pour la garder.",emptyT:"Pas encore de liste",emptyS:"Touche le cœur à côté d'une phrase pour la garder ici et la réviser quand tu veux.",
+      toGuide:"Aller au guide",fav:"Mes favoris",removed:"Retirée de la liste",remove:"Retirer",undo:"Annuler",rename:"Renommer",del:"Supprimer la liste",
+      delQ:"Supprimer cette liste ? Les phrases restent dans le guide.",emptyL:"Cette liste est vide. Touche le cœur d'une phrase dans le guide pour l'ajouter.",opts:"Options de la liste",back:"Mes listes",
+      ideasL:["Mon voyage en Espagne","À réviser","Au restaurant","Urgences"]}
 };
 const l = k => LT[LANG][k];
 const LCOLORS = ["#D6336C","#6C4FE0","#E07A00","#1F8A70","#2E6FD8"];
@@ -786,21 +838,21 @@ function deleteList(id){
 /* Écouter toute une liste, à la suite (ou mélangée) */
 let QPLAY = 0;
 function stopQueue(){
-  QPLAY = 0; if(player) player.pause();
+  QPLAY = 0; if(player) player.pause(); if(ES_MODE) try{ speechSynthesis.cancel(); }catch(e){}
   document.querySelectorAll(".row.playing").forEach(r => r.classList.remove("playing"));
   const b = app.querySelector("[data-qall]"); if(b) b.innerHTML = `${ICON.play}<span>${l("all")}</span>`;
 }
 async function playQueue(mix){
   if(QPLAY) stopQueue();
   const tok = QPLAY = Date.now();
-  let rows = [...app.querySelectorAll(".row[data-audio^='snd']")];
+  let rows = [...app.querySelectorAll(".row[data-audio^='snd'], .row[data-audio^='tts']")];
   if(mix) rows = rows.map(r => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
   const b = app.querySelector("[data-qall]"); if(b) b.innerHTML = `${ICON.stop}<span>${l("stop")}</span>`;
   for(const r of rows){
     if(QPLAY !== tok) return;
     const [file, id] = r.dataset.audio.split("#");
     r.classList.add("playing"); r.scrollIntoView({ block: "center", behavior: "smooth" });
-    try{ const u = await audioUrl(file, id); markHeard(r.dataset.key); await playUrl(u); }catch(e){}
+    try{ if(file === "tts"){ markHeard(r.dataset.key); await speak(r.dataset.key); } else { const u = await audioUrl(file, id); markHeard(r.dataset.key); await playUrl(u); } }catch(e){}
     r.classList.remove("playing");
     if(QPLAY !== tok) return;
     await new Promise(ok => setTimeout(ok, 700));
@@ -962,9 +1014,33 @@ async function playRow(row){
   const [file, id] = row.dataset.audio.split("#");
   document.querySelectorAll(".row.playing").forEach(r => r.classList.remove("playing"));
   row.classList.add("playing");
-  try{ const u = await audioUrl(file, id); markHeard(row.dataset.key); await playUrl(u); }catch(e){ toast(t("noPlay")); }
+  try{
+    if(file === "tts"){ const p = speak(row.dataset.key); markHeard(row.dataset.key); await p; }
+    else { const u = await audioUrl(file, id); markHeard(row.dataset.key); await playUrl(u); }
+  }catch(e){ toast(t("noPlay")); }
   row.classList.remove("playing");
   if(row.dataset.key && heardHas(row.dataset.key)){ document.querySelectorAll(`.row[data-key="${CSS.escape(row.dataset.key)}"]`).forEach(r => r.classList.add("heard")); refreshPractice(true); }   // « Practicar » n'apparaît qu'après la fin du son
+}
+/* Version espagnole : la phrase est lue par la voix du téléphone (synthèse vocale du navigateur, gratuite).
+   On prend une voix d'Espagne (es-ES) si le téléphone en a une, sinon n'importe quelle voix espagnole. */
+let ES_VOICE = null;
+function pickVoice(){
+  try{ const vs = speechSynthesis.getVoices(), es = vs.filter(v => /^es[-_]/i.test(v.lang) || v.lang === "es");
+    ES_VOICE = es.find(v => /^es[-_]ES/i.test(v.lang) && /google/i.test(v.name)) || es.find(v => /^es[-_]ES/i.test(v.lang)) || es[0] || null; }catch(e){}
+}
+if(ES_MODE && window.speechSynthesis){ pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); }
+function speak(text){
+  return new Promise((ok, ko) => {
+    if(!window.speechSynthesis) return ko(new Error("tts"));
+    const say = String(text || "").replace(/\s*(…|\.\.\.)\s*/g, ", ").replace(/^[,\s]+|[,\s]+$/g, "");
+    try{ speechSynthesis.cancel(); }catch(e){}
+    const u = new SpeechSynthesisUtterance(say);
+    u.lang = "es-ES"; if(ES_VOICE) u.voice = ES_VOICE; u.rate = 0.9;
+    let done = false; const fin = () => { if(!done){ done = true; ok(); } };
+    u.onend = fin; u.onerror = e => (e.error === "interrupted" || e.error === "canceled") ? fin() : ko(e);
+    setTimeout(fin, 1500 + say.length * 160);              // sécurité : certains téléphones n'envoient pas « fin »
+    speechSynthesis.speak(u);
+  });
 }
 // précharge l'audio de la page affichée
 function preload(){ const r = app.querySelector(".row[data-audio^='snd']"); if(r) bundle(r.dataset.audio.split("#")[0]); }
@@ -983,21 +1059,29 @@ const TOURS = {
         { sel:".feat", t:"Your guide", p:"This is the Survival Guide: phrases for travelling in France, with audio and pronunciation. Tap the purple button to open it." },
         { sel:".ggrid", t:"Other guides (coming soon)", p:"Each guide has its own mission: starting from zero, preparing for the official DELF exam…" },
         { sel:".hubright .hl", t:"Language", p:"Change the app language here: Spanish or English." },
-        { sel:".hubright .achip", t:"Your account", p:"Create a free account to save your progress and continue on another phone." }] },
+        { sel:".hubright .achip", t:"Your account", p:"Create a free account to save your progress and continue on another phone." }],
+    fr:[{ t:"Salut ! Moi, c'est Evo 👋", p:"Je te montre comment marche Evoala en quelques secondes." },
+        { sel:".feat", t:"Ton guide", p:"Voici le Guide de survie : des phrases pour voyager en Espagne, avec l'audio et la prononciation. Touche le bouton violet pour l'ouvrir." },
+        { sel:".ggrid", t:"Autres guides", p:"" },
+        { sel:".hubright .hl", t:"Langue", p:"" },
+        { sel:".hubright .achip", t:"Ton compte", p:"" }] },
   guia: {
     es:[{ sel:".gprog", t:"Tu progreso", p:"Aquí ves cuántas frases escuchaste y practicaste. El botón de abajo te lleva directo a donde te quedaste." },
         { sel:".gtiles", t:"Los temas", p:"Cada tarjeta es una situación del viaje: compras, transporte, comida, alojamiento… Toca una para ver sus frases." },
         { sel:".nav", t:"Siempre a mano", p:"Abajo vuelves a la guía, a tus listas de frases favoritas o a la Guía de Paris." }],
     en:[{ sel:".gprog", t:"Your progress", p:"See how many phrases you've heard and practised. The button below takes you straight back to where you left off." },
         { sel:".gtiles", t:"The topics", p:"Each card is a travel situation: shopping, transport, food, accommodation… Tap one to see its phrases." },
-        { sel:".nav", t:"Always at hand", p:"At the bottom: back to the guide, your favourite phrase lists, or the Paris Guide." }] }
+        { sel:".nav", t:"Always at hand", p:"At the bottom: back to the guide, your favourite phrase lists, or the Paris Guide." }],
+    fr:[{ sel:".gprog", t:"Ta progression", p:"Ici, tu vois combien de phrases tu as écoutées et pratiquées. Le bouton en dessous te ramène là où tu t'es arrêté." },
+        { sel:".gtiles", t:"Les thèmes", p:"Chaque carte est une situation du voyage : achats, transports, repas, logement… Touche-en une pour voir ses phrases." },
+        { sel:".nav", t:"Toujours à portée de main", p:"En bas, tu retrouves le guide et tes listes de phrases préférées." }] }
 };
 // après la visite : sur le sommaire, on remonte vers « Empieza por aquí » (ou « Continuar ») et le bouton pulse un instant
 const TOUR_AFTER = {
   guia(){ const b = document.querySelector(".gcont"); if(!b) return;
     b.scrollIntoView({ block: "center", behavior: "smooth" }); b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); setTimeout(() => b.classList.remove("pulse"), 2600); }
 };
-const TOUR_UI = { es:{ next:"Siguiente", done:"¡Entendido!", skip:"Saltar" }, en:{ next:"Next", done:"Got it!", skip:"Skip" } };
+const TOUR_UI = { es:{ next:"Siguiente", done:"¡Entendido!", skip:"Saltar" }, en:{ next:"Next", done:"Got it!", skip:"Skip" }, fr:{ next:"Suivant", done:"Compris !", skip:"Passer" } };
 let tourOn = false;
 function tour(name, force){
   const key = "evoala-tour-" + name;
@@ -1080,7 +1164,22 @@ const PT_TXT = {
        navT:"Your menu", nav:"At the bottom: the guide, your lists and the Paris Guide.",
        listsT:"My lists", lists:"Find the phrases you saved with the heart here.",
        parisT:"The Paris Guide 🗼", paris:"Going to Paris? Here are the places you can't miss, with practical tips.",
-       endT:"Ready to travel! 🇫🇷", end:"Now explore the guide at your own pace. Bon voyage!", go:"Let's go!" }
+       endT:"Ready to travel! 🇫🇷", end:"Now explore the guide at your own pace. Bon voyage!", go:"Let's go!" },
+  fr:{ introT:"Comment marche le guide", intro:"Je te montre en 30 secondes, avec les trois premières phrases.", again:"",
+       start:"Commencer", skip:"Passer", seeT:"Voir le tuto", acc:"Créer un compte", next:"Suivant",
+       catsT:"Les catégories", cats:"Ici, tu choisis ce que tu veux apprendre : salutations, achats, transports… Fais glisser pour en voir plus.",
+       tabsT:"Les thèmes", tabs:"Chaque catégorie a plusieurs thèmes. Touche-en un pour changer de page.",
+       spk:"Cette icône te permet d'écouter la prononciation.", tapIcon:"Touche l'icône",
+       goodT:"Très bien !", good:"Le cercle vert autour du haut-parleur te rappelle que tu as déjà écouté cette phrase.",
+       img:"Toucher l'image te montre comment se lit la phrase.", tapImg:"Touche l'image",
+       sayT:"Ça se dit comme ça", say:pr => `« ${pr} » : la syllabe en majuscules est celle sur laquelle on appuie. « th » se dit comme en anglais (think), « kh » se racle au fond de la gorge, « rr » est roulé. Touche encore l'image pour la cacher.`,
+       heart:"Crée tes listes de phrases préférées.",
+       turn:() => "Pour débloquer une surprise.", turnLab:"Écoute les deux phrases",
+       prT:"Tu as tout écouté ! 🎉", pr:"« Pratiquer » est débloqué : un jeu pour dire les phrases en espagnol. Il reste ici, et je te l'explique quand tu l'ouvres.",
+       navT:"Ton menu", nav:"En bas, tu as le guide et tes listes.",
+       listsT:"Mes listes", lists:"Ici, tu retrouves les phrases que tu as gardées avec le cœur.",
+       parisT:"", paris:"",
+       endT:"En route pour l'Espagne ! 🇪🇸", end:"Maintenant, explore le guide à ton rythme. ¡Buen viaje!", go:"C'est parti !" }
 };
 let ptOn = false, ptPending = false, ptBack = "";
 const ptRow = i => document.querySelectorAll('.card[data-g="0"] .row')[i];
@@ -1097,7 +1196,7 @@ function pageTuto(){
   ptOn = true;
   let T, S;
   const guest = !(window.EvoAuth && window.EvoAuth.user);
-  let again = false; try{ const n = +(localStorage.getItem("evoala-tuto-count") || 0) + 1; localStorage.setItem("evoala-tuto-count", String(n)); again = guest && n >= 2; }catch(e){}
+  let again = false; try{ const n = +(localStorage.getItem("evoala-tuto-count") || 0) + 1; localStorage.setItem("evoala-tuto-count", String(n)); again = AUTH_ON && guest && n >= 2; }catch(e){}
   const f = (i, q) => () => ptRow(i)?.querySelector(q);
   const build = () => { T = PT_TXT[LANG] || PT_TXT.es; S = [
     { title: T.introT, text: again ? T.again : T.intro, next: T.start, skip: true, account: again },
@@ -1114,7 +1213,7 @@ function pageTuto(){
       act: async t => { await ptListen(t.closest(".row")); return [0, 1, 2].every(i => ptRow(i).classList.contains("heard")); } },
     { el: () => document.querySelector('.card[data-g="0"] .pslot'), title: T.prT, text: T.pr, before: () => refreshPractice(true) },
     { el: () => document.querySelector(".nav"), title: T.navT, text: T.nav },
-    { el: () => document.querySelector('.nav [data-go="p1"]'), round: true, title: T.parisT, text: T.paris },
+    ...(ES_MODE ? [] : [{ el: () => document.querySelector('.nav [data-go="p1"]'), round: true, title: T.parisT, text: T.paris }]),
     { title: T.endT, text: T.end, next: T.go, end: true }
   ]; };
   build();
@@ -1189,7 +1288,7 @@ function maybeTuto(h, tries = 0){
   const A = window.EvoAuth;
   if(A && !A.disabled && !A.ready && tries < 24){ setTimeout(() => maybeTuto(location.hash.slice(1), tries + 1), 250); return; }
   const loggedIn = !!(A && A.user);
-  if(loggedIn && done) return;                                   // avec un compte : une seule fois
+  if((loggedIn || !AUTH_ON) && done) return;                     // avec un compte (ou sans comptes, version espagnole) : une seule fois
   openTuto(); return location.hash !== "#" + h;
 }
 function route(){
@@ -1201,9 +1300,9 @@ function route(){
   if((m = h.match(/^s(\d+)t(\d+)(?:p(\d+))?$/))){ phrases(+m[1], +m[2], +(m[3] || 0)); where = "guide"; store.set(h); }
   else if(h === "listas"){ myLists(); where = "listas"; }
   else if((m = h.match(/^lista-([\w-]+)$/))){ listPage(m[1]); where = "listas"; }
-  else if((m = h.match(/^p(\d+)$/))){ paris(+m[1]); where = "paris"; }
-  else if(h === "creditos"){ credits(); where = "paris"; }
-  else if(h === "guia") home();
+  else if(!ES_MODE && (m = h.match(/^p(\d+)$/))){ paris(+m[1]); where = "paris"; }
+  else if(!ES_MODE && h === "creditos"){ credits(); where = "paris"; }
+  else if(h === "guia" || (ES_MODE && (/^p\d+$/.test(h) || h === "creditos"))) home();   // version espagnole : pas de Guía de Paris
   else if(AUTH_ON && (h === "cuenta" || h === "entrar")){ if(window.EvoAuth && window.EvoAuth.user){ location.hash = ""; return; } account(h === "cuenta" ? "up" : "in"); where = "hub"; }
   else if(AUTH_ON && !onboarded.get() && !(window.EvoAuth && window.EvoAuth.user)){ welcome(); where = "onb"; }
   else { hub(); where = "hub"; }
@@ -1222,7 +1321,8 @@ function route(){
 addEventListener("hashchange", route);
 const contents = {};
 const LANG_HOOKS = new Set();   // visites guidées / tutoriel ouverts : ils se réaffichent dans la nouvelle langue
-const loadContent = l => contents[l] ??= fetch(l === "en" ? "content-en.json" : "content.json").then(r => r.json());
+const loadContent = l => contents[l] ??= fetch(ES_MODE ? "content-es.json" : l === "en" ? "content-en.json" : "content.json").then(r => r.json());
+if(ES_MODE) document.title = "Guide de survie en espagnol · Evoala";
 function setLang(l, fromAccount){
   if(l === LANG) return;
   LANG = l; try{ localStorage.setItem("evoala-lang", l); }catch(e){}
