@@ -45,6 +45,7 @@ function start(){
 function ask(){
   $("bar").style.width = (k / list.length * 100) + "%";
   $("fb").textContent = ""; $("fb").className = "fb"; checked = false; choice = null;
+  if(k >= list.length && PARC){ $("ok").style.display = "none"; return Lab.renvoyer("audios", { id: Lab.idDe(list[0]), resultat: score ? "reussi" : "rate", essais: 1 }); }
   if(k >= list.length){ $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${score} / ${list.length}</h2><p class="muted">${score === list.length ? "¡Perfecto!" : "¡Sigue practicando!"}</p><button class="btn" onclick="start()">Otra vez</button></div>`; $("ok").style.display = "none"; return; }
   $("ok").style.display = ""; $("ok").textContent = "Confirmar"; $("ok").classList.remove("next"); $("ok").disabled = true;
   const p = list[k]; opts = Lab.shuffle([p, ...Lab.shuffle(pool.filter(x => x.fr !== p.fr && x.es !== p.es)).slice(0, 2)]);
@@ -66,7 +67,12 @@ $("ok").onclick = () => {
   $("fb").className = "fb " + (good ? "good" : "bad"); $("fb").textContent = good ? "¡Correcto!" : "Era el audio " + (opts.indexOf(p) + 1);
   $("ok").textContent = "Continuar"; $("ok").classList.add("next");
 };
-Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; start(); }); start(); });
+// Mode parcours : un seul mot, 2 audios du même thème comme leurres
+const PARC = Lab.parcours("audios", d => {
+  const p = d.mot; pool = [p, ...Lab.voisins(p, 2, x => x.es && x.audio && x.fr !== p.fr && x.es !== p.es)];
+  list = [p]; k = 0; score = 0; ask();
+});
+if(!PARC) Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; start(); }); start(); });
 </script>
 </body>
 </html>

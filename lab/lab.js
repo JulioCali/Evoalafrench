@@ -146,5 +146,39 @@ const Lab = (() => {
   }
   // icône haut-parleur, la même que dans le guide
   const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
-  return { load, themes, phrases, voisins, play, stop, duree, ding, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK };
+  // ---------- Mode parcours commun (activités de Compréhension, Mémorisation, Pratique) ----------
+  // Lab.parcours(act, recevoir) : si la page est ouverte avec ?parcours=1, cache l'en-tête et le choix du thème,
+  // annonce {pret:true} au parcours, puis appelle recevoir({mot, lot}) quand le mot arrive (une fois le guide chargé).
+  // Renvoie false hors parcours (l'activité démarre alors normalement). ?demo=1 (un mot) ou ?demo=lot (4 mots) pour tester seul.
+  // Lab.renvoyer(act, r) : r = {id, resultat, essais} (un mot) ou [{id, resultat}, …] (activité de groupe).
+  const Q0 = new URLSearchParams(location.search);
+  const enParcours = Q0.get("parcours") === "1";
+  const idDe = p => p.audio ? p.audio[1] : p.fr;
+  const cible = () => window.parent !== window ? window.parent : window;
+  function parcours(act, recevoir){
+    if(!enParcours) return false;
+    document.body.classList.add("parcours");
+    addEventListener("message", e => {
+      const d = e.data; if(!d || typeof d !== "object" || d.source === "evolab") return;
+      const lot = d.lot?.length ? d.lot : d.mot ? [d.mot] : null; if(!lot) return;
+      load().then(() => recevoir({ mot: d.mot || lot[0], lot, difficulte: d.difficulte || 1 }));
+    });
+    cible().postMessage({ source: "evolab", act, pret: true }, "*");
+    const demo = Q0.get("demo");
+    if(demo) load().then(() => {
+      const ph = phrases("").filter(p => p.fr && p.es && p.icon && p.audio && !/…|\.\.\./.test(p.fr));
+      recevoir({ mot: ph[0], lot: ph.slice(0, demo === "lot" ? 4 : 1), difficulte: 1 });
+    });
+    return true;
+  }
+  function renvoyer(act, r){
+    const arr = Array.isArray(r) ? r : [r];
+    const msg = Array.isArray(r) ? { source: "evolab", act, resultats: arr } : { source: "evolab", act, ...r };
+    cible().postMessage(msg, "*");
+    if(Q0.get("demo")) console.log(`[${act}] résultat`, JSON.stringify(msg));
+    const z = document.getElementById("zone") || document.querySelector(".wrap, .page");
+    if(z) z.innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt=""><h2>✓</h2></div>`;
+  }
+  return { load, themes, phrases, voisins, play, stop, duree, ding, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK,
+    parcours, renvoyer, enParcours, idDe };
 })();

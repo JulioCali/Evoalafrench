@@ -38,6 +38,7 @@ function start(){
 }
 function ask(){
   $("bar").style.width = (k / list.length * 100) + "%";
+  if(k >= list.length && PARC) return Lab.renvoyer("escucha", { id: Lab.idDe(list[0]), resultat: score ? "reussi" : "rate", essais: 1 });
   if(k >= list.length){ $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${score} / ${list.length}</h2><p class="muted">${score === list.length ? "¡Perfecto!" : "¡Sigue practicando!"}</p><button class="btn" onclick="start()">Otra vez</button></div>`; return; }
   const p = list[k], others = Lab.shuffle(pool.filter(x => x.es !== p.es)).slice(0, 3);
   const opts = Lab.shuffle([p, ...others]);
@@ -54,8 +55,13 @@ function ask(){
     setTimeout(() => { $("zone").dataset.done = ""; k++; ask(); }, good ? 1300 : 2200);
   });
 }
+// Mode parcours : un seul mot, 3 traductions du même thème comme leurres
+const PARC = Lab.parcours("escucha", d => {
+  const p = d.mot; pool = [p, ...Lab.voisins(p, 3, x => x.es && x.audio && x.es !== p.es)];
+  list = [p]; k = 0; score = 0; ask();
+});
 $("go").onclick = start;
-Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; start(); }); start(); });
+if(!PARC) Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; start(); }); start(); });
 </script>
 </body>
 </html>

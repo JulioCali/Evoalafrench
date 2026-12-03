@@ -141,6 +141,7 @@ function suivante(){
   fermer(); occupe = false;
   segments();
   $("cpt").textContent = k < list.length ? `${k + 1} / ${list.length}` : "";
+  if(k >= list.length && PARC) return Lab.renvoyer("desliza" + NIV, { id: Lab.idDe(list[0].p), resultat: score ? "reussi" : "rate", essais: 1 });
   if(k >= list.length){
     $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${score} / ${list.length}</h2><p class="muted">${score === list.length ? "¡Perfecto!" : "¡Sigue practicando!"}</p><button class="btn" onclick="start()">Otra vez</button></div>`;
     return;
@@ -247,7 +248,13 @@ function accueil(){
   $("theme").value = theme;
   $("go").onclick = start;
 }
-Lab.load().then(accueil);
+// Mode parcours : une seule carte, vraie ou fausse une fois sur deux ; mot qui ne convient pas : « passe »
+const PARC = Lab.parcours("desliza" + NIV, d => {
+  const p = d.mot; if(!ok(p)) return Lab.renvoyer("desliza" + NIV, { id: Lab.idDe(p), resultat: "passe" });
+  const vrai = Math.random() < .5, faux = vrai ? null : leurre(p);
+  list = [{ p, vrai: vrai || !faux, faux }]; k = 0; score = 0; suivante();
+});
+if(!PARC) Lab.load().then(accueil);
 </script>
 </body>
 </html>

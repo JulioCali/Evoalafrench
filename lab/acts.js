@@ -59,6 +59,6 @@ const ACTS = [
   { href: "act/memoria.html", etape: "pratique", em: "🗣️", title: "Memory parlante", desc: "Encuentra las parejas de Evo: para voltear una carta, pronuncia la palabra escrita en ella.", apercu: "memoria", status: "proto" },
   { href: "act/memoria.html?paires=4", etape: "pratique", em: "🗣️", title: "Memory parlante · 4 parejas", desc: "La misma actividad, más corta: 8 cartas y 4 parejas de Evo.", apercu: "memoria4", status: "proto" },
   { href: "act/dictee.html", etape: "pratique", em: "🎧", title: "Dictado", desc: "Escuchas una frase en francés y la escribes con las palabras, como un dictado.", apercu: "dictee", status: "proto" },
-  { href: "act/dictee.html?mode=traduce", etape: "comprehension", em: "🔤", title: "Traduce la frase", desc: "Una frase en francés con su imagen y su audio: la traduces con las palabras en español.", apercu: "traduce", status: "proto" },
+  { href: "act/dictee.html?mode=traduce", etape: "pratique", em: "🔤", title: "Traduce la frase", desc: "Una frase en francés con su imagen y su audio: la traduces con las palabras en español.", apercu: "traduce", status: "proto" },
   { href: "act/clasifica.html", etape: "memorisation", em: "🗂️", title: "Clasifica las palabras", desc: "Dos temas y las palabras (o frases) mezcladas: arrastras cada una a su caja.", apercu: "clasifica", status: "proto" }
 ];

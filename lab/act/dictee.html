@@ -103,6 +103,7 @@ function start(){
 function ask(){
   fermer(); fini = false;
   $("bar").style.width = (k / list.length * 100) + "%";
+  if(k >= list.length && PARC) return Lab.renvoyer(TRAD ? "traduce" : "dictee", { id: Lab.idDe(list[0]), resultat: score ? "reussi" : "rate", essais: essaisTot });
   if(k >= list.length){
     $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${score} / ${list.length}</h2><p class="muted">${score === list.length ? "¡Perfecto!" : "¡Sigue practicando!"}</p><button class="btn" onclick="start()">Otra vez</button></div>`;
     return;
@@ -175,7 +176,8 @@ function ouvrir(type, titre, html, reessayer){
   $("sh-ok").onclick = reessayer ? () => { essai++; ask(); } : suivant;
   $("sh-alt").onclick = suivant;
 }
-function suivant(){ k++; essai = 0; ask(); }
+let essaisTot = 1;
+function suivant(){ essaisTot = essai + 1; k++; essai = 0; ask(); }
 function fermer(){ $("sheet").className = "sheet"; }
 
 // Premier écran : un toucher pour commencer (débloque l'audio sur iPhone)
@@ -186,7 +188,12 @@ function accueil(){
   Lab.themeSelect($("theme"), v => { theme = v; }); $("theme").value = theme;
   $("go").onclick = start;
 }
-Lab.load().then(accueil);
+// Mode parcours : une seule phrase ; phrase qui ne convient pas (trop courte, chiffres…) : « passe »
+const PARC = Lab.parcours(TRAD ? "traduce" : "dictee", d => {
+  if(!ok(d.mot)) return Lab.renvoyer(TRAD ? "traduce" : "dictee", { id: Lab.idDe(d.mot), resultat: "passe" });
+  demarre = true; list = [d.mot]; k = 0; score = 0; essai = 0; ask();
+});
+if(!PARC) Lab.load().then(accueil);
 </script>
 </body>
 </html>

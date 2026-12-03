@@ -57,6 +57,7 @@ function start(){
 function ask(){
   fermer(); choix = null; verifie = false;
   $("bar").style.width = (k / list.length * 100) + "%";
+  if(k >= list.length && PARC) return Lab.renvoyer("imagen", { id: Lab.idDe(list[0]), resultat: score ? "reussi" : "rate", essais: 1 });
   if(k >= list.length){
     $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${score} / ${list.length}</h2><p class="muted">${score === list.length ? "¡Perfecto!" : "¡Sigue practicando!"}</p><button class="btn" onclick="start()">Otra vez</button></div>`;
     return;
@@ -105,7 +106,12 @@ function accueil(){
     <p class="muted">Escucha la frase y elige la imagen que corresponde.</p><button class="btn" id="go">Empezar</button></div>`;
   $("go").onclick = start;
 }
-Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; (demarre || Lab.unlocked()) ? start() : accueil(); }); accueil(); });
+// Mode parcours : un seul mot (les 3 autres images viennent du même thème) ; sans image : « passe »
+const PARC = Lab.parcours("imagen", d => {
+  if(!ok(d.mot)) return Lab.renvoyer("imagen", { id: Lab.idDe(d.mot), resultat: "passe" });
+  demarre = true; list = [d.mot]; k = 0; score = 0; ask();
+});
+if(!PARC) Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; (demarre || Lab.unlocked()) ? start() : accueil(); }); accueil(); });
 </script>
 </body>
 </html>

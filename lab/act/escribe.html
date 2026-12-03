@@ -139,6 +139,7 @@ function start(){
 function ask(){
   fermer(); clearTimeout(tChrono); fini = false;
   $("bar").style.width = (k / list.length * 100) + "%";
+  if(k >= list.length && PARC) return Lab.renvoyer("escribe", { id: Lab.idDe(list[0]), resultat: score ? "reussi" : "rate", essais: essaisTot });
   if(k >= list.length){
     $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${score} / ${list.length}</h2><p class="muted">${score === list.length ? "¡Perfecto!" : "¡Sigue practicando!"}</p><button class="btn" onclick="start()">Otra vez</button></div>`;
     return;
@@ -246,7 +247,8 @@ function ouvrir(type, titre, html, reessayer){
   $("sh-ok").onclick = reessayer ? () => { essai++; fermer(); fini = false; ecrire(); } : suivant;
   $("sh-alt").onclick = suivant;
 }
-function suivant(){ k++; essai = 0; ask(); }
+let essaisTot = 1;
+function suivant(){ essaisTot = essai + 1; k++; essai = 0; ask(); }
 function fermer(){ $("sheet").className = "sheet"; }
 
 $("modes").onclick = e => { const b = e.target.closest("button"); if(!b) return; mode = b.dataset.m;
@@ -257,7 +259,12 @@ function accueil(){
     <p class="muted">Mira la palabra unos segundos. Luego desaparece: ¡escríbela!</p><button class="btn" id="go">Empezar</button></div>`;
   $("go").onclick = start;
 }
-Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; (demarre || Lab.unlocked()) ? start() : accueil(); }); accueil(); });
+// Mode parcours : un seul mot ; mot qui ne convient pas (sans image, avec chiffres, trop long) : « passe »
+const PARC = Lab.parcours("escribe", d => {
+  if(!utilisable(d.mot)) return Lab.renvoyer("escribe", { id: Lab.idDe(d.mot), resultat: "passe" });
+  demarre = true; list = [d.mot]; k = 0; score = 0; essai = 0; ask();
+});
+if(!PARC) Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; (demarre || Lab.unlocked()) ? start() : accueil(); }); accueil(); });
 </script>
 </body>
 </html>

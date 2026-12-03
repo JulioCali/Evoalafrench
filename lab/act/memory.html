@@ -47,13 +47,15 @@
 // Memory : les cartes françaises en haut (avec l'illustration), les traductions en bas.
 // Au début, toutes les cartes sont visibles quelques secondes pour les mémoriser, puis elles se retournent.
 // On retourne une carte française et une carte espagnole : la carte française joue l'audio.
+let FIXE = null, LOT = [], erreurs = {};   // mode parcours : les paires imposées, les mots du lot, erreurs par paire
 let theme = "", pick = { fr: null, es: null }, moves = 0, found = 0, total = 0, lock = true, timer = null;
 const $ = id => document.getElementById(id);
 const cardHTML = (c, k) => `<button class="m open" data-k="${k}" data-i="${c.i}" data-side="${c.side}"><div class="back">?</div>
   <div class="face ${c.side}">${c.side === "fr" ? Lab.icon(c.p, 48) + c.p.fr : c.p.es}</div></button>`;
 function start(){
   clearInterval(timer);
-  const n = +$("size").value, ph = Lab.phrases(theme).filter(p => p.es && p.es.trim().toLowerCase() !== p.fr.trim().toLowerCase()).slice(0, n);   // sans les phrases identiques dans les deux langues (« Un matcha »)
+  erreurs = {};
+  const n = +$("size").value, ph = FIXE ? FIXE : Lab.phrases(theme).filter(p => p.es && p.es.trim().toLowerCase() !== p.fr.trim().toLowerCase()).slice(0, n);   // sans les phrases identiques dans les deux langues (« Un matcha »)
   total = ph.length; found = 0; moves = 0; pick = { fr: null, es: null }; lock = true;
   const fr = Lab.shuffle(ph.map((p, i) => ({ i, side: "fr", p }))), es = Lab.shuffle(ph.map((p, i) => ({ i, side: "es", p })));
   $("board")._cards = [...fr, ...es];
@@ -83,15 +85,29 @@ $("board").onclick = e => {
   if(a.dataset.i === d.dataset.i){
     setTimeout(() => { a.classList.add("done"); d.classList.add("done"); a.classList.remove("open"); d.classList.remove("open"); }, 350);
     found++; info();
-    if(found === total) setTimeout(() => { $("board").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>¡Muy bien!</h2><p class="muted">${total} parejas en ${moves} intentos.</p><button class="btn" onclick="start()">Otra partida</button></div>`; }, 900);
+    if(found === total && PARC) setTimeout(() => {
+      // un mot du lot est « raté » s'il a été dans au moins 2 essais faux (le Memory teste aussi la mémoire des places)
+      Lab.renvoyer("memory", LOT.map(p => { const i = FIXE.indexOf(p); return { id: Lab.idDe(p), resultat: (erreurs[i] || 0) >= 2 ? "rate" : "reussi" }; }));
+    }, 900);
+    else if(found === total) setTimeout(() => { $("board").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>¡Muy bien!</h2><p class="muted">${total} parejas en ${moves} intentos.</p><button class="btn" onclick="start()">Otra partida</button></div>`; }, 900);
   } else {
     lock = true; info();
+    [a.dataset.i, d.dataset.i].forEach(i => { erreurs[i] = (erreurs[i] || 0) + 1; });
     setTimeout(() => { a.classList.add("bad"); d.classList.add("bad"); }, 400);
     setTimeout(() => { a.classList.remove("open", "bad"); d.classList.remove("open", "bad"); lock = false; }, 1100);
   }
 };
+// Mode parcours : les mots du lot, complétés à 4 paires par des mots du même thème, 5 s pour mémoriser
+const PARC = Lab.parcours("memory", d => {
+  const diff = p => p.es && p.es.trim().toLowerCase() !== p.fr.trim().toLowerCase();
+  LOT = d.lot.filter(diff).slice(0, 4);
+  if(!LOT.length) return Lab.renvoyer("memory", d.lot.map(p => ({ id: Lab.idDe(p), resultat: "passe" })));
+  const pris = new Set(LOT.map(p => p.es));
+  FIXE = [...LOT, ...Lab.voisins(LOT[0], 4 - LOT.length, x => diff(x) && !pris.has(x.es) && (pris.add(x.es), true))];
+  $("size").value = "4"; $("secs").value = "5"; start();
+});
 $("go").onclick = start;
-Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; start(); }); start(); });
+if(!PARC) Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; start(); }); start(); });
 </script>
 </body>
 </html>

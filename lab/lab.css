@@ -36,3 +36,6 @@ select{font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(
 /* haut-parleur comme dans le guide : rond lavande, icône violet foncé */
 .pl svg,.play svg{width:42%;height:42%;fill:#4A33B0}
 .end{text-align:center;padding:30px 10px}.end img{width:90px}
+/* mode parcours (?parcours=1) : l'activité est dans le parcours, sans en-tête ni choix du thème */
+body.parcours .top,body.parcours .entete,body.parcours .prog,body.parcours .card.row,body.parcours .card:has(> #theme){display:none}
+body.parcours .wrap,body.parcours .page{padding-top:12px}

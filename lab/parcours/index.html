@@ -65,6 +65,14 @@
   .s-top .x svg{width:18px;height:18px}
   .segs{flex:1;display:grid;grid-template-columns:repeat(15,1fr);gap:3px}
   .segs i{height:8px;border-radius:4px;background:#DDD5FB}.segs i.ok{background:var(--blue)}.segs i.now{background:#9ED3F4}
+  .parts{flex:1;display:flex;gap:7px;min-width:0}
+  .part{display:flex;gap:2px;min-width:0}
+  .part i{flex:1;height:8px;border-radius:4px;background:#DDD5FB;min-width:2px}
+  .part i.ok{background:var(--c,var(--blue))}.part i.now{background:var(--c,#9ED3F4);opacity:.45}
+  .passage{position:absolute;inset:0;display:grid;place-items:center;background:var(--lav2);z-index:3;animation:pass 1.1s ease both}
+  .passage span{font-size:24px;font-weight:700;color:#fff;padding:12px 26px;border-radius:999px;animation:passb 1.1s ease both}
+  @keyframes pass{0%,80%{opacity:1}100%{opacity:0}}
+  @keyframes passb{0%{transform:scale(.6);opacity:0}25%{transform:scale(1.08);opacity:1}40%{transform:scale(1)}}
   .gotas{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#1F6FA8;flex:none}
   .gotas svg{width:16px;height:16px}
   .s-etape{display:flex;justify-content:center;padding:0 12px 4px}
@@ -181,9 +189,10 @@
 <script src="../lab.js"></script>
 <script>
 /* Mode Parcours — test des récompenses (chantier D, « El jardín de palabras »)
-   - Hub « El camino » : catégories > sous-catégories > lots (groupes du guide coupés en parties de 5 mots au plus).
-   - AVANCER = une série de 15 activités sur un lot de mots nouveaux. Découverte = vrais mini-jeux du labo
-     (?parcours=1, postMessage) ; Comprensión, Memorización et Práctica sont SIMULÉES (« Acerté » / « Me equivoqué »).
+   - Hub « El camino » : catégories > sous-catégories > lots (groupes du guide coupés en lots de 4 mots au plus).
+   - AVANCER = une série en parties sur un lot de 4 mots au plus (moteur du chantier A, voir « Moteur du parcours ») :
+     Descubre (D1 puis D2 pour chaque mot), puis 4 activités de Comprensión, 4 de Memorización, 4 de Práctica.
+     Toutes les activités sont les vraies activités du labo (?parcours=1, postMessage).
      Dans la série, le mot monte D → C → M → P (erreur = une étape en dessous, jamais sous la Découverte),
      mais à la fin de la série il est seulement au NIVEAU 1 (« Aprendida ») : décision de Julien.
    - REPASAR = l'apprenant choisit « Repasar » et Evo lui propose les mots du jour (répétition espacée).
@@ -192,10 +201,9 @@
      Un repaso raté : un niveau en dessous (jamais sous 1), le mot revient le lendemain.
      La carte de la collection garde la meilleure médaille gagnée : rien ne se perd.
    - Fin de série : el sobre (geste de « Abre el paquete ») → las cartas → la serie florece.
-   - L'ordre des activités est provisoire : le vrai moteur viendra du chantier A.
    - Progression enregistrée sur l'appareil (localStorage « evolab-parcours-v2 ») ; « Avanzar 1 día » pour tester. */
 
-const KEY = "evolab-parcours-v2", NB = 15;
+const KEY = "evolab-parcours-v2";
 const ETAPES_P = [
   { nom: "Descubrimiento", c: "#3E9BD6" },
   { nom: "Comprensión", c: "#D9659B" },
@@ -210,10 +218,6 @@ const NIV = [null,
   { nom: "Oro", court: "Oro · Dominada", c: "#E9A92E", apres: 14 },
   { nom: "Maestro", court: "Maestro", c: "#8B6FE8", apres: 30 }
 ];
-// Mini-jeux de Découverte 1 qui ont le mode parcours. Règles de C2 : jamais deux fois de suite le même,
-// ne pas enchaîner deux jeux au même geste.
-const DECOUVERTE = ["gratte", "boites", "zoom", "limpia", "puzzle", "paquete", "vasos", "saltador", "burbujas", "ladrillos", "tirachinas"];
-const FAMILLE = { gratte: "frotte", limpia: "frotte", ladrillos: "mur", saltador: "mur", tirachinas: "mur" };
 const ICONES_SEC = ["h0", "h1", "h2", "h-exploracion", "h4", "h8", "h5", "h-opiniones", "h6"];
 
 const $ = s => document.querySelector(s);
@@ -258,11 +262,14 @@ function construire(C){
         const vus = new Set(), uniq = ph.filter(p => { const k = cle(p); if(vus.has(k) || MOTS[k]) return false; vus.add(k); return true; });
         if(!uniq.length) return;
         uniq.forEach(p => { MOTS[cle(p)] = p; tab.mots.push(cle(p)); sec.mots.push(cle(p)); });
-        const n = Math.ceil(uniq.length / 5), taille = Math.ceil(uniq.length / n);
+        // lots de 4 mots au plus, équilibrés (décision de Julien) : 5 = 3+2, 7 = 4+3, 10 = 4+3+3
+        const n = Math.ceil(uniq.length / 4), base = Math.floor(uniq.length / n), plus = uniq.length % n;
+        let deb = 0;
         for(let k = 0; k < n; k++){
+          const t = base + (k < plus ? 1 : 0);
           const lot = { id: `${si}.${ti}.${u}.${gi}.${k}`, titre: g.label || v.name || nomT,
-            parte: k + 1, nparts: n, mots: uniq.slice(k * taille, (k + 1) * taille).map(cle) };
-          tab.lots.push(lot); LOTS.push(lot);
+            parte: k + 1, nparts: n, mots: uniq.slice(deb, deb + t).map(cle) };
+          deb += t; tab.lots.push(lot); LOTS.push(lot);
         }
       }));
       if(tab.lots.length) sec.tabs.push(tab);
@@ -341,13 +348,13 @@ function hub(){
   });
   SECS.slice(sec.i + 1).forEach(s => { h += `<div class="sep loin"><span>${s.i + 1} · ${esc(s.name)} · ${s.mots.length} palabras</span></div>`; });
   h += `<div class="outils"><b style="color:var(--violet-dark)">Herramientas de prueba</b>
-      <span>Test des récompenses : seule la Découverte est une vraie activité, les autres étapes sont simulées. Progression enregistrée sur cet appareil.${S.jours ? ` Jour simulé : +${S.jours}.` : ""}</span>
+      <span>Test du moteur (chantier A) : série en parties Descubre · Comprende · Memoriza · Practica, avec les vraies activités du labo (simulée seulement si aucune activité ne convient au mot). Progression enregistrée sur cet appareil.${S.jours ? ` Jour simulé : +${S.jours}.` : ""}</span>
       <div class="row"><button id="b-jour">Avanzar 1 día</button><button id="b-passer">Saltar la serie</button><button id="b-reset">Reiniciar todo</button></div></div></div>`;
   const repaso = dues.length
     ? `<a class="gros sec" href="#repaso">${SVG.repaso}Repasar · ${dues.length} palabra${dues.length > 1 ? "s" : ""}</a>`
     : proch != null ? `<p class="info-rep">Próximo repaso ${quand(proch)}</p>` : "";
   h += `<div class="pied"><div class="in">${repaso}${cour
-    ? `<a class="gros" href="#serie">Continuar<small>Serie ${S.nserie + 1} · ${NB} actividades · ~4 min</small></a>`
+    ? `<a class="gros" href="#serie">Continuar<small>Serie ${S.nserie + 1} · ${2 * cour.mots.length + 12} actividades · ~${Math.round((2 * cour.mots.length + 12) * 17 / 60)} min</small></a>`
     : `<a class="gros vert" href="#coleccion/0">¡Vuelta terminada! Ver mi colección</a>`}</div></div>`;
   $("#app").innerHTML = h;
   $(".chemin").style.paddingBottom = dues.length ? "230px" : "160px";
@@ -363,96 +370,261 @@ function apprendre(k){
   S.mots[k] = e;
 }
 
-// ---------- Séances : série (Avancer) ou repaso (Repasar) ----------
+// ---------- Moteur du parcours (chantier A) ----------
+// Série d'apprentissage en parties (décision de Julien, 3 décembre 2026) :
+//   1 Descubre  : pour chaque mot, l'un après l'autre, une Découverte 1 puis juste après une Découverte 2 ;
+//   2 Comprende, 3 Memoriza, 4 Practica : 4 activités chacune, sur un mot ou sur le lot ; chaque mot passe au moins une fois.
+// Erreurs : D2 ratée → une autre D2 sur ce mot à la fin de la partie Découverte ; erreur en C, M ou P → une activité
+// de l'étape en dessous 2 activités plus loin, puis une autre activité de l'étape ratée à la fin de la partie.
+// Pour changer une partie : une ligne de PLAN_SERIE. Pour ajouter une activité : une ligne de ACTIVITES.
+const PLAN_SERIE = [
+  { partie: "decouverte",    nom: "Descubre",  etape: "D",  par: "mot" },
+  { partie: "comprehension", nom: "Comprende", etape: "C",  nb: 4 },
+  { partie: "memorisation",  nom: "Memoriza",  etape: "M",  nb: 4 },
+  { partie: "pratique",      nom: "Practica",  etape: "P",  nb: 4 },
+  // { partie: "utilisation", nom: "Usa", etape: "U", nb: 1 },  // plus tard
+];
+// étape → index de couleur (ETAPES_P) et étape en dessous (après une erreur)
+const IDX = { D1: 0, D2: 0, C: 1, M: 2, P: 3 };
+const DESSOUS = { C: "D2", M: "C", P: "M" };
+const okBase = p => !!(p && p.fr && p.es && p.audio && !/…|\.\.\./.test(p.fr));
+const aImage = p => okBase(p) && !!p.icon;
+const sansChiffre = p => !/\d/.test(p.fr + p.es);
+const nbMots = t => String(t).replace(/[?!.¿¡,]/g, " ").split(/\s+/).filter(Boolean).length;
+const deuxLangues = p => okBase(p) && p.es.trim().toLowerCase() !== p.fr.trim().toLowerCase();
+// Catalogue par étape. fam = activités trop proches pour être enchaînées ; groupe = une activité pour tout le lot ;
+// ok(mot) = exigences (l'activité renvoie aussi « passe » si le mot ne lui convient pas).
+const ACTIVITES = {
+  D1: [
+    { id: "gratte", url: "gratte.html", fam: "frotte" }, { id: "limpia", url: "limpia.html", fam: "frotte" },
+    { id: "boites", url: "boites.html" }, { id: "zoom", url: "zoom.html" }, { id: "puzzle", url: "puzzle.html" },
+    { id: "paquete", url: "paquete.html" }, { id: "vasos", url: "vasos.html" }, { id: "burbujas", url: "burbujas.html" },
+    { id: "saltador", url: "saltador.html", fam: "mur" }, { id: "ladrillos", url: "ladrillos.html", fam: "mur" }, { id: "tirachinas", url: "tirachinas.html", fam: "mur" }
+  ],
+  D2: [
+    { id: "cual", url: "cual.html", fam: "choix" }, { id: "arrastra", url: "arrastra.html", fam: "choix" }, { id: "atrapa", url: "atrapa.html", fam: "choix" },
+    { id: "traduccion", url: "traduccion.html", fam: "trad" }, { id: "completa", url: "completa.html" },
+    { id: "ordena", url: "ordena.html", fam: "reconstruit" }, { id: "letras", url: "letras.html", fam: "reconstruit" }
+  ],
+  C: [
+    { id: "oyesTrad", url: "oyes.html?trad=1", fam: "oyes", ok: okBase, nom: "¿Qué oyes? (con traducción)" },
+    { id: "oyes", url: "oyes.html", fam: "oyes", ok: okBase, nom: "¿Qué oyes?" },
+    { id: "desliza1", url: "desliza.html?nivel=1", fam: ["desliza", "trad"], ok: aImage, nom: "Desliza · Traducción" },
+    { id: "desliza2", url: "desliza.html?nivel=2", fam: "desliza", ok: aImage, nom: "Desliza · Traducción y audio" },
+    { id: "imagen", url: "imagen.html", ok: aImage, nom: "Elige la buena imagen" },
+    { id: "memory", url: "memory.html", fam: "paires", groupe: true, ok: deuxLangues, nom: "Memory" }
+  ],
+  M: [
+    { id: "desliza3", url: "desliza.html?nivel=3", fam: "desliza", ok: aImage, nom: "Desliza · Palabra, imagen y audio" },
+    { id: "desliza4", url: "desliza.html?nivel=4", fam: "desliza", ok: okBase, nom: "Desliza · Solo audio" },
+    { id: "escucha", url: "escucha.html", ok: okBase, nom: "Escucha y elige" },
+    { id: "audios", url: "audios.html", ok: okBase, nom: "¿Cuál es el audio?" },
+    { id: "asocia", url: "asocia.html", fam: "paires", groupe: true, ok: deuxLangues, nom: "Asocia las palabras" }
+  ],
+  P: [
+    { id: "escribe", url: "escribe.html", ok: p => aImage(p) && sansChiffre(p), nom: "Memoriza y escribe" },
+    { id: "dictee", url: "dictee.html", ok: p => okBase(p) && sansChiffre(p) && nbMots(p.fr) >= 3 && nbMots(p.fr) <= 8, nom: "Dictado" },
+    { id: "traduce", url: "dictee.html?mode=traduce", ok: p => aImage(p) && sansChiffre(p) && nbMots(p.es) >= 2 && nbMots(p.es) <= 8, nom: "Traduce la frase" }
+  ]
+};
+const actPar = id => Object.values(ACTIVITES).flat().find(a => a.id === id);
+const fams = a => a && a.fam ? [].concat(a.fam) : [];
+const memeFamille = (a, b) => fams(a).some(f => fams(b).includes(f));
+
 let SER = null;
 function nouvelleSerie(){
   const lot = lotCourant(); if(!lot) return null;
-  return { type: "serie", total: NB, lot, nouveaux: [...lot.mots], actifs: [], i: 0, gotas: 0, dernier: null, vu: {},
-    avant: Object.fromEntries(lot.mots.map(k => [k, { ...etat(k) }])), courant: null };
+  const n = lot.mots.length;
+  const s = { type: "serie", lot, mots: [...lot.mots], i: 0, gotas: 0, vu: {}, usage: {}, d2fam: {}, dernierAct: null, dernierMot: null,
+    prevu: PLAN_SERIE.map(pl => pl.par === "mot" ? 2 * n : pl.nb), faits: PLAN_SERIE.map(() => 0),
+    avant: Object.fromEntries(lot.mots.map(k => [k, { ...etat(k) }])), courant: null, P: null };
+  s.P = nouvellePartie(s, 0);
+  return s;
 }
-// Repaso : Evo propose les mots du jour (7 au plus), chacun en Memorización puis en Práctica
+function nouvellePartie(s, idx){
+  const pl = PLAN_SERIE[idx];
+  const P = { idx, etape: pl.etape, restant: pl.nb || 0, couverts: new Set(), groupeFait: false, corrections: [], aRefaire: [], file: [], debut: true };
+  if(pl.par === "mot") s.mots.forEach(k => P.file.push({ k, etape: "D1" }, { k, etape: "D2" }));
+  return P;
+}
+// Activités encore attendues dans la partie en cours (pour la barre de progression)
+function attendus(s){
+  const P = s.P, non = s.mots.filter(k => !P.couverts.has(k)).length;
+  return (P.idx === 0 ? P.file.length : Math.max(P.restant, non)) + P.corrections.length + P.aRefaire.length;
+}
+// L'activité suivante de la série (null = série finie)
+function prochaineSerie(){
+  const s = SER, P = s.P;
+  const ci = P.corrections.findIndex(c => c.quand <= s.i);       // une correction arrivée à son tour
+  if(ci >= 0) return P.corrections.splice(ci, 1)[0];
+  if(P.idx === 0 && P.file.length) return P.file.shift();
+  if(P.idx > 0 && (P.restant > 0 || P.couverts.size < s.mots.length)) return choisirItem();
+  if(P.corrections.length) return P.corrections.shift();
+  if(P.aRefaire.length) return P.aRefaire.shift();
+  if(P.idx >= PLAN_SERIE.length - 1) return null;
+  s.prevu[P.idx] = s.faits[P.idx];
+  s.P = nouvellePartie(s, P.idx + 1);
+  return prochaineSerie();
+}
+// Parties C, M, P : d'abord les mots pas encore passés dans la partie (le plus anciennement vu d'abord) ;
+// parfois une activité de groupe pour tout le lot (si au moins 2 mots ne sont pas encore passés)
+function choisirItem(){
+  const s = SER, P = s.P, et = P.etape;
+  const non = s.mots.filter(k => !P.couverts.has(k));
+  const grp = ACTIVITES[et].find(a => a.groupe && a.id !== s.dernierAct && s.mots.filter(k => a.ok(MOTS[k])).length >= 2);
+  P.restant--;
+  if(grp && !P.groupeFait && non.length >= 2 && Math.random() < .4){
+    P.groupeFait = true; s.mots.forEach(k => P.couverts.add(k));
+    return { groupe: true, etape: et, mots: s.mots.filter(k => grp.ok(MOTS[k])), act: grp.id };
+  }
+  const base = non.length ? non : s.mots;
+  const cands = base.filter(k => k !== s.dernierMot).length ? base.filter(k => k !== s.dernierMot) : base;
+  // le mot qui a le moins d'activités possibles passe d'abord (sinon il risque de retomber sur l'activité d'avant),
+  // puis le mot vu il y a le plus longtemps
+  const options = k => ACTIVITES[et].filter(a => !a.groupe && (!a.ok || a.ok(MOTS[k]))).map(a => a.id);
+  const bloque = k => options(k).every(id => id === s.dernierAct) ? 1 : 0;
+  const k = [...cands].sort((a, b) => bloque(a) - bloque(b) || options(a).length - options(b).length || (s.vu[a] ?? -1) - (s.vu[b] ?? -1))[0];
+  P.couverts.add(k);
+  return { k, etape: et };
+}
+// Choix de l'activité pour un mot et une étape : exigences remplies, jamais la même deux fois de suite,
+// pas deux activités de la même famille à la suite (ni deux D2 de la même famille sur un mot), la moins utilisée d'abord
+function choisirAct(item){
+  const s = SER, p = MOTS[item.k], prec = actPar(s.dernierAct);
+  const toutes = ACTIVITES[item.etape].filter(a => !a.groupe && (!a.ok || a.ok(p)) && !(item.exclure || []).includes(a.id));
+  const essais = [
+    a => a.id !== s.dernierAct && !memeFamille(a, prec) && !(item.etape === "D2" && fams(a).some(f => (s.d2fam?.[item.k] || []).includes(f))),
+    a => a.id !== s.dernierAct,
+    () => true
+  ];
+  for(const f of essais){
+    const ok = toutes.filter(f); if(!ok.length) continue;
+    const min = Math.min(...ok.map(a => s.usage[a.id] || 0));
+    const moins = ok.filter(a => (s.usage[a.id] || 0) === min);
+    return moins[Math.floor(Math.random() * moins.length)].id;
+  }
+  return null;                                                    // aucune activité : écran simulé (Acerté / Me equivoqué)
+}
+// Repaso : Evo propose les mots du jour (7 au plus), chacun en Mémorisation puis en Pratique (vraies activités)
 function nouveauRepaso(){
   const mots = aRevoir().slice(0, 7); if(!mots.length) return null;
-  const tour = (et) => Lab.shuffle(mots).map(k => ({ k, et }));
-  let plan = [...tour(2), ...tour(3)];
+  const tour = et => Lab.shuffle(mots).map(k => ({ k, etape: et }));
+  const plan = [...tour("M"), ...tour("P")];
   for(let i = 1; i < plan.length; i++) if(plan[i].k === plan[i-1].k && i + 1 < plan.length) [plan[i], plan[i+1]] = [plan[i+1], plan[i]];
-  return { type: "repaso", total: plan.length, plan, i: 0, gotas: 0, rate: {}, avant: Object.fromEntries(mots.map(k => [k, { ...etat(k) }])), courant: null };
+  return { type: "repaso", total: plan.length, plan, i: 0, gotas: 0, rate: {}, usage: {}, vu: {}, dernierAct: null,
+    avant: Object.fromEntries(mots.map(k => [k, { ...etat(k) }])), courant: null };
 }
-// Ordre provisoire d'une série (le moteur du chantier A le remplacera) : les nouveaux mots entrent aux activités
-// 1, 2, 6, 10, 13 ; sinon on prend le mot vu il y a le plus longtemps (jamais deux fois de suite le même).
-const ENTREES = [0, 1, 5, 9, 12];
 function prochaine(){
   const s = SER;
-  if(s.type === "repaso") return s.plan[s.i];
-  const peutMonter = k => etat(k).c < 4;
-  const doitEntrer = s.nouveaux.length && (ENTREES.includes(s.i) || !s.actifs.some(k => k !== s.dernier && peutMonter(k)));
-  if(doitEntrer){ const k = s.nouveaux.shift(); s.actifs.push(k); return { k, et: 0 }; }
-  const parAnciennete = arr => arr.sort((a, b) => (s.vu[a] ?? -1) - (s.vu[b] ?? -1));
-  const cands = parAnciennete(s.actifs.filter(k => k !== s.dernier && peutMonter(k)));
-  if(cands.length){ const k = cands[0]; return { k, et: Math.max(1, etat(k).c) }; }
-  // tout le lot a fini sa Práctica : encore un peu de Práctica (le niveau ne change pas)
-  const k = parAnciennete(s.actifs.filter(k => k !== s.dernier))[0] || s.actifs[0];
-  return { k, et: 3, extra: true };
+  const a = s.type === "repaso" ? (s.i < s.total ? { ...s.plan[s.i] } : null) : prochaineSerie();
+  if(!a) return null;
+  if(!a.groupe && a.act === undefined) a.act = choisirAct(a);
+  if(s.type === "serie" && s.P.debut){ a.debutPartie = true; s.P.debut = false; }
+  return a;
 }
-let dernierJeu = null;
-function choisirJeu(){
-  const ok = DECOUVERTE.filter(j => j !== dernierJeu && !(FAMILLE[j] && FAMILLE[j] === FAMILLE[dernierJeu]));
-  dernierJeu = ok[Math.floor(Math.random() * ok.length)];
-  return dernierJeu;
+
+// Barre de progression : un groupe de segments par partie (Descubre · Comprende · Memoriza · Practica)
+function barre(){
+  const s = SER;
+  if(s.type === "repaso") return `<div class="segs" style="grid-template-columns:repeat(${s.total},1fr)">${Array.from({ length: s.total }, (_, i) => `<i class="${i < s.i ? "ok" : i === s.i ? "now" : ""}"></i>`).join("")}</div>`;
+  const pi = s.P.idx;
+  s.prevu[pi] = Math.max(s.prevu[pi], s.faits[pi] + 1 + attendus(s));
+  return `<div class="parts">${PLAN_SERIE.map((pl, j) => {
+    const n = j < pi ? s.faits[j] : s.prevu[j], f = j < pi ? n : j === pi ? s.faits[j] : 0;
+    return `<div class="part ${j === pi ? "ici" : ""}" style="flex:${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < f ? "ok" : (j === pi && i === f) ? "now" : ""}" style="${i < f || (j === pi && i === f) ? `--c:${ETAPES_P[IDX[pl.etape === "D" ? "D1" : pl.etape]].c}` : ""}"></i>`).join("")}</div>`;
+  }).join("")}</div>`;
 }
+const PARTIE_DE = { D1: "Descubre", D2: "Descubre", C: "Comprende", M: "Memoriza", P: "Practica" };
 function ecranSerie(){
-  const s = SER, reprise = !!s.courant;                 // on revient d'une sortie : même activité qu'avant
-  const a = s.courant ||= prochaine(), e = ETAPES_P[a.et], p = MOTS[a.k];
-  if(!reprise && s.type === "serie"){ s.vu[a.k] = s.i; s.dernier = a.k; }
-  const segs = Array.from({ length: s.total }, (_, i) => `<i class="${i < s.i ? "ok" : i === s.i ? "now" : ""}"></i>`).join("");
-  const etiq = s.type === "repaso" ? `Repaso · ${e.nom}` : e.nom + (a.extra ? " · extra" : "");
+  const s = SER, reprise = !!s.courant && !s.courant.nouveau;   // on revient d'une sortie : même activité qu'avant
+  const a = s.courant ||= prochaine();
+  if(!a) return s.type === "serie" ? finSerie() : finRepaso();
+  delete a.nouveau;
+  const e = ETAPES_P[IDX[a.etape]], p = MOTS[a.k || a.mots[0]];
+  if(!reprise){
+    (a.groupe ? a.mots : [a.k]).forEach(k => { s.vu[k] = s.i; }); s.dernierMot = a.groupe ? null : a.k;
+    if(a.act){ s.dernierAct = a.act; s.usage[a.act] = (s.usage[a.act] || 0) + 1; }
+    if(a.etape === "D2" && a.act) (s.d2fam[a.k] ||= []).push(...fams(actPar(a.act)));
+  }
+  const act = a.act ? actPar(a.act) : null;
+  const nom = s.type === "repaso" ? `Repaso · ${PARTIE_DE[a.etape]}` : PARTIE_DE[a.etape] + (a.etape === "D2" ? " · confirma" : "") + (a.correction ? " · repaso" : a.refaire ? " · otra vez" : "");
   let h = `<div class="serie"><div class="s-top"><a class="x" href="#" aria-label="Salir">${SVG.x}</a>
-      <div class="segs" style="grid-template-columns:repeat(${s.total},1fr)">${segs}</div><span class="gotas">${SVG.drop}${s.gotas}</span></div>
-    <div class="s-etape"><span class="badge-et" style="background:${e.c}">${etiq}${a.et ? " · simulada" : ""}</span></div><div class="s-zone">`;
-  if(a.et === 0){
-    h += `<iframe id="jeu" src="../act/${choisirJeu()}.html?parcours=1" title="Actividad de descubrimiento" allow="microphone; autoplay"></iframe>`;
+      ${barre()}<span class="gotas">${SVG.drop}${s.gotas}</span></div>
+    <div class="s-etape"><span class="badge-et" style="background:${e.c}">${nom}${act ? "" : " · simulada"}</span></div><div class="s-zone">`;
+  if(act){
+    const url = `../act/${act.url}${act.url.includes("?") ? "&" : "?"}parcours=1`;
+    h += `<iframe id="jeu" data-src="${url}" title="${esc(act.nom || "Actividad")}" allow="microphone; autoplay"></iframe>`;
   } else {
     const en = s.type === "repaso" ? `<span class="niv-g">${medaille(etat(a.k).niv, 22)}${NIV[etat(a.k).niv].nom}</span>` : points(etat(a.k).c);
-    h += `<div class="simu"><p class="note">Aquí irá una actividad de <b>${e.nom}</b>. Para el test, di si acertaste o te equivocaste.</p>
+    h += `<div class="simu"><p class="note">Todavía no hay actividad de <b>${e.nom}</b> para esta palabra. Para el test, di si acertaste o te equivocaste.</p>
       <div class="carte-g">${illu(p, 96)}<b>${esc(p.fr)}</b><span class="pr">${esc(p.pr || "")}</span><span class="tr">${esc(p.es)}</span>${en}</div>
       <button class="ecoute" id="b-ecoute">${Lab.SPK}Escuchar</button>
       <div class="btns"><button class="mal" id="b-mal">Me equivoqué</button><button class="bien" id="b-bien">Acerté</button></div></div>`;
   }
+  // nouvelle partie : son nom s'allume une seconde avant la première activité
+  if(a.debutPartie && !reprise && s.type === "serie" && s.i > 0) h += `<div class="passage" id="passage"><span style="background:${e.c}">${PARTIE_DE[a.etape]}</span></div>`;
   $("#app").innerHTML = h + `</div></div>`;
   verifierHd($("#app"));
-  if(a.et){
+  const lancer = () => { const f = $("#jeu"); if(f) f.src = f.dataset.src; const ps = $("#passage"); if(ps) ps.remove(); };
+  if($("#passage")) setTimeout(lancer, 1100); else lancer();
+  if(!act){
     $("#b-ecoute").onclick = () => Lab.play(p);
-    $("#b-bien").onclick = () => { Lab.ding?.(); resultat(true); };   // carillon de victoire, comme dans les mini-jeux
-    $("#b-mal").onclick = () => resultat(false);
+    $("#b-bien").onclick = () => { Lab.ding?.(); resultat({ [a.k]: "reussi" }); };
+    $("#b-mal").onclick = () => resultat({ [a.k]: "rate" });
   }
 }
-// Messages des mini-jeux : {pret:true} → on envoie le mot ; {resultat:"vu"} → activité suivante
+// Messages des activités : {pret:true} → on envoie le mot (ou le lot) ; puis le résultat
 addEventListener("message", ev => {
-  const d = ev.data; if(!d || d.source !== "evolab" || !SER || !SER.courant || SER.courant.et !== 0) return;
+  const d = ev.data; if(!d || d.source !== "evolab" || !SER || !SER.courant || !SER.courant.act) return;
   const f = $("#jeu"); if(!f || ev.source !== f.contentWindow) return;
-  if(d.pret) f.contentWindow.postMessage({ mot: MOTS[SER.courant.k] }, "*");
-  else if(d.resultat || d.resultats) resultat(true);
+  const a = SER.courant;
+  if(d.pret) return f.contentWindow.postMessage(a.groupe ? { lot: a.mots.map(k => MOTS[k]) } : { mot: MOTS[a.k] }, "*");
+  if(d.resultats) return resultat(Object.fromEntries(d.resultats.map(r => [r.id, r.resultat])));
+  if(d.resultat) resultat({ [a.k]: d.resultat });
 });
-function resultat(reussi){
-  const s = SER, a = s.courant; if(!a) return; s.courant = null;
-  if(s.type === "serie"){
-    const e = { ...etat(a.k) };
-    if(a.et === 0) e.c = Math.max(e.c, 1);
-    else if(reussi) e.c = Math.max(e.c, Math.min(4, a.et + 1));
-    else e.c = Math.max(1, a.et - 1);                  // erreur : une étape en dessous, jamais sous la Découverte
-    S.mots[a.k] = e;
-  } else if(!reussi) s.rate[a.k] = true;
+// Résultat d'une activité : par mot, « vu » ou « reussi » (juste), « rate » (erreur), « passe » (activité impossible pour ce mot)
+function resultat(res){
+  const s = SER, a = s.courant; if(!a) return;
+  const keys = a.groupe ? a.mots : [a.k];
+  if(keys.every(k => (res[k] || "vu") === "passe")){
+    // l'activité ne convient pas : on en prend une autre de la même étape, sans compter d'activité
+    if(a.groupe){ keys.forEach(k => s.P.couverts.delete(k)); s.P.restant++; s.courant = null; return ecranSerie(); }
+    s.courant = { ...a, exclure: [...(a.exclure || []), a.act], nouveau: true };
+    s.courant.act = choisirAct(s.courant);
+    return ecranSerie();
+  }
+  s.courant = null;
+  keys.forEach(k => {
+    const r = res[k] || "vu", juste = r === "vu" || r === "reussi";
+    if(s.type === "serie"){
+      const e = { ...etat(k) }, idx = IDX[a.etape];
+      if(a.etape === "D1") e.c = Math.max(e.c, 1);
+      else if(juste) e.c = Math.max(e.c, Math.min(4, idx + 1));
+      else if(r === "rate") e.c = Math.max(1, idx - 1);       // erreur : une étape en dessous, jamais sous la Découverte
+      S.mots[k] = e;
+      if(r === "rate" && !a.correction && !a.refaire){
+        const P = s.P;
+        if(a.etape === "D2") P.aRefaire.push({ k, etape: "D2", exclure: [a.act], refaire: true });
+        else if(DESSOUS[a.etape]){
+          P.corrections.push({ k, etape: DESSOUS[a.etape], quand: s.i + 2, correction: true });
+          P.aRefaire.push({ k, etape: a.etape, exclure: a.act ? [a.act] : [], refaire: true });
+        }
+      }
+    } else if(r === "rate") s.rate[k] = true;
+  });
+  if(s.type === "serie") s.faits[s.P.idx]++;
   s.gotas++; s.i++; sauver();
-  if(s.i >= s.total) return s.type === "serie" ? finSerie() : finRepaso();
   ecranSerie();
 }
 function finSerie(){
+  SER.fini = true;
   SER.lot.mots.forEach(apprendre);
   S.faits[SER.lot.id] = true; S.nserie++; sauver();
   location.hash = "#fin";
 }
 // Fin de repaso : tout réussi = un niveau de plus ; une erreur = un niveau de moins (jamais sous 1), retour demain
 function finRepaso(){
+  SER.fini = true;
   Object.keys(SER.avant).forEach(k => {
     const e = { ...etat(k) };
     if(SER.rate[k]){ e.niv = Math.max(1, e.niv - 1); e.due = jour() + 1; }
@@ -468,7 +640,7 @@ function ecranSobre(){
   const s = SER, sec = SECS[s.lot.sec], nb = s.lot.mots.length;
   $("#app").innerHTML = `<div class="fin"><button class="saltar" id="b-saltar">Saltar${SVG.skip}</button>
     <h1>¡Serie ${S.nserie} completada!</h1><p class="sous">${esc(s.lot.titre)}${s.lot.nparts > 1 ? ` · parte ${s.lot.parte} de ${s.lot.nparts}` : ""}</p>
-    <div class="jauge">${SVG.drop.replace("<svg", '<svg style="color:var(--blue)"')}${s.gotas} / ${NB} gotas<span class="tube"><i></i></span></div>
+    <div class="jauge">${SVG.drop.replace("<svg", '<svg style="color:var(--blue)"')}${s.gotas} gotas<span class="tube"><i></i></span></div>
     <div class="sachet" id="sachet"><div class="bande">EVOALA</div><div class="corps"><img src="${sec.icon}" alt=""><b>${esc(sec.name)}</b><span>${nb} cartas</span></div>
       <div class="ligne"></div><div class="dechire" id="dechire"></div><div class="doigt"></div></div>
     <div class="consigne">Desliza el dedo sobre la línea${SVG.fleche}</div>
@@ -585,7 +757,7 @@ function coleccion(si){
 
 // ---------- Navigation ----------
 function route(){
-  const h = location.hash, fini = SER && SER.i >= SER.total;
+  const h = location.hash, fini = !!(SER && SER.fini);
   Lab.stop();
   if(h === "#serie"){ if(!SER || fini || SER.type !== "serie" || SER.lot !== lotCourant()) SER = nouvelleSerie(); if(!SER) return (location.hash = "#"); scrollTo(0, 0); return ecranSerie(); }
   if(h === "#repaso-go"){ if(!SER || fini || SER.type !== "repaso") SER = nouveauRepaso(); if(!SER) return (location.hash = "#repaso"); scrollTo(0, 0); return ecranSerie(); }
