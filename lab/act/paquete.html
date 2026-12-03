@@ -27,27 +27,30 @@
   .scene.cache .carte > *{visibility:hidden}
   .scene{touch-action:none;user-select:none;-webkit-user-select:none}
   .scene.fini{touch-action:auto}
-  .carte.dedans{position:absolute;left:0;right:0;z-index:1;transition:top .7s cubic-bezier(.2,1.2,.4,1)}
-  .paquet{position:absolute;left:-6px;right:-6px;z-index:3;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.8,.4),opacity .6s}
-  .sachet{position:absolute;inset:0;border-radius:10px 10px 18px 18px;background:linear-gradient(120deg,#5B47B8 0%,#7B66D9 30%,#9C8AF0 46%,#7B66D9 60%,#5B47B8 100%);box-shadow:0 14px 30px rgba(60,40,140,.3),inset 0 0 0 2px rgba(255,255,255,.15)}
-  .sachet::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 40%,transparent 52%)}
-  .sachet .etiquette{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(30,20,90,.25)}
-  .sachet .etiquette b{font-size:84px;font-weight:700;color:#6C4FE0;line-height:1}
-  .sachet .bas-dents{position:absolute;left:0;right:0;bottom:-8px;height:16px;background:linear-gradient(-45deg,transparent 6px,#5B47B8 0) 0 0/12px 16px repeat-x}
+  .carte.dedans{position:absolute;left:0;right:0;z-index:1;transition:top .45s cubic-bezier(.3,1.3,.5,1)}
+  .carte.dedans.tire{transition:top .9s cubic-bezier(.3,0,.3,1)}
+  .paquet{position:absolute;left:-6px;right:-6px;z-index:3;pointer-events:none;transition:transform .9s cubic-bezier(.45,0,.7,.35),opacity .3s .7s}
+  .sachet{position:absolute;inset:0;border-radius:4px 4px 6px 6px;background:#7B66D9}   /* flat : couleurs unies, pas de dégradé */
+  .sachet::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:26px;background:#8D7AE6}
+  .sachet::after{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:#5B47B8}   /* le bord de l'ouverture */
+  .sachet .etiquette{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:140px;height:140px;border-radius:50%;background:#FFC93C;display:grid;place-items:center;box-shadow:0 0 0 10px #6A55CC}
+  .sachet .etiquette b{font-size:80px;font-weight:700;color:#4A33B0;line-height:1}
+  .sachet .bas-dents{position:absolute;left:0;right:0;bottom:-10px;height:10px;background:conic-gradient(from 135deg at 50% 0,#7B66D9 90deg,transparent 0) 0 0/14px 10px repeat-x}
   .bande{position:absolute;left:0;right:0;top:0;z-index:4;pointer-events:none}
-  .bande .morceau{position:absolute;inset:0;background:linear-gradient(120deg,#5B47B8 0%,#7B66D9 30%,#9C8AF0 46%,#7B66D9 60%,#5B47B8 100%);border-radius:10px 10px 0 0;transition:transform .08s linear}
-  .bande .morceau::after{content:"";position:absolute;left:0;right:0;top:-8px;height:10px;background:linear-gradient(45deg,transparent 6px,#5B47B8 0) 0 0/12px 10px repeat-x}
+  .bande .morceau{position:absolute;inset:0;background:#6A55CC;transition:transform .08s linear}
+  .bande .morceau::after{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:conic-gradient(from -45deg at 50% 100%,#6A55CC 90deg,transparent 0) 0 0/14px 10px repeat-x}
+  .bande .morceau::before{content:"";position:absolute;left:0;top:50%;width:0;height:0;margin-top:-7px;border:7px solid transparent;border-left-color:#F3F0FD}   /* l'encoche pour commencer à déchirer */
   .bande.part .arrache{transition:transform .6s cubic-bezier(.3,0,.6,1),opacity .6s;transform:translate(-40px,-120px) rotate(-28deg)!important;opacity:0}
   .bande.part .reste{transition:transform .6s cubic-bezier(.3,0,.6,1),opacity .6s;transform:translate(40px,-120px) rotate(18deg)!important;opacity:0}
   .ligne{position:absolute;left:14px;right:14px;z-index:5;height:0;border-top:3px dashed rgba(255,255,255,.85);pointer-events:none}
-  .ciseaux{position:absolute;left:-2px;top:-15px;font-size:22px;line-height:1;transform:rotate(90deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+  .ciseaux{display:none}
   .scene.fini .ligne,.scene.fini .doigt{opacity:0}
   .doigt{position:absolute;z-index:6;width:44px;height:44px;margin:-6px 0 0 -10px;pointer-events:none;opacity:0;transition:opacity .3s}
   .doigt svg{width:100%;height:100%}
   .scene.aide .doigt{opacity:1;animation:glisse 1.6s ease-in-out infinite}
   @keyframes glisse{0%{transform:translateX(0)}70%{transform:translateX(var(--long))}100%{transform:translateX(var(--long));opacity:0}}
-  .scene.fini .paquet{transform:translateY(130%);opacity:0}
-  .miette{position:absolute;z-index:7;width:6px;height:4px;background:#9C8AF0;border-radius:1px;pointer-events:none;animation:miette .5s ease-out forwards}
+  .scene.fini .paquet{transform:translateY(115%);opacity:0}
+  .miette{position:absolute;z-index:7;width:6px;height:4px;background:#6A55CC;border-radius:1px;pointer-events:none;animation:miette .5s ease-out forwards}
   @keyframes miette{to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(120deg)}}
   /* la victoire : la carte scintille (reflet qui la traverse + étoiles), puis on entend le mot */
   .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1)}
@@ -248,23 +251,26 @@ function miette(x, y){
 }
 
 // La victoire : la couche part, la carte scintille, puis on entend le mot
+// La sortie de la carte : elle dépasse d'abord par l'ouverture, puis le sachet glisse vers le bas pendant qu'elle monte,
+// comme si on la tirait du paquet (le sachet est devant la carte : on la voit sortir petit à petit).
 function reveler(p){
-  const sc = $("scene"); if(!sc || sc.classList.contains("fini")) return;
+  const sc = $("scene"), ca = $("carte"); if(!sc || sc.classList.contains("fini")) return;
   sc._stop?.();
   $("reveler").classList.remove("on");
   $("bande").classList.add("part");                               // la bande s'envole
+  setTimeout(() => { ca.style.top = (BANDE - 46) + "px"; }, 250);  // la carte dépasse de l'ouverture
   setTimeout(() => {
-    sc.classList.add("fini");                                     // le sachet tombe…
-    $("carte").style.top = "0px";                                 // …et la carte sort, complète
-  }, 250);
+    ca.classList.add("tire"); ca.style.top = "0px";               // on la tire…
+    sc.classList.add("fini");                                     // …pendant que le sachet descend
+  }, 800);
   setTimeout(() => {
+    sc.style.height = ca.offsetHeight + "px";                     // le sachet est parti : la page se resserre sous la carte
     $("consigne").textContent = T.gagne; $("consigne").style.opacity = 1;
-    sc.style.height = $("carte").offsetHeight + "px";             // le sachet est parti : la page se resserre sous la carte
-    $("carte").classList.add("gagne"); sc.classList.add("gagne");
+    ca.classList.add("gagne"); sc.classList.add("gagne");
     etoiles();
-  }, 900);
-  setTimeout(() => { $("ecoute").classList.add("on"); prononcer(p); }, 1550);
-  setTimeout(() => $("suivant").classList.add("on"), 2000);
+  }, 1750);
+  setTimeout(() => { $("ecoute").classList.add("on"); prononcer(p); }, 2350);
+  setTimeout(() => $("suivant").classList.add("on"), 2750);
 }
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
 function etoiles(){
