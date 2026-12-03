@@ -90,7 +90,7 @@
 // Los vasos (Gobelets, Découverte) — la carte, retournée (dos violet avec « ? »), glisse sous un des 3 gobelets ;
 // les gobelets se mélangent (4 échanges, vus de dessus : deux gobelets tournent l'un autour de l'autre). On touche un gobelet : vide, il se soulève
 // et se repose (on retente) ; le bon : la carte en sort, grandit en se retournant et montre son contenu complet.
-// Elle scintille, puis le mot est prononcé. 4 s sans toucher après le mélange : le bon gobelet frétille.
+// Elle scintille, puis le mot est prononcé. 10 s sans toucher après le mélange : le bon gobelet frétille.
 // Pas d'échec possible : le résultat est toujours « vu ».
 // Mode labo : choix du thème, série de 6 mots. Mode parcours (?parcours=1) : reçoit un mot (ou un lot) par postMessage,
 // renvoie {resultat:"vu"} (ou {resultats:[…]} pour un lot). ?parcours=1&demo=1 : s'envoie un mot tout seul, pour tester.
@@ -99,7 +99,7 @@ const PARCOURS = Q.get("parcours") === "1";
 const EN = Q.get("langue") === "en";
 const T = EN ? { titre: "The cups", consigne: "Watch where the card goes…", choisir: "Tap the cup with the card", vide: "Not this one: try again!", sous: "Follow the card under the cups, then find it to discover a new word.", gagne: "New word!", ecouter: "Listen again", suivant: "Next", reveler: "Reveal the card", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
                : { titre: "Los vasos", consigne: "Mira bien dónde va la tarjeta…", choisir: "Toca el vaso con la tarjeta", vide: "¡Aquí no! Prueba otro", sous: "Sigue la tarjeta bajo los vasos y encuéntrala para descubrir una palabra nueva.", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", reveler: "Descubrir la tarjeta", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
-const N = 6, ECHANGES = 4, DUREE = 650;   // nombre d'échanges de gobelets, durée d'un échange (ms)
+const N = 6, ECHANGES = 4, DUREE = 520;   // nombre d'échanges de gobelets, durée d'un échange (ms)
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let theme = "", list = [], k = 0, t0 = 0, enAttente = null, resultats = [];
@@ -226,11 +226,11 @@ function jouer(p){
   }
   const relancerAide = () => {
     clearTimeout(aideT);
-    aideT = setTimeout(() => {   // 4 s sans toucher : le bon gobelet frétille
+    aideT = setTimeout(() => {   // 10 s sans toucher : le bon gobelet frétille
       if(fini) return; const v = verres[cache];
       v.classList.remove("frise"); void v.offsetWidth; v.classList.add("frise");
       relancerAide();
-    }, 4000);
+    }, 10000);
   };
   verres.forEach((el, v) => el.onclick = () => {
     if(!pret || fini || el.dataset.leve) return;
