@@ -19,6 +19,7 @@ const ETAPES = [
 ];
 
 const ACTS = [
+  { href: "act/puzzle.html", etape: "decouverte", em: "🧩", title: "Puzzle exprés", desc: "La palabra y su imagen cortada en 4 piezas: las colocas en su lugar y cada pieza puesta te hace oír la palabra.", apercu: "puzzle", status: "proto" },
   { href: "act/memory.html", etape: "comprehension", em: "🃏", title: "Memory", desc: "Encuentra las parejas francés / español, con audio al voltear.", apercu: "memory", status: "proto" },
   { href: "act/escucha.html", etape: "memorisation", em: "🎧", title: "Escucha y elige", desc: "Oyes la frase en francés y eliges la traducción correcta.", apercu: "escucha", status: "proto" },
   { href: "act/asocia.html", etape: "memorisation", em: "🔗", title: "Asocia las palabras", desc: "Une cada palabra en francés con su traducción: cada pareja toma un color.", apercu: "asocia", status: "proto" },

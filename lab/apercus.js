@@ -32,6 +32,11 @@ const Apercu = (() => {
       return s;
     },
     audios: () => img(46, 8, 28, 22) + ligne(36, 35, 48, "#3B3550", 5) + [0, 1, 2].map(i => { const x = 30 + i * 30; return c(x, 58, 9, M) + hp(x, 58, .8) + c(x, 77, 4.5, i === 1 ? V : W) + `<circle cx="${x}" cy="77" r="4.5" fill="none" stroke="${i === 1 ? V : G}" stroke-width="1.4"/>`; }).join(""),
+    // le mot en haut, un cadre de 4 cases dont 2 remplies, 2 morceaux penchés dans le bac
+    puzzle: () => carte(32, 4, 56, 58) + ligne(42, 10, 36, "#3B3550", 5)
+      + `<rect x="46" y="20" width="13" height="13" rx="2" fill="#FFF4E2"/><rect x="61" y="35" width="13" height="13" rx="2" fill="#FFF4E2"/>` + c(53, 27, 3.5, "#F5B946") + `<path d="M61 47l6-8 7 8z" fill="#9C8FE0"/>`
+      + `<rect x="61" y="20" width="13" height="13" rx="2" fill="none" stroke="${M}" stroke-width="1.2" stroke-dasharray="2 2"/><rect x="46" y="35" width="13" height="13" rx="2" fill="none" stroke="${M}" stroke-width="1.2" stroke-dasharray="2 2"/>`
+      + r(34, 68, 52, 18, L, 5) + `<g transform="rotate(-8 50 77)">${r(43, 70, 13, 13, "#FFF4E2", 2)}</g><g transform="rotate(7 70 77)">${r(64, 70, 13, 13, "#FFF4E2", 2)}<path d="M64 83l6-7 7 7z" fill="#9C8FE0"/></g>`,
     // le mot en haut, une loupe ronde avec une image floue très agrandie, 4 points dont 2 remplis
     zoom: () => carte(30, 4, 60, 82) + ligne(42, 11, 36, "#3B3550", 5) + `<defs><filter id="flouZ"><feGaussianBlur stdDeviation="2.2"/></filter><clipPath id="loupeZ"><circle cx="58" cy="42" r="17"/></clipPath></defs>`
       + `<rect x="68" y="50" width="6" height="18" rx="3" fill="${V}" transform="rotate(-45 71 59)"/>` + c(58, 42, 20, V) + c(58, 42, 17, "#FFF4E2")
