@@ -29,15 +29,14 @@
   .carte.grande{position:absolute;left:0;right:0;top:0;z-index:6;opacity:0;pointer-events:none;transform-origin:50% 50%;transition:transform .8s cubic-bezier(.3,1.25,.5,1),opacity .2s}
   .carte.grande.sortie{opacity:1;pointer-events:auto;transform:none!important}
   .scene.gagne .carte.grande{pointer-events:auto}
-  .table{position:absolute;left:0;right:0;z-index:2}
-  .table::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-14px;height:14px;border-radius:7px;background:#E2DCF8}
-  .petite{position:absolute;z-index:1;width:54px;height:72px;margin-left:-27px;border-radius:8px;background:#6C4FE0;box-shadow:inset 0 0 0 4px #8D7AE6;display:grid;place-items:center;transition:left .45s ease-in-out,bottom .4s ease-out,opacity .2s}
-  .petite b{font-size:30px;font-weight:700;color:#FFC93C;line-height:1}
-  .verre{position:absolute;z-index:3;width:92px;height:110px;margin-left:-46px;bottom:0;transition:left .45s ease-in-out,transform .35s cubic-bezier(.3,1.4,.5,1);-webkit-tap-highlight-color:transparent;cursor:pointer}
-  .verre svg{width:100%;height:100%;display:block}
-  .verre.leve{transform:translateY(-92px)}
-  .verre.frise{animation:friseV .5s ease-in-out}
-  @keyframes friseV{0%,100%{rotate:0deg}25%{rotate:-8deg}75%{rotate:8deg}}
+  .table{position:absolute;left:0;right:0;z-index:2;border-radius:24px;background:#E9E4FB}
+  /* vue de dessus : la carte retournée est un petit rectangle, les gobelets sont des ronds */
+  .petite{position:absolute;left:0;top:0;z-index:1;width:46px;height:62px;margin:-31px 0 0 -23px;border-radius:7px;background:#6C4FE0;box-shadow:inset 0 0 0 4px #8D7AE6;display:grid;place-items:center;transition:transform .5s ease-in-out,opacity .2s}
+  .petite b{font-size:26px;font-weight:700;color:#FFC93C;line-height:1}
+  .verre{position:absolute;left:0;top:0;z-index:3;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:transform .4s cubic-bezier(.3,1.2,.5,1)}
+  .verre svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 0 rgba(120,30,40,.25))}
+  .verre.frise svg{animation:friseV .5s ease-in-out}
+  @keyframes friseV{0%,100%{transform:rotate(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   .scene.melange .verre{pointer-events:none}
   .scene.fini .table{opacity:0;transition:opacity .35s .1s}
   /* la victoire : la carte scintille (reflet qui la traverse + étoiles), puis on entend le mot */
@@ -89,7 +88,7 @@
 <script src="../lab.js"></script>
 <script>
 // Los vasos (Gobelets, Découverte) — la carte, retournée (dos violet avec « ? »), glisse sous un des 3 gobelets ;
-// les gobelets se mélangent (5 échanges, à une vitesse qu'on peut suivre). On touche un gobelet : vide, il se soulève
+// les gobelets se mélangent (4 échanges, vus de dessus : deux gobelets tournent l'un autour de l'autre). On touche un gobelet : vide, il se soulève
 // et se repose (on retente) ; le bon : la carte en sort, grandit en se retournant et montre son contenu complet.
 // Elle scintille, puis le mot est prononcé. 4 s sans toucher après le mélange : le bon gobelet frétille.
 // Pas d'échec possible : le résultat est toujours « vu ».
@@ -100,7 +99,7 @@ const PARCOURS = Q.get("parcours") === "1";
 const EN = Q.get("langue") === "en";
 const T = EN ? { titre: "The cups", consigne: "Watch where the card goes…", choisir: "Tap the cup with the card", vide: "Not this one: try again!", sous: "Follow the card under the cups, then find it to discover a new word.", gagne: "New word!", ecouter: "Listen again", suivant: "Next", reveler: "Reveal the card", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
                : { titre: "Los vasos", consigne: "Mira bien dónde va la tarjeta…", choisir: "Toca el vaso con la tarjeta", vide: "¡Aquí no! Prueba otro", sous: "Sigue la tarjeta bajo los vasos y encuéntrala para descubrir una palabra nueva.", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", reveler: "Descubrir la tarjeta", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
-const N = 6, ECHANGES = 5, DUREE = 450;   // nombre d'échanges de gobelets, durée d'un échange (ms)
+const N = 6, ECHANGES = 4, DUREE = 650;   // nombre d'échanges de gobelets, durée d'un échange (ms)
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let theme = "", list = [], k = 0, t0 = 0, enAttente = null, resultats = [];
@@ -179,43 +178,50 @@ function carte(){
   Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => { jouer(p); $("scene").classList.remove("cache"); });
 }
 
-// Un gobelet en flat design (rouge, bord plus foncé, bande claire)
-const VERRE = `<svg viewBox="0 0 92 110" aria-hidden="true"><path d="M14 8h64l-9 100H23z" fill="#E5484D"/><path d="M14 8h64l-1.4 15H15.4z" fill="#C4313A"/>
-  <path d="M22 48h48l-1.6 18H23.6z" fill="#FF8A8E"/><rect x="8" y="2" width="76" height="10" rx="5" fill="#C4313A"/><path d="M28 30l4 66" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/></svg>`;
+// Un gobelet vu de dessus, en flat design : le fond (cercle), l'intérieur plus clair, le bord plus foncé
+const VERRE = `<svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="42" fill="#C4313A"/><circle cx="44" cy="44" r="35" fill="#E5484D"/>
+  <circle cx="44" cy="44" r="22" fill="#D63B40"/><path d="M24 30a24 24 0 0 1 16-10" stroke="#fff" stroke-opacity=".45" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
 
 function jouer(p){
   const sc = $("scene"), ca = $("carte"), table = $("table"), petite = $("petite");
   const W = sc.clientWidth, H = ca.offsetHeight;
   sc.style.height = H + "px";
-  const TH = 200, top = Math.max(0, (H - TH) / 2);
+  const TH = 240, top = Math.max(0, (H - TH) / 2), Y = TH / 2;
   table.style.top = top + "px"; table.style.height = TH + "px";
-  const X = [W * .18, W * .5, W * .82];                    // les 3 places
+  const X = [W * .2, W * .5, W * .8];                      // les 3 places, sur une ligne
   const verres = [...table.querySelectorAll(".verre")];
   const place = [0, 1, 2];                                 // place[v] = position du gobelet v
-  const poser = v => { verres[v].style.left = X[place[v]] + "px"; };
-  verres.forEach((_, v) => poser(v));
+  const pos = (el, x, y) => { el.style.transform = `translate(${x}px,${y}px)`; };
+  verres.forEach((el, v) => pos(el, X[place[v]], Y));
   let cache = Math.floor(Math.random() * 3), pret = false, fini = false, aideT = null;   // le gobelet qui a la carte
-  // 1. la carte retournée apparaît au milieu, glisse sous un gobelet levé, qui se pose dessus
-  petite.style.left = X[1] + "px"; petite.style.bottom = "130px";
-  verres[cache].classList.add("leve");
+  const lever = (v, oui) => pos(verres[v], X[place[v]], oui ? Y - 92 : Y);   // vu de dessus : on fait glisser le gobelet vers le haut
+  // 1. la carte retournée apparaît au milieu, sous la place du gobelet choisi ; le gobelet se pose dessus
+  pos(petite, X[1], Y + 92);
+  lever(cache, true);
   sc.classList.add("melange");
-  setTimeout(() => { petite.style.left = X[place[cache]] + "px"; }, 700);
-  setTimeout(() => { petite.style.bottom = "6px"; }, 1250);
-  setTimeout(() => { verres[cache].classList.remove("leve"); }, 1750);
-  setTimeout(() => { petite.style.opacity = 0; melanger(0); }, 2300);
-  // 2. les échanges : deux gobelets échangent leur place ; la carte suit le sien
+  setTimeout(() => pos(petite, X[place[cache]], Y), 600);
+  setTimeout(() => lever(cache, false), 1400);
+  setTimeout(() => { petite.style.opacity = 0; melanger(0); }, 2000);
+  // 2. les échanges : deux gobelets tournent l'un autour de l'autre (l'un passe par le haut, l'autre par le bas)
   function melanger(n){
-    if(n >= ECHANGES){ return setTimeout(choisir, 250); }
-    let a = Math.floor(Math.random() * 3), b = (a + 1 + Math.floor(Math.random() * 2)) % 3;
-    const va = place.indexOf(a), vb = place.indexOf(b);
-    place[va] = b; place[vb] = a; poser(va); poser(vb);
-    setTimeout(() => melanger(n + 1), DUREE + 80);
+    if(n >= ECHANGES) return setTimeout(choisir, 250);
+    const a = Math.floor(Math.random() * 3), b = (a + 1 + Math.floor(Math.random() * 2)) % 3;
+    const va = place.indexOf(a), vb = place.indexOf(b), ecart = Math.abs(X[a] - X[b]) * .45;
+    const arc = (el, x0, x1, dy) => el.animate([
+      { transform: `translate(${x0}px,${Y}px)` },
+      { transform: `translate(${(x0 + x1) / 2}px,${Y + dy}px)` },
+      { transform: `translate(${x1}px,${Y}px)` }], { duration: DUREE, easing: "ease-in-out" });
+    arc(verres[va], X[a], X[b], -ecart); arc(verres[vb], X[b], X[a], ecart);
+    place[va] = b; place[vb] = a;
+    verres[va].style.transition = verres[vb].style.transition = "none";
+    pos(verres[va], X[b], Y); pos(verres[vb], X[a], Y);
+    setTimeout(() => { verres[va].style.transition = verres[vb].style.transition = ""; melanger(n + 1); }, DUREE + 120);
   }
   // 3. on choisit
   function choisir(){
     pret = true; sc.classList.remove("melange");
     $("consigne").textContent = T.choisir;
-    petite.style.left = X[place[cache]] + "px";
+    pos(petite, X[place[cache]], Y);
     relancerAide();
   }
   const relancerAide = () => {
@@ -227,28 +233,29 @@ function jouer(p){
     }, 4000);
   };
   verres.forEach((el, v) => el.onclick = () => {
-    if(!pret || fini || el.classList.contains("leve")) return;
+    if(!pret || fini || el.dataset.leve) return;
     relancerAide();
-    if(v !== cache){   // vide : il se soulève, se repose, on retente
-      el.classList.add("leve"); $("consigne").textContent = T.vide;
-      setTimeout(() => { el.classList.remove("leve"); $("consigne").textContent = T.choisir; }, 900);
+    if(v !== cache){   // vide : il glisse, on voit qu'il n'y a rien, il revient ; on retente
+      el.dataset.leve = 1; lever(v, true); $("consigne").textContent = T.vide;
+      setTimeout(() => { lever(v, false); delete el.dataset.leve; $("consigne").textContent = T.choisir; }, 1000);
       return;
     }
     fini = true; clearTimeout(aideT);
-    el.classList.add("leve"); petite.style.opacity = 1;
+    lever(v, true); petite.style.opacity = 1;
     // la carte sort : elle part de la petite carte et grandit en se retournant
-    const rs = sc.getBoundingClientRect(), rp = petite.getBoundingClientRect();
-    const dx = rp.left + rp.width / 2 - (rs.left + W / 2), dy = rp.top + rp.height / 2 - (rs.top + H / 2);
-    ca.style.transition = "none";
-    ca.style.transform = `translate(${dx}px,${dy}px) scale(${rp.width / W}) rotateY(160deg)`;
-    void ca.offsetWidth; ca.style.transition = "";
-    setTimeout(() => { petite.style.opacity = 0; ca.classList.add("sortie"); sc.classList.add("fini"); }, 380);
-    setTimeout(() => reveler(p), 1200);
+    setTimeout(() => {
+      const rs = sc.getBoundingClientRect(), rp = petite.getBoundingClientRect();
+      const dx = rp.left + rp.width / 2 - (rs.left + W / 2), dy = rp.top + rp.height / 2 - (rs.top + H / 2);
+      ca.style.transition = "none";
+      ca.style.transform = `translate(${dx}px,${dy}px) scale(${rp.width / W}) rotateY(160deg)`;
+      void ca.offsetWidth; ca.style.transition = "";
+      petite.style.opacity = 0; ca.classList.add("sortie"); sc.classList.add("fini");
+    }, 450);
+    setTimeout(() => reveler(p), 1300);
   });
   sc._stop = () => { fini = true; clearTimeout(aideT); };
 }
 
-// La victoire : la couche part, la carte scintille, puis on entend le mot
 function reveler(p){
   const sc = $("scene");
   sc._stop?.();
