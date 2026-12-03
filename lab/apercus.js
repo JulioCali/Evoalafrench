@@ -53,6 +53,9 @@ const Apercu = (() => {
     // une carte avec un mot à deux cases (la 1re remplie en violet), 2 tuiles de syllabes mélangées dessous
     ordena: () => carte(24, 6, 72, 60) + img(48, 12, 24, 20) + ligne(36, 40, 48, T, 3) + ligne(30, 53, 14, "#3B3550", 5) + ligne(47, 53, 12, V, 5) + r(62, 55, 14, 2.5, V, 1)
       + r(30, 74, 26, 15, W, 4) + ligne(36, 82, 14, "#3B3550", 4) + r(62, 74, 22, 15, W, 4) + ligne(67, 82, 12, "#3B3550", 4),
+    // une carte (image + traduction) et deux étiquettes de mots dessous, la bonne en violet
+    cual: () => carte(24, 6, 72, 46) + img(48, 12, 24, 20) + ligne(36, 42, 48, T, 3)
+      + r(22, 58, 76, 14, "#ECE8FC", 4) + ligne(38, 65, 44, V, 4) + r(22, 77, 76, 14, W, 4) + ligne(34, 84, 52, "#3B3550", 4),
     // 3 gobelets rouges sur une table, celui du milieu soulevé sur la carte retournée « ? »
     vasos: () => r(20, 74, 80, 4, L, 2) + `<rect x="54" y="52" width="12" height="16" rx="2" fill="${V}"/><text x="60" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#FFC93C" font-family="Poppins, sans-serif">?</text>`
       + [[33, 52], [60, 20], [87, 52]].map(([x, y]) => `<path d="M${x - 11} ${y}h22l-3 22h-16z" fill="#E5484D"/><rect x="${x - 12.5}" y="${y - 2}" width="25" height="4" rx="2" fill="#C4313A"/>`).join(""),
