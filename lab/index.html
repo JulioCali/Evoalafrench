@@ -79,6 +79,10 @@ function accueil(){
   const sansEtape = ACTS.filter(a => !ETAPES.some(e => e.id === a.etape));
   return `<div class="hero"><img src="/img/ui/evo.png" alt=""><div><h1>Laboratorio</h1>
       <div class="muted">Prototypes d'activités avant de les passer dans l'appli. Privé : rien que pour toi.</div></div></div>
+    <div class="sec">Parcours</div>
+    <div class="grid"><a class="card act" href="parcours/"><span class="em">🌱</span><b>Mode Parcours</b>
+      <span class="muted">Test des récompenses « El jardín de palabras » : hub El camino, séries de 15 activités, cartes-mots à collectionner.</span>
+      <span><span class="tag">Prototype</span></span></a></div>
     <div class="sec">Les 5 étapes</div>
     <div class="etapes">${ETAPES.map(e => { const n = actsDe(e.id).length;
       return `<a class="card etape" href="#${e.id}" style="${vars(e)}"><span class="lettre">${e.lettre}</span>

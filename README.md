@@ -81,6 +81,7 @@ Prototypes d'activités, séparés de l'appli. Servi sur **lab.evoala.net** (et 
 - `lab/index.html` : la liste des activités (tableau `ACTS`, avec un statut : Prototipo / En prueba / Lista para la app).
 - `lab/lab.js` : outils communs (phrases et audios du guide, choix du thème, illustration).
 - `lab/act/` : une page par activité (Memory, Escucha y elige…).
+- `lab/parcours/` : mode Parcours, test des récompenses (« El jardín de palabras ») : hub « El camino » (catégories › sous-catégories › lots de 5 mots au plus), séries de 15 activités, fin de série (sachet → cartes → le rond du sentier fleurit) et « Mi colección » (cartes-mots, 3 par ligne, 5 étapes : D · C · M · P · Maestro). Seules les activités de Découverte sont réelles (mode `?parcours=1`) ; les autres étapes sont simulées. L'ordre des activités est provisoire (chantier A). Progression sur l'appareil (`localStorage` « evolab-parcours-v1 »).
 
 ## Version « apprendre l'espagnol » (es.evoala.net)
 
