@@ -32,6 +32,11 @@ const Apercu = (() => {
       return s;
     },
     audios: () => img(46, 8, 28, 22) + ligne(36, 35, 48, "#3B3550", 5) + [0, 1, 2].map(i => { const x = 30 + i * 30; return c(x, 58, 9, M) + hp(x, 58, .8) + c(x, 77, 4.5, i === 1 ? V : W) + `<circle cx="${x}" cy="77" r="4.5" fill="none" stroke="${i === 1 ? V : G}" stroke-width="1.4"/>`; }).join(""),
+    // un sachet violet, la bande du haut à moitié déchirée qui se soulève, la ligne de découpe en pointillés, un doigt
+    paquete: () => `<rect x="34" y="24" width="52" height="58" rx="5" fill="${V}"/><path d="M38 24l2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2" fill="none"/>`
+      + c(60, 54, 12, W) + `<text x="60" y="59" text-anchor="middle" font-size="15" font-weight="700" fill="${V}" font-family="Poppins, sans-serif">?</text>`
+      + `<path d="M34 24h22v-10l-22 4z" fill="#9C8AF0" transform="rotate(-8 56 24)"/>` + r(58, 14, 28, 10, V, 2)
+      + `<line x1="37" y1="24" x2="83" y2="24" stroke="${W}" stroke-width="1.4" stroke-dasharray="3 2"/>` + c(80, 30, 4, W) + c(80, 30, 2.2, "#C4BAF4"),
     // le mot en haut, un cadre de 4 cases dont 2 remplies, 2 morceaux penchés dans le bac
     puzzle: () => carte(32, 4, 56, 58) + ligne(42, 10, 36, "#3B3550", 5)
       + `<rect x="46" y="20" width="13" height="13" rx="2" fill="#FFF4E2"/><rect x="61" y="35" width="13" height="13" rx="2" fill="#FFF4E2"/>` + c(53, 27, 3.5, "#F5B946") + `<path d="M61 47l6-8 7 8z" fill="#9C8FE0"/>`
