@@ -32,6 +32,9 @@ const Apercu = (() => {
       return s;
     },
     audios: () => img(46, 8, 28, 22) + ligne(36, 35, 48, "#3B3550", 5) + [0, 1, 2].map(i => { const x = 30 + i * 30; return c(x, 58, 9, M) + hp(x, 58, .8) + c(x, 77, 4.5, i === 1 ? V : W) + `<circle cx="${x}" cy="77" r="4.5" fill="none" stroke="${i === 1 ? V : G}" stroke-width="1.4"/>`; }).join(""),
+    // 3 gobelets rouges sur une table, celui du milieu soulevé sur la carte retournée « ? »
+    vasos: () => r(20, 74, 80, 4, L, 2) + `<rect x="54" y="52" width="12" height="16" rx="2" fill="${V}"/><text x="60" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#FFC93C" font-family="Poppins, sans-serif">?</text>`
+      + [[33, 52], [60, 20], [87, 52]].map(([x, y]) => `<path d="M${x - 11} ${y}h22l-3 22h-16z" fill="#E5484D"/><rect x="${x - 12.5}" y="${y - 2}" width="25" height="4" rx="2" fill="#C4313A"/>`).join(""),
     // un sachet violet, la bande du haut à moitié déchirée qui se soulève, la ligne de découpe en pointillés, un doigt
     paquete: () => `<rect x="34" y="24" width="52" height="58" rx="5" fill="${V}"/><path d="M38 24l2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2" fill="none"/>`
       + c(60, 54, 12, W) + `<text x="60" y="59" text-anchor="middle" font-size="15" font-weight="700" fill="${V}" font-family="Poppins, sans-serif">?</text>`
