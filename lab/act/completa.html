@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lab Evoala"><meta name="theme-color" content="#6C4FE0">
+<title>Completa la palabra · Laboratorio Evoala</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+  body{overflow-x:hidden}
+  .wrap{padding-bottom:30px}
+  .segs{flex:1;display:flex;gap:4px}
+  .segs i{flex:1;height:10px;border-radius:99px;background:#E4DEFA;transition:background .25s}
+  .segs i.ici{background:#C4BAF4}.segs i.vu{background:#3E9BD6}
+  .cpt{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
+  .consigne{margin:8px 0 12px;text-align:center;font-size:17px;font-weight:600;color:var(--violet-dark);min-height:26px;transition:color .2s}
+  .consigne.oups{color:#D9659B}
+  .scene{position:relative;max-width:320px;margin:0 auto}
+  .carte{position:relative;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12);display:flex;flex-direction:column;align-items:center;padding:20px 18px 18px;overflow:hidden;isolation:isolate}
+  .z-img{width:130px;height:130px;border-radius:24px;background:#FFF6E8;display:grid;place-items:center;flex:none}
+  .z-img .ic{border-radius:18px}
+  .z-img .chiffre{font-size:66px;font-weight:700;color:var(--violet-dark);line-height:1;letter-spacing:-.02em}
+  .z-img .chiffre.long{font-size:48px}
+  .tr{margin:12px 0 0;padding:6px 14px;border-radius:14px;background:var(--lav2);font-size:18px;color:var(--gray);text-align:center;line-height:1.35}
+  .son{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;z-index:2}
+  .son svg{width:22px;height:22px;fill:#4A33B0}
+  .son.joue{animation:pulse 1s infinite}
+  .son.attend{background:var(--violet)}.son.attend svg{fill:#fff}
+  /* le mot à compléter */
+  .mot{margin:18px 0 4px;font-weight:700;letter-spacing:.01em;line-height:1.25;text-align:center;font-size:32px;color:#2C2740}
+  .mot.m{font-size:26px}.mot.l{font-size:21px}
+  .trou{display:inline-block;min-width:.62em;border-bottom:4px solid var(--violet);margin:0 1px;color:var(--violet);text-align:center;line-height:1;transition:border-color .2s}
+  .trou.plein{border-color:transparent;min-width:0;margin:0;transition:none}
+  .trou.plein .l{animation:pose .4s cubic-bezier(.2,1.7,.4,1)}
+  @keyframes pose{0%{transform:scale(.3)}100%{transform:scale(1)}}
+  /* les tuiles */
+  .tuiles{display:flex;justify-content:center;gap:14px;margin:22px 0 4px}
+  .tuile{width:66px;height:66px;border-radius:18px;background:#fff;border:2px solid #E4DEFA;box-shadow:0 4px 0 #E4DEFA;font-size:30px;font-weight:700;color:#3B3550;display:grid;place-items:center;transition:transform .15s,opacity .25s,background .2s;-webkit-tap-highlight-color:transparent}
+  .tuile:active{transform:translateY(3px);box-shadow:0 1px 0 #E4DEFA}
+  .tuile.non{animation:non .4s ease-in-out;background:#FBE6F0;border-color:#F2C2D8;box-shadow:0 4px 0 #F2C2D8;color:#D9659B}
+  .tuile.eteinte{opacity:.3;pointer-events:none}
+  .tuile.partie{opacity:0;pointer-events:none}
+  .tuile.aide{animation:aide .8s ease-in-out infinite}
+  @keyframes non{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+  @keyframes aide{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .vol{position:fixed;z-index:30;font-size:30px;font-weight:700;color:var(--violet);pointer-events:none;transition:transform .38s cubic-bezier(.4,0,.2,1)}
+  .bas{max-width:320px;margin:16px auto 0;min-height:60px}
+  .bas .okb{width:100%;opacity:0;pointer-events:none;transition:opacity .3s}
+  .bas.fini .okb{opacity:1;pointer-events:auto}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 10px rgba(108,79,224,0)}}
+  /* la victoire, comme dans les autres mini-jeux */
+  .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes gagne{0%{transform:scale(.96)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
+  .reflet{position:absolute;inset:-40%;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,236,170,.75) 50%,transparent 60%);transform:translateX(-70%);opacity:0}
+  .carte.gagne .reflet{animation:reflet 1s ease-in-out .1s forwards}
+  @keyframes reflet{0%{transform:translateX(-70%);opacity:1}100%{transform:translateX(70%);opacity:1}}
+  .halo{position:absolute;inset:-8px;border-radius:34px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 0 4px #FFD666,0 0 34px 8px rgba(255,200,60,.55)}
+  .scene.gagne .halo{animation:halo 1.6s ease-out forwards}
+  @keyframes halo{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+  .etoile{position:absolute;z-index:7;pointer-events:none;opacity:0;animation:etoile 1.1s ease-out forwards}
+  .etoile svg{width:100%;height:100%;fill:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.8))}
+  @keyframes etoile{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}}
+  .bas{max-width:340px;margin:18px auto 0;min-height:60px}
+  .bas .okb{width:100%;opacity:0;pointer-events:none;transition:opacity .35s}
+  .bas.fini .okb{opacity:1;pointer-events:auto}
+  /* fin de série */
+  .liste{display:flex;flex-direction:column;gap:8px;margin:12px 0 18px;text-align:left}
+  .liste button{display:flex;align-items:center;gap:12px;background:var(--lav2);border-radius:14px;padding:8px 12px;font-size:15px;color:var(--ink);text-align:left}
+  .liste .ic,.liste .mini{--s:40px;border-radius:10px}
+  .liste .mini{width:40px;height:40px;display:grid;place-items:center;background:#FFF6E8;color:var(--violet-dark);font-weight:700;font-size:15px;flex:none}
+  .liste small{display:block;color:var(--gray);font-size:13px}
+  .liste .hp{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;flex:none}
+  .liste .hp svg{width:16px;height:16px;fill:#4A33B0}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 10px rgba(108,79,224,0)}}
+  body.parcours .top{display:none}
+  body.parcours .wrap{padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../" aria-label="Volver">‹</a><div class="segs" id="segs"></div><span class="cpt" id="cpt"></span><a class="tag" href="../grille.html?act=Completa%20la%20palabra" style="text-decoration:none">📋</a></div>
+  <div id="zone"></div>
+</div>
+<script src="../lab.js"></script>
+<script>
+// Completa la palabra (Découverte 2 · confirmation) — juste après une activité de Découverte 1, sur le même mot.
+// La carte (image, traduction, bouton d'écoute) et le mot en français avec UNE lettre manquante (jamais la première,
+// jamais dans l'article) ; le mot est prononcé dès le début, comme aide. 3 tuiles de lettres (la bonne + 2 lettres bien
+// différentes) : on touche la bonne, elle vole dans le trou, la carte scintille, le mot est prononcé.
+// Mauvaise tuile : elle frétille et s'éteint, « Casi… ¡otra vez! », le mot est réécouté ; on réessaie. Résultat :
+// « reussi » du premier coup, sinon « rate » (le moteur repropose l'activité plus tard), avec le nombre d'essais.
+const Q = new URLSearchParams(location.search);
+const PARCOURS = Q.get("parcours") === "1";
+const EN = Q.get("langue") === "en";
+const T = EN ? { titre: "Complete the word", sous: "One letter is missing from the word you just discovered: find it.", consigne: "Tap the missing letter", oups: "Almost… try again!", gagne: "Well done!", ecouter: "Listen", suivant: "Next", fin: n => `You confirmed ${n} words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
+               : { titre: "Completa la palabra", sous: "Falta una letra en la palabra que acabas de descubrir: encuéntrala.", consigne: "Toca la letra que falta", oups: "Casi… ¡otra vez!", gagne: "¡Muy bien!", ecouter: "Escuchar", suivant: "Siguiente", fin: n => `¡Confirmaste ${n} palabras!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
+const N = 6;
+const AIDE_MS = 6000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let theme = "", list = [], k = 0, t0 = 0, enAttente = null, resultats = [], tour = 0, essais = 0, fini = false, hAide = 0;
+
+const motDe = p => ({ ...p, trad: p.trad ?? p.es });
+const ok = p => p.fr && (p.es || p.trad) && p.audio && !/…|\.\.\./.test(p.fr);
+const taille = fr => fr.length <= 16 ? "" : fr.length <= 28 ? "m" : "l";
+
+// ---------- Choix de la lettre manquante et des deux autres tuiles ----------
+const ARTICLES = new Set(["un","une","le","la","les","l","des","du","de","d","au","aux"]);
+const VOYELLES = "aeiouy", ACC = { a: "aàâ", e: "eéèêë", i: "iîï", o: "oô", u: "uùûü", c: "cç" };
+const famille = c => { for(const [b, f] of Object.entries(ACC)) if(f.includes(c)) return b; return c; };
+// lettres qui se confondent (à l'oreille ou à l'œil) : jamais proposées ensemble, pour rester très facile
+const PROCHES = ["mn", "bdp", "sczç", "gj", "ckq", "iy", "fv", "uv", "au", "eé"];
+const proches = (a, b) => famille(a) === famille(b) || PROCHES.some(g => g.includes(a) && g.includes(b));
+function hasard(seed){ let x = 0; for(const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return () => { x = (x * 1103515245 + 12345) >>> 0; return x / 4294967296; }; }
+function choisir(p){
+  const fr = p.fr, rnd = hasard(fr);
+  // les mots (lettres seulement) avec leur position dans la phrase
+  const mots = [...fr.matchAll(/[\p{L}]+/gu)].map(m => ({ t: m[0], i: m.index }));
+  const sigle = t => t.length > 1 && t === t.toUpperCase();
+  let cand = mots.filter(m => !ARTICLES.has(m.t.toLowerCase()) && m.t.length >= 3 && !sigle(m.t));
+  if(!cand.length) cand = mots.filter(m => m.t.length >= 2);
+  if(!cand.length) return null;
+  cand.sort((a, b) => b.t.length - a.t.length);
+  const m = cand[0];                                      // le mot principal (le plus long)
+  // position : jamais la première lettre ; de préférence une voyelle simple, au milieu
+  const pos = [...m.t].map((c, j) => j).filter(j => j > 0);
+  // voyelle « simple » : ni dans un son composé (ou, ai, eau…), ni nasale (an, en, on, in…), pour qu'aucune tuile ne piège
+  const w = m.t.toLowerCase(), estV = c => !!c && VOYELLES.includes(famille(c));
+  const simple = j => j < w.length - 1 && estV(w[j]) && !estV(w[j - 1]) && !estV(w[j + 1])   // pas la dernière lettre (souvent un e muet)
+    && !("nm".includes(w[j + 1] || "#") && !estV(w[j + 2]));
+  // consonne bien audible : pas la dernière lettre (souvent muette), pas h, pas doublée
+  const audible = j => !estV(w[j]) && j < w.length - 1 && w[j] !== "h" && w[j] !== w[j - 1] && w[j] !== w[j + 1] && /\p{L}/u.test(w[j]);
+  const nonNasale = j => estV(w[j]) && !("nm".includes(w[j + 1] || "#") && !estV(w[j + 2])) && j < w.length - 1;
+  const voy = pos.filter(simple), cons = pos.filter(audible), voy2 = pos.filter(nonNasale);
+  const pool = voy.length ? voy : cons.length ? cons : voy2.length ? voy2 : pos;
+  const j = pool[Math.floor(rnd() * pool.length)];
+  const bonne = m.t[j], b = bonne.toLowerCase();
+  const base = VOYELLES.includes(famille(b)) ? "aeiou" : "tlrsmpbdfv";
+  const autres = [...base].filter(c => !proches(c, b) && !m.t.toLowerCase().includes(c));
+  const repli = [...(VOYELLES.includes(famille(b)) ? "aeiou" : "tlrsmpbdfv")].filter(c => !proches(c, b));
+  const deux = [];
+  for(const src of [autres, repli]) while(deux.length < 2 && src.length){ const c = src.splice(Math.floor(rnd() * src.length), 1)[0]; if(!deux.includes(c) && !deux.some(d => proches(d, c))) deux.push(c); }
+  const tuiles = [b, ...deux].sort(() => rnd() - .5);
+  return { index: m.i + j, bonne, tuiles };
+}
+
+// Illustration en meilleure qualité (img/icons-hd), avec repli sur la planche d'origine
+const hdOk = {};
+function illu(p, s){
+  if(p.num != null && p.num !== "") return `<span class="chiffre${String(p.num).length > 3 ? " long" : ""}">${esc(p.num)}</span>`;
+  if(!p.icon) return "";
+  const orig = "/" + p.icon[0], hd = orig.replace("/img/icons/", "/img/icons-hd/");
+  return `<div class="ic" data-orig="${orig}" style="--s:${s}px;background-image:url('${hdOk[hd] === false ? orig : hd}');--i:${p.icon[1]}"></div>`;
+}
+function verifierHd(el){
+  el.querySelectorAll(".ic[data-orig]").forEach(d => {
+    const hd = d.style.backgroundImage.slice(5, -2); if(hdOk[hd] !== undefined) return;
+    const im = new Image(); im.onload = () => { hdOk[hd] = true; }; im.onerror = () => { hdOk[hd] = false; d.style.backgroundImage = `url('${d.dataset.orig}')`; }; im.src = hd;
+  });
+}
+
+// ---------- Mode labo ----------
+function accueil(){
+  $("cpt").textContent = ""; $("segs").innerHTML = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${T.titre}</h2>
+    <p class="muted">${T.sous}</p>
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">${T.empezar}</button></div>`;
+  Lab.themeSelect($("theme"), v => { theme = v; });
+  $("theme").value = theme;
+  $("go").onclick = start;
+}
+function start(){
+  let pool = Lab.phrases(theme).filter(ok);
+  if(pool.length < 3) pool = Lab.phrases("").filter(ok);
+  list = pool.slice(0, N).map(motDe); k = 0; resultats = [];
+  carte();
+}
+function segments(){ $("segs").innerHTML = list.map((_, i) => `<i class="${i < k ? "vu" : i === k ? "ici" : ""}"></i>`).join(""); }
+function finSerie(){
+  segments(); $("cpt").textContent = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt="" onerror="this.src='/img/ui/evo.png'"><h2>${T.fin(list.length)}</h2>
+    <div class="liste">${list.map((p, i) => `<button data-i="${i}">${p.num ? `<span class="mini">${esc(p.num)}</span>` : illu(p, 40)}<span><b>${esc(p.fr)}</b><small>${esc(p.trad)}</small></span><span class="hp">${Lab.SPK}</span></button>`).join("")}</div>
+    <button class="btn" id="encore">${T.encore}</button></div>`;
+  verifierHd($("zone"));
+  $("zone").querySelectorAll(".liste button").forEach(b => b.onclick = () => Lab.play(list[+b.dataset.i]));
+  $("encore").onclick = start;
+}
+
+// ---------- Une carte ----------
+function carte(){
+  const p = list[k]; t0 = Date.now(); enAttente = null; tour++; essais = 0; fini = false; clearTimeout(hAide);
+  if(!PARCOURS || list.length > 1){ segments(); $("cpt").textContent = `${k + 1} / ${list.length}`; }
+  const c = choisir(p);
+  if(!c){ resultats.push({ id: idDe(p), resultat: "reussi", essais: 0, duree_ms: 0 }); k++; return k < list.length ? carte() : (PARCOURS ? renvoyer() : finSerie()); }
+  const mot = esc(p.fr.slice(0, c.index)) + `<span class="trou" id="trou"><span class="l">&nbsp;</span></span>` + esc(p.fr.slice(c.index + 1));
+  $("zone").innerHTML = `<p class="consigne" id="consigne">${T.consigne}</p>
+    <div class="scene" id="scene"><div class="halo"></div>
+      <div class="carte" id="carte"><div class="reflet"></div>
+        <button class="son" id="son" aria-label="${T.ecouter}">${Lab.SPK}</button>
+        <div class="z-img">${illu(p, 116)}</div>
+        <p class="tr">${esc(p.trad)}</p>
+        <p class="mot ${taille(p.fr)}" id="mot">${mot}</p>
+      </div>
+    </div>
+    <div class="tuiles" id="tuiles">${c.tuiles.map(l => `<button class="tuile" data-l="${esc(l)}">${esc(l)}</button>`).join("")}</div>
+    <div class="bas" id="bas"><button class="okb next" id="suivant">${T.suivant}</button></div>`;
+  verifierHd($("carte"));
+  $("son").onclick = () => prononcer(p);
+  $("suivant").onclick = suivant;
+  $("tuiles").querySelectorAll(".tuile").forEach(b => b.onclick = () => choix(p, c, b));
+  // le mot est prononcé dès le début : c'est une aide
+  setTimeout(() => { if(list[k] === p && !fini) prononcer(p); }, 350);
+  armerAide(c);
+}
+function armerAide(c){
+  clearTimeout(hAide);
+  hAide = setTimeout(() => { if(fini) return; const b = [...$("tuiles").children].find(x => x.dataset.l === c.bonne.toLowerCase()); b?.classList.add("aide"); }, AIDE_MS);
+}
+function choix(p, c, b){
+  if(fini) return;
+  essais++;
+  if(b.dataset.l !== c.bonne.toLowerCase()){
+    b.classList.remove("non"); void b.offsetWidth; b.classList.add("non");
+    setTimeout(() => b.classList.add("eteinte"), 420);
+    $("consigne").textContent = T.oups; $("consigne").classList.add("oups");
+    prononcer(p);
+    armerAide(c);
+    return;
+  }
+  fini = true; clearTimeout(hAide);
+  $("tuiles").querySelectorAll(".tuile").forEach(x => x.classList.remove("aide"));
+  $("consigne").classList.remove("oups");
+  // la lettre vole jusqu'au trou
+  const a = b.getBoundingClientRect(), t = $("trou").getBoundingClientRect();
+  const v = document.createElement("span"); v.className = "vol"; v.textContent = c.bonne;
+  v.style.left = a.left + a.width / 2 - 9 + "px"; v.style.top = a.top + a.height / 2 - 20 + "px"; document.body.appendChild(v);
+  b.classList.add("partie");
+  requestAnimationFrame(() => { v.style.transform = `translate(${t.left + t.width / 2 - (a.left + a.width / 2)}px,${t.top - a.top - 4}px)`; });
+  setTimeout(() => {
+    v.remove();
+    const tr = $("trou"); tr.classList.add("plein"); tr.querySelector(".l").textContent = c.bonne;
+    $("tuiles").querySelectorAll(".tuile:not(.partie)").forEach(x => x.classList.add("eteinte"));
+    victoire(p);
+  }, 400);
+}
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
+function victoire(p){
+  $("consigne").textContent = T.gagne;
+  $("carte").classList.add("gagne"); $("scene").classList.add("gagne");
+  const sc = $("scene"), W = sc.clientWidth, H = $("carte").offsetHeight;
+  for(let i = 0; i < 14; i++){
+    const e = document.createElement("span"); e.className = "etoile"; e.innerHTML = STAR;
+    const a = Math.random() * Math.PI * 2, bord = Math.random() < .5;
+    e.style.left = (bord ? (Math.random() < .5 ? 6 : W - 28) : Math.random() * (W - 22)) + "px";
+    e.style.top = (bord ? Math.random() * (H - 22) : (Math.random() < .5 ? 6 : H - 28)) + "px";
+    e.style.animationDelay = Math.random() * .35 + "s"; e.style.setProperty("--dx", Math.cos(a) * 34 + "px"); e.style.setProperty("--dy", Math.sin(a) * 34 + "px");
+    const t = 14 + Math.random() * 16; e.style.width = e.style.height = t + "px";
+    sc.appendChild(e); setTimeout(() => e.remove(), 1700);
+  }
+  setTimeout(() => prononcer(p), 450);
+  setTimeout(() => $("bas").classList.add("fini"), 700);
+}
+// Joue le mot ; sur iPhone, si l'audio est refusé, le bouton invite à toucher et le mot part au toucher suivant
+async function prononcer(p){
+  const b = $("son"); if(!b) return;
+  b.classList.remove("attend"); b.classList.add("joue");
+  const okA = await Lab.playToEnd(p);
+  if(!$("son")) return;
+  b.classList.remove("joue");
+  if(!okA){
+    b.classList.add("attend");
+    if(!enAttente){ enAttente = () => { retirerAttente(); setTimeout(() => prononcer(p), 0); };
+      document.addEventListener("touchend", enAttente, true); document.addEventListener("click", enAttente, true); }
+  }
+}
+function retirerAttente(){ if(enAttente){ document.removeEventListener("touchend", enAttente, true); document.removeEventListener("click", enAttente, true); enAttente = null; } }
+const idDe = p => p.id || (p.audio ? p.audio.join("#") : p.fr);
+function suivant(){
+  Lab.stop(); retirerAttente(); clearTimeout(hAide);
+  const p = list[k]; resultats.push({ id: idDe(p), resultat: essais <= 1 ? "reussi" : "rate", essais, duree_ms: Date.now() - t0 });
+  k++;
+  if(k < list.length) return carte();
+  if(PARCOURS) return renvoyer();
+  finSerie();
+}
+
+// ---------- Mode parcours ----------
+// Reçoit {mot:{…}} ou {lot:[…]} (format commun du chantier C) ; renvoie {resultat:"vu", …} ou {resultats:[…]}.
+function renvoyer(){
+  const msg = resultats.length === 1
+    ? { source: "evolab", act: "completa", resultat: resultats[0].resultat, id: resultats[0].id, essais: resultats[0].essais, duree_ms: resultats[0].duree_ms }
+    : { source: "evolab", act: "completa", resultats: resultats.map(r => ({ id: r.id, resultat: r.resultat, essais: r.essais })), duree_ms: resultats.reduce((a, r) => a + r.duree_ms, 0) };
+  (window.parent !== window ? window.parent : window).postMessage(msg, "*");
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>✓</h2></div>`;
+  if(Q.get("demo")) console.log("[completa] résultat", JSON.stringify(msg));
+}
+function recevoir(data){
+  if(!data || typeof data !== "object" || data.source === "evolab") return;
+  const mots = data.lot?.length ? data.lot : data.mot ? [data.mot] : null; if(!mots) return;
+  list = mots.map(motDe); k = 0; resultats = []; carte();
+}
+if(PARCOURS){
+  document.body.classList.add("parcours");
+  window.addEventListener("message", e => recevoir(e.data));
+  (window.parent !== window ? window.parent : window).postMessage({ source: "evolab", act: "completa", pret: true }, "*");
+  // ?demo=1 : un mot au hasard · ?demo=num : un nombre · ?demo=lot : un lot de 3 · ?demo=long : une longue phrase
+  const demo = Q.get("demo");
+  if(demo) Lab.load().then(() => {
+    const tous = Lab.phrases("").filter(ok), pick = f => tous.filter(f).slice(0, 1).map(motDe);
+    if(demo === "lot") recevoir({ lot: tous.slice(0, 3).map(motDe) });
+    else recevoir({ mot: (demo === "num" ? pick(p => p.num) : demo === "long" ? pick(p => p.fr.length >= 36) : pick(() => true))[0] });
+  });
+} else Lab.load().then(accueil);
+</script>
+</body>
+</html>

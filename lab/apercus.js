@@ -47,6 +47,9 @@ const Apercu = (() => {
     tirachinas: () => [0, 1, 2, 3, 4, 5].map(rg => [0, 1, 2, 3].map(co => { const x = 24 + co * 18 + (rg % 2 ? 9 : 0), y = 6 + rg * 9, d = Math.hypot(x + 8 - 62, y + 4 - 26);
         return d < 17 || x > 92 ? "" : r(x, y, 17, 8, ["#7B66D9", "#3E9BD6", "#D9659B", "#E0962A", "#3DBE7E", "#9C8AF0"][rg], 1); }).join("")).join("")
       + `<path d="M56 92V80l-6-10M64 92V80l6-10" stroke="#8A5A3C" stroke-width="3.5" fill="none" stroke-linecap="round"/>` + c(60, 72, 5.5, "#F5A35C") + `<path d="M50 70l10 4 10-4" stroke="${V}" stroke-width="1.5" fill="none"/>`,
+    // une carte avec une image et un mot à trou, 3 tuiles de lettres dessous (la bonne en violet)
+    completa: () => carte(24, 6, 72, 60) + img(48, 12, 24, 20) + ligne(36, 40, 48, T, 3) + ligne(30, 52, 22, "#3B3550", 5) + r(54, 49, 8, 2.5, V, 1) + ligne(64, 52, 26, "#3B3550", 5)
+      + r(28, 74, 16, 16, W, 4) + r(52, 74, 16, 16, "#ECE8FC", 4) + r(76, 74, 16, 16, W, 4),
     // 3 gobelets rouges sur une table, celui du milieu soulevé sur la carte retournée « ? »
     vasos: () => r(20, 74, 80, 4, L, 2) + `<rect x="54" y="52" width="12" height="16" rx="2" fill="${V}"/><text x="60" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#FFC93C" font-family="Poppins, sans-serif">?</text>`
       + [[33, 52], [60, 20], [87, 52]].map(([x, y]) => `<path d="M${x - 11} ${y}h22l-3 22h-16z" fill="#E5484D"/><rect x="${x - 12.5}" y="${y - 2}" width="25" height="4" rx="2" fill="#C4313A"/>`).join(""),
