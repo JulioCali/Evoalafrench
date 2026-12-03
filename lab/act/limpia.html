@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lab Evoala"><meta name="theme-color" content="#6C4FE0">
+<title>Limpia el cristal · Laboratorio Evoala</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+  body{overflow-x:hidden}
+  .wrap{padding-bottom:40px}
+  .segs{flex:1;display:flex;gap:4px}
+  .segs i{flex:1;height:10px;border-radius:99px;background:#E4DEFA;transition:background .25s}
+  .segs i.ici{background:#C4BAF4}.segs i.vu{background:#3E9BD6}
+  .cpt{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
+  .consigne{margin:14px 0 14px;text-align:center;font-size:17px;font-weight:600;color:var(--violet-dark);min-height:26px;transition:opacity .3s}
+  /* la carte : tout son contenu est sous la couche à gratter, et apparaît d'un coup */
+  .scene{position:relative;max-width:400px;margin:0 auto}
+  .carte{position:relative;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12);display:flex;flex-direction:column;align-items:center;padding:26px 22px 26px;min-height:420px;justify-content:center;overflow:hidden;isolation:isolate}
+  .ill{width:180px;height:180px;border-radius:28px;background:#FFF6E8;display:grid;place-items:center;flex:none}
+  .ill .ic{border-radius:22px}
+  .ill .chiffre{font-size:84px;font-weight:700;color:var(--violet-dark);line-height:1;letter-spacing:-.02em}
+  .ill .chiffre.long{font-size:60px}
+  .fr{margin:20px 0 0;font-weight:700;letter-spacing:-.01em;line-height:1.18;text-align:center;font-size:34px}
+  .fr.m{font-size:28px}.fr.l{font-size:23px}
+  .pr{margin:6px 0 0;font-size:15px;font-weight:500;color:#8C86A3;letter-spacing:.02em;text-align:center}
+  .tr{margin:14px 0 0;padding:8px 18px;border-radius:14px;background:var(--lav2);font-size:18px;color:var(--gray);text-align:center;line-height:1.35}
+  /* couche à gratter */
+  .scene.cache .carte > *{visibility:hidden}   /* rien ne se voit tant que la couche n'est pas posée */
+  canvas.couche{position:absolute;inset:0;width:100%;height:100%;border-radius:28px;touch-action:none;z-index:4;cursor:none}
+  canvas.couche.part{transition:opacity .45s ease-out,transform .45s ease-out;opacity:0;transform:scale(1.04);pointer-events:none}
+  /* le torchon suit le doigt (posé juste dessous, pour qu'il ne cache pas tout) */
+  .torchon{position:absolute;z-index:8;left:0;top:0;width:74px;height:66px;margin:-20px 0 0 -37px;pointer-events:none;opacity:0;transition:opacity .2s;filter:drop-shadow(0 6px 8px rgba(40,60,120,.3))}
+  .torchon.on{opacity:1}
+  .torchon svg{width:100%;height:100%;display:block}
+  .scene.attend .torchon{opacity:1;animation:essuie 1.4s ease-in-out infinite}
+  @keyframes essuie{0%,100%{transform:translate(var(--tx),var(--ty)) rotate(-8deg)}50%{transform:translate(calc(var(--tx) + 34px),calc(var(--ty) - 6px)) rotate(8deg)}}
+  /* reflet de propreté sur une zone nettoyée */
+  .brille{position:absolute;z-index:5;pointer-events:none;overflow:hidden;border-radius:18px}
+  .brille::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);transform:translateX(-90%);animation:brille .7s ease-out forwards}
+  @keyframes brille{to{transform:translateX(90%)}}
+  /* zones restantes quand on s'arrête */
+  .cible{position:absolute;z-index:6;pointer-events:none;border:2.5px dashed transparent;border-radius:18px}
+  .scene.aide .cible:not(.ok){animation:cherche 1.2s ease-in-out infinite}
+  @keyframes cherche{0%,100%{border-color:rgba(255,255,255,.5)}50%{border-color:#6C4FE0;box-shadow:0 0 0 6px rgba(108,79,224,.18)}}
+  .paillette{position:absolute;z-index:6;width:7px;height:7px;border-radius:50%;pointer-events:none;background:#fff;box-shadow:0 0 6px 2px rgba(255,214,102,.9);animation:paille .6s ease-out forwards}
+  @keyframes paille{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+  /* la victoire : la carte scintille (reflet qui la traverse + étoiles), puis on entend le mot */
+  .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes gagne{0%{transform:scale(.96)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
+  .reflet{position:absolute;inset:-40%;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.0) 44%,rgba(255,236,170,.75) 50%,rgba(255,255,255,0) 56%,transparent 60%);transform:translateX(-70%);opacity:0}
+  .carte.gagne .reflet{animation:reflet 1s ease-in-out .1s forwards}
+  @keyframes reflet{0%{transform:translateX(-70%);opacity:1}100%{transform:translateX(70%);opacity:1}}
+  .halo{position:absolute;inset:-8px;border-radius:34px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 0 4px #FFD666,0 0 34px 8px rgba(255,200,60,.55)}
+  .scene.gagne .halo{animation:halo 1.6s ease-out forwards}
+  @keyframes halo{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+  .etoile{position:absolute;z-index:7;pointer-events:none;width:22px;height:22px;opacity:0;animation:etoile 1.1s ease-out forwards}
+  .etoile svg{width:100%;height:100%;fill:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.8))}
+  @keyframes etoile{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}}
+  /* bas de l'écran */
+  .bas{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:22px;min-height:132px}
+  .ecoute{display:inline-flex;align-items:center;gap:12px;padding:10px 24px 10px 12px;border-radius:16px;background:var(--lav);color:var(--violet-dark);font-weight:600;font-size:17px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+  .ecoute.on{opacity:1;transform:none;pointer-events:auto}
+  .ecoute .c{width:44px;height:44px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center}
+  .ecoute .c svg{width:22px;height:22px;fill:#4A33B0}
+  .ecoute.joue .c{animation:pulse 1s infinite}
+  .ecoute.attend .c{background:var(--violet)}.ecoute.attend .c svg{fill:#fff}
+  .bas .okb{max-width:400px;margin-top:0;opacity:0;pointer-events:none;transition:opacity .3s}
+  .bas .okb.on{opacity:1;pointer-events:auto}
+  .reveler{font-size:14px;font-weight:600;color:var(--violet);text-decoration:underline;opacity:0;transition:opacity .4s;pointer-events:none}
+  .reveler.on{opacity:1;pointer-events:auto}
+  /* fin de série */
+  .liste{display:flex;flex-direction:column;gap:8px;margin:12px 0 18px;text-align:left}
+  .liste button{display:flex;align-items:center;gap:12px;background:var(--lav2);border-radius:14px;padding:8px 12px;font-size:15px;color:var(--ink);text-align:left}
+  .liste .ic,.liste .mini{--s:40px;border-radius:10px}
+  .liste .mini{width:40px;height:40px;display:grid;place-items:center;background:#FFF6E8;color:var(--violet-dark);font-weight:700;font-size:15px;flex:none}
+  .liste small{display:block;color:var(--gray);font-size:13px}
+  .liste .hp{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;flex:none}
+  .liste .hp svg{width:16px;height:16px;fill:#4A33B0}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 10px rgba(108,79,224,0)}}
+  body.parcours .top{display:none}
+  body.parcours .wrap{padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../" aria-label="Volver">‹</a><div class="segs" id="segs"></div><span class="cpt" id="cpt"></span><a class="tag" id="grille" href="../grille.html?act=Limpia%20el%20cristal" style="text-decoration:none">📋</a></div>
+  <div id="zone"></div>
+</div>
+<script src="../lab.js"></script>
+<script>
+// Limpia el cristal (Découverte) — la carte (image ou chiffre, mot, prononciation écrite, traduction) est derrière une vitre sale,
+// un peu transparente : on devine des formes. On nettoie avec un torchon qui suit le doigt (il faut bouger).
+// 3 zones à nettoyer : l'image, le mot (avec sa prononciation écrite), la traduction. Une zone nettoyée à moitié devient
+// propre d'un coup, avec un reflet. Les coins ne comptent pas. Les 3 propres : la vitre disparaît, la carte scintille,
+// puis le mot est prononcé. 3 s sans bouger : les zones restantes clignotent.
+// Pas d'échec possible : le résultat est toujours « vu ».
+// Mode labo : choix du thème, série de 6 mots. Mode parcours (?parcours=1) : reçoit un mot (ou un lot) par postMessage,
+// renvoie {resultat:"vu"} (ou {resultats:[…]} pour un lot). ?parcours=1&demo=1 : s'envoie un mot tout seul, pour tester.
+const Q = new URLSearchParams(location.search);
+const PARCOURS = Q.get("parcours") === "1";
+const EN = Q.get("langue") === "en";
+const T = EN ? { titre: "Clean the glass", consigne: "Clean the glass with the cloth", sous: "The glass is dirty: clean it with the cloth to discover a new word.", gagne: "New word!", ecouter: "Listen again", suivant: "Next", reveler: "Reveal the card", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
+               : { titre: "Limpia el cristal", consigne: "Limpia el cristal con el trapo", sous: "El cristal está sucio: límpialo con el trapo para descubrir una palabra nueva.", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", reveler: "Descubrir la tarjeta", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
+const N = 6, SEUIL = 0.5, BROSSE = 34;   // brosse = rayon du torchon (px CSS) ; seuil = part d'une zone à nettoyer
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let theme = "", list = [], k = 0, t0 = 0, enAttente = null, resultats = [];
+
+// Un mot au format commun ({fr, trad, pr, audio, icon, num}) ; le contenu du labo a « es » à la place de « trad »
+const motDe = p => ({ ...p, trad: p.trad ?? p.es });
+const ok = p => p.fr && (p.es || p.trad) && p.audio && !/…|\.\.\./.test(p.fr);
+
+// Illustration en meilleure qualité (img/icons-hd), avec repli sur la planche d'origine si elle manque
+const hdOk = {};
+function illu(p, s){
+  if(p.num != null && p.num !== "") return `<span class="chiffre${String(p.num).length > 3 ? " long" : ""}">${esc(p.num)}</span>`;
+  if(!p.icon) return "";
+  const orig = "/" + p.icon[0], hd = orig.replace("/img/icons/", "/img/icons-hd/");
+  const url = hdOk[hd] === false ? orig : hd;
+  return `<div class="ic" data-orig="${orig}" style="--s:${s}px;background-image:url('${url}');--i:${p.icon[1]}"></div>`;
+}
+function verifierHd(el){
+  el.querySelectorAll(".ic[data-orig]").forEach(d => {
+    const hd = d.style.backgroundImage.slice(5, -2); if(hdOk[hd] !== undefined) return;
+    const im = new Image(); im.onload = () => { hdOk[hd] = true; }; im.onerror = () => { hdOk[hd] = false; d.style.backgroundImage = `url('${d.dataset.orig}')`; }; im.src = hd;
+  });
+}
+const taille = fr => fr.length <= 14 ? "" : fr.length <= 26 ? "m" : "l";
+
+// ---------- Mode labo ----------
+function accueil(){
+  $("cpt").textContent = ""; $("segs").innerHTML = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${T.titre}</h2>
+    <p class="muted">${T.sous}</p>
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">${T.empezar}</button></div>`;
+  Lab.themeSelect($("theme"), v => { theme = v; });
+  $("theme").value = theme;
+  $("go").onclick = start;
+}
+function start(){
+  let pool = Lab.phrases(theme).filter(ok);
+  if(pool.length < 3) pool = Lab.phrases("").filter(ok);
+  list = pool.slice(0, N).map(motDe); k = 0; resultats = [];
+  carte();
+}
+function segments(){ $("segs").innerHTML = list.map((_, i) => `<i class="${i < k ? "vu" : i === k ? "ici" : ""}"></i>`).join(""); }
+function finSerie(){
+  segments(); $("cpt").textContent = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt="" onerror="this.src='/img/ui/evo.png'"><h2>${T.fin(list.length)}</h2>
+    <div class="liste">${list.map((p, i) => `<button data-i="${i}">${p.num ? `<span class="mini">${esc(p.num)}</span>` : illu(p, 40)}<span><b>${esc(p.fr)}</b><small>${esc(p.trad)}</small></span><span class="hp">${Lab.SPK}</span></button>`).join("")}</div>
+    <button class="btn" id="encore">${T.encore}</button></div>`;
+  $("zone").querySelectorAll(".liste button").forEach(b => b.onclick = () => Lab.play(list[+b.dataset.i]));
+  $("encore").onclick = start;
+}
+
+// ---------- Une carte ----------
+function carte(){
+  const p = list[k]; t0 = Date.now(); enAttente = null;
+  if(!PARCOURS || list.length > 1){ segments(); $("cpt").textContent = `${k + 1} / ${list.length}`; }
+  $("zone").innerHTML = `<p class="consigne" id="consigne">${T.consigne}</p>
+    <div class="scene cache attend" id="scene"><div class="halo"></div>
+      <div class="carte" id="carte"><div class="reflet"></div>
+        <div class="ill">${illu(p, 160)}</div>
+        <p class="fr ${taille(p.fr)}">${esc(p.fr)}</p>
+        ${p.pr ? `<p class="pr">${esc(p.pr)}</p>` : ""}
+        <p class="tr">${esc(p.trad)}</p>
+      </div>
+      <canvas class="couche" id="couche" aria-label="${T.consigne}"></canvas>
+      <div class="torchon" id="torchon">${TORCHON}</div>
+    </div>
+    <div class="bas">
+      <button class="ecoute" id="ecoute"><span class="c">${Lab.SPK}</span><span id="ecoute-t">${T.ecouter}</span></button>
+      <button class="okb next" id="suivant">${T.suivant}</button>
+      <button class="reveler" id="reveler">${T.reveler}</button>
+    </div>`;
+  verifierHd($("carte"));
+  $("ecoute").onclick = () => prononcer(p);
+  $("suivant").onclick = suivant;
+  $("reveler").onclick = () => reveler(p);
+  // on attend la police (la hauteur de la carte en dépend) avant de poser la couche à la bonne taille
+  Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => { gratter(p); $("scene").classList.remove("cache"); });
+}
+
+// Le torchon : un carré de microfibre bleu, avec ses plis
+const TORCHON = `<svg viewBox="0 0 74 66" aria-hidden="true"><path d="M8 10c10-6 22 2 30-2s20-4 28 2l2 44c-10 6-22-2-30 2s-20 4-28-2z" fill="#4FA3E3"/>
+  <path d="M8 10c10-6 22 2 30-2s20-4 28 2" fill="none" stroke="#2F7FC0" stroke-width="2"/><path d="M20 12c2 14-2 28 2 44M46 9c-2 16 2 30-1 47" stroke="#3A8DD0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+  <path d="M8 54c10 6 22-2 30 2s20 4 30-2" fill="none" stroke="#2F7FC0" stroke-width="2"/><circle cx="58" cy="20" r="2" fill="#fff" opacity=".6"/><circle cx="14" cy="40" r="1.6" fill="#fff" opacity=".5"/></svg>`;
+
+// La vitre sale : dessinée sur un canvas posé sur la carte, un peu transparente. On l'efface au torchon (destination-out, bord doux).
+// Chaque zone (image, mot, traduction) est comptée sur une grille de cases de 12 px.
+function gratter(p){
+  const cv = $("couche"), scene = $("scene"), ca = $("carte"), tor = $("torchon"), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = scene.clientWidth, H = ca.offsetHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  dessinerCouche(g, W, H);
+  const CASE = 12, cols = Math.ceil(W / CASE), rows = Math.ceil(H / CASE), grille = new Uint8Array(cols * rows);
+  let fini = false, last = null, inactif = null, aideT = null;
+  // les zones à nettoyer, en coordonnées de la carte (le mot et sa prononciation écrite forment une seule zone)
+  const rc = ca.getBoundingClientRect(), boite = els => {
+    const rs = els.filter(Boolean).map(e => e.getBoundingClientRect());
+    const l = Math.min(...rs.map(r => r.left)), t = Math.min(...rs.map(r => r.top)), r_ = Math.max(...rs.map(r => r.right)), b = Math.max(...rs.map(r => r.bottom));
+    return { x: l - rc.left - 8, y: t - rc.top - 6, w: r_ - l + 16, h: b - t + 12 };
+  };
+  const zones = [boite([ca.querySelector(".ill")]), boite([ca.querySelector(".fr"), ca.querySelector(".pr")]), boite([ca.querySelector(".tr")])].map(z => {
+    const d = document.createElement("div"); d.className = "cible";
+    Object.assign(d.style, { left: z.x + "px", top: z.y + "px", width: z.w + "px", height: z.h + "px" });
+    scene.appendChild(d);
+    const cases = [];
+    for(let cy = Math.max(0, Math.floor(z.y / CASE)); cy <= Math.min(rows - 1, Math.floor((z.y + z.h) / CASE)); cy++)
+      for(let cx = Math.max(0, Math.floor(z.x / CASE)); cx <= Math.min(cols - 1, Math.floor((z.x + z.w) / CASE)); cx++){
+        const mx = cx * CASE + CASE / 2, my = cy * CASE + CASE / 2;
+        if(mx >= z.x && mx <= z.x + z.w && my >= z.y && my <= z.y + z.h) cases.push(cy * cols + cx);
+      }
+    return { ...z, el: d, cases, ok: false };
+  });
+  const relancerAide = () => {
+    clearTimeout(inactif); clearTimeout(aideT); scene.classList.remove("aide");
+    aideT = setTimeout(() => !fini && scene.classList.add("aide"), 3000);
+    inactif = setTimeout(() => !fini && $("reveler")?.classList.add("on"), 9000);
+  };
+  relancerAide();
+  const verifier = () => {
+    zones.forEach(z => {
+      if(z.ok) return;
+      if(z.cases.reduce((a, i) => a + grille[i], 0) / z.cases.length < SEUIL) return;
+      z.ok = true; z.el.classList.add("ok");
+      g.save(); g.globalCompositeOperation = "destination-out"; g.shadowBlur = 0; g.beginPath();
+      g.roundRect ? g.roundRect(z.x, z.y, z.w, z.h, 18) : g.rect(z.x, z.y, z.w, z.h); g.fill(); g.restore();   // la zone devient propre d'un coup
+      const b = document.createElement("div"); b.className = "brille";
+      Object.assign(b.style, { left: z.x + "px", top: z.y + "px", width: z.w + "px", height: z.h + "px" });
+      scene.appendChild(b); setTimeout(() => b.remove(), 800);
+    });
+    if(!fini && zones.every(z => z.ok)){ fini = true; clearTimeout(inactif); clearTimeout(aideT); scene.classList.remove("aide"); tor.classList.remove("on"); setTimeout(() => reveler(p), 450); }
+  };
+  const marquer = (x, y) => {
+    for(let cy = Math.max(0, Math.floor((y - BROSSE) / CASE)); cy <= Math.min(rows - 1, Math.floor((y + BROSSE) / CASE)); cy++)
+      for(let cx = Math.max(0, Math.floor((x - BROSSE) / CASE)); cx <= Math.min(cols - 1, Math.floor((x + BROSSE) / CASE)); cx++){
+        const mx = cx * CASE + CASE / 2, my = cy * CASE + CASE / 2;
+        if((mx - x) ** 2 + (my - y) ** 2 <= BROSSE * BROSSE) grille[cy * cols + cx] = 1;
+      }
+  };
+  // le torchon attend au milieu de la carte en faisant le geste d'essuyer
+  const poserTorchon = (x, y, rot) => { tor.style.setProperty("--tx", x + "px"); tor.style.setProperty("--ty", y + "px"); tor.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`; };
+  poserTorchon(W / 2 - 17, H / 2, 0);
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener("pointerdown", e => { if(fini) return; cv.setPointerCapture(e.pointerId); last = pos(e); scene.classList.remove("attend"); tor.classList.add("on"); poserTorchon(last.x, last.y, 0); e.preventDefault(); });
+  cv.addEventListener("pointermove", e => {
+    if(fini || !last) return;
+    const q = pos(e), d = Math.hypot(q.x - last.x, q.y - last.y); if(d < 2) return;   // il faut bouger : un toucher seul ne nettoie pas
+    poserTorchon(q.x, q.y, Math.max(-14, Math.min(14, (q.x - last.x) * .8)));
+    g.save(); g.globalCompositeOperation = "destination-out"; g.lineCap = g.lineJoin = "round"; g.lineWidth = BROSSE * 2;
+    g.shadowColor = "#000"; g.shadowBlur = 14;
+    g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(q.x, q.y); g.stroke(); g.restore();
+    for(let s = 0; s <= d; s += BROSSE / 2) marquer(last.x + (q.x - last.x) * s / d, last.y + (q.y - last.y) * s / d);
+    if(Math.random() < .2) paillette(q.x, q.y);
+    last = q; relancerAide(); $("consigne").style.opacity = .35;
+    verifier();
+  });
+  const lever = () => { last = null; };
+  cv.addEventListener("pointerup", lever); cv.addEventListener("pointercancel", lever);
+  cv._stop = () => { fini = true; clearTimeout(inactif); clearTimeout(aideT); scene.classList.remove("aide", "attend"); tor.classList.remove("on"); };
+}
+// Une vitre sale : voile gris-beige un peu transparent, taches, traînées et gouttes séchées
+function dessinerCouche(g, W, H){
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  g.fillStyle = "rgba(192,184,166,.96)"; g.fillRect(0, 0, W, H);
+  for(let i = 0; i < 26; i++){   // taches
+    const x = rnd(0, W), y = rnd(0, H), r = rnd(25, 85), sombre = Math.random() < .6;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, sombre ? "rgba(120,105,80,.35)" : "rgba(235,230,215,.4)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  g.lineCap = "round";
+  for(let i = 0; i < 9; i++){   // traînées
+    g.strokeStyle = `rgba(150,135,110,${rnd(.12, .25)})`; g.lineWidth = rnd(8, 22);
+    g.beginPath(); const y = rnd(0, H); g.moveTo(rnd(-20, W * .3), y); g.bezierCurveTo(rnd(0, W), y + rnd(-60, 60), rnd(0, W), y + rnd(-60, 60), rnd(W * .7, W + 20), y + rnd(-40, 40)); g.stroke();
+  }
+  for(let i = 0; i < 40; i++){   // gouttes séchées
+    const x = rnd(0, W), y = rnd(0, H), r = rnd(2, 6);
+    g.strokeStyle = "rgba(110,95,70,.35)"; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+  }
+  // traces de doigts
+  for(let i = 0; i < 3; i++){
+    const x = rnd(30, W - 30), y = rnd(30, H - 30);
+    g.strokeStyle = "rgba(120,105,80,.18)"; g.lineWidth = 1.5;
+    for(let j = 0; j < 6; j++){ g.beginPath(); g.ellipse(x, y, 6 + j * 3, 8 + j * 3.6, .4, 0, 7); g.stroke(); }
+  }
+}
+function paillette(x, y){
+  const s = document.createElement("i"); s.className = "paillette";
+  s.style.left = x - 3 + "px"; s.style.top = y - 3 + "px";
+  s.style.setProperty("--dx", (Math.random() * 50 - 25) + "px"); s.style.setProperty("--dy", (Math.random() * 30 - 30) + "px");
+  $("scene").appendChild(s); setTimeout(() => s.remove(), 650);
+}
+
+// La victoire : la couche part, la carte scintille, puis on entend le mot
+function reveler(p){
+  const cv = $("couche"); if(!cv || cv.classList.contains("part")) return;
+  cv._stop?.(); cv.classList.add("part");
+  $("reveler").classList.remove("on");
+  $("consigne").textContent = T.gagne; $("consigne").style.opacity = 1;
+  $("carte").classList.add("gagne"); $("scene").classList.add("gagne");
+  etoiles();
+  setTimeout(() => { $("ecoute").classList.add("on"); prononcer(p); }, 750);
+  setTimeout(() => $("suivant").classList.add("on"), 1400);
+}
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
+function etoiles(){
+  const sc = $("scene"), W = sc.clientWidth, H = $("carte").offsetHeight;
+  for(let i = 0; i < 14; i++){
+    const e = document.createElement("span"); e.className = "etoile"; e.innerHTML = STAR;
+    const a = Math.random() * Math.PI * 2, bord = Math.random() < .5;
+    const x = bord ? (Math.random() < .5 ? 6 : W - 28) : Math.random() * (W - 22), y = bord ? Math.random() * (H - 22) : (Math.random() < .5 ? 6 : H - 28);
+    e.style.left = x + "px"; e.style.top = y + "px"; e.style.animationDelay = (Math.random() * .35) + "s";
+    e.style.setProperty("--dx", Math.cos(a) * 34 + "px"); e.style.setProperty("--dy", Math.sin(a) * 34 + "px");
+    const t = 14 + Math.random() * 16; e.style.width = e.style.height = t + "px";
+    sc.appendChild(e); setTimeout(() => e.remove(), 1700);
+  }
+}
+// Joue le mot. Sur iPhone, si l'audio est refusé (le doigt était encore posé au moment de la victoire),
+// le bouton invite à toucher et l'audio part au prochain toucher, où qu'il soit.
+async function prononcer(p){
+  const b = $("ecoute"); if(!b) return;
+  b.classList.remove("attend"); $("ecoute-t").textContent = T.ecouter;
+  b.classList.add("joue");
+  const ok = await Lab.playToEnd(p);
+  b.classList.remove("joue");
+  if(!ok){
+    b.classList.add("attend"); $("ecoute-t").textContent = T.touche;
+    if(!enAttente){ enAttente = () => { document.removeEventListener("touchend", enAttente, true); document.removeEventListener("click", enAttente, true); enAttente = null; setTimeout(() => prononcer(p), 0); };
+      document.addEventListener("touchend", enAttente, true); document.addEventListener("click", enAttente, true); }
+  }
+}
+function suivant(){
+  Lab.stop();
+  if(enAttente){ document.removeEventListener("touchend", enAttente, true); document.removeEventListener("click", enAttente, true); enAttente = null; }
+  const p = list[k]; resultats.push({ id: p.id || (p.audio ? p.audio.join("#") : p.fr), resultat: "vu", duree_ms: Date.now() - t0 });
+  k++;
+  if(k < list.length) return carte();
+  if(PARCOURS) return renvoyer();
+  finSerie();
+}
+
+// ---------- Mode parcours ----------
+// Reçoit {mot:{…}} ou {lot:[…]} (format commun du chantier C) ; renvoie {resultat:"vu", …} ou {resultats:[…]}.
+function renvoyer(){
+  const msg = resultats.length === 1
+    ? { source: "evolab", act: "limpia", resultat: "vu", id: resultats[0].id, essais: 1, duree_ms: resultats[0].duree_ms }
+    : { source: "evolab", act: "limpia", resultats: resultats.map(r => ({ id: r.id, resultat: "vu" })), duree_ms: resultats.reduce((a, r) => a + r.duree_ms, 0) };
+  (window.parent !== window ? window.parent : window).postMessage(msg, "*");
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>✓</h2></div>`;
+  if(Q.get("demo")) console.log("[limpia] résultat", msg);
+}
+function recevoir(data){
+  if(!data || typeof data !== "object" || data.source === "evolab") return;
+  const mots = data.lot?.length ? data.lot : data.mot ? [data.mot] : null; if(!mots) return;
+  list = mots.map(motDe); k = 0; resultats = []; carte();
+}
+if(PARCOURS){
+  document.body.classList.add("parcours");
+  window.addEventListener("message", e => recevoir(e.data));
+  (window.parent !== window ? window.parent : window).postMessage({ source: "evolab", act: "limpia", pret: true }, "*");
+  // ?demo=1 : un mot au hasard · ?demo=num : un nombre · ?demo=lot : un lot de 3 · ?demo=long : une longue phrase
+  const demo = Q.get("demo");
+  if(demo) Lab.load().then(() => {
+    const tous = Lab.phrases("").filter(ok);
+    const pick = f => tous.filter(f).slice(0, 1).map(motDe);
+    if(demo === "lot") recevoir({ lot: tous.slice(0, 3).map(motDe) });
+    else recevoir({ mot: (demo === "num" ? pick(p => p.num) : demo === "long" ? pick(p => p.fr.length >= 36) : pick(() => true))[0] });
+  });
+} else Lab.load().then(accueil);
+</script>
+</body>
+</html>
