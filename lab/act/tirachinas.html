@@ -103,8 +103,8 @@
 // El tirachinas (Découverte) — la carte entière (image ou chiffre, mot, prononciation écrite, traduction, bouton
 // d'écoute) est cachée derrière un mur de briques (le même que Rompe los ladrillos). Evo est dans un lance-pierre sous la
 // carte : on le tire vers le bas (des points montrent où il va frapper : plus on tire, plus il va haut ; tirer à gauche
-// vise à droite), on lâche, il s'envole, casse un grand trou dans le mur et revient. Quand il reste peu de briques,
-// elles tombent toutes : la carte scintille, puis le mot est prononcé.
+// vise à droite), on lâche, il s'envole et frappe le mur. Un seul tir : les briques autour de l'impact explosent, puis
+// une onde part de ce point et fait tomber tout le mur ; la carte scintille, puis le mot est prononcé.
 // Aucun échec ; 3 s sans toucher, un doigt montre le geste ; 9 s, lien « Descubrir la tarjeta ». Résultat toujours « vu ».
 // Mode labo : choix du thème, série de 6 mots. Mode parcours (?parcours=1) : reçoit un mot (ou un lot) par postMessage.
 const Q = new URLSearchParams(location.search);
@@ -114,10 +114,10 @@ const T = EN ? { titre: "The slingshot", sous: "Pull Evo back in the slingshot a
                : { titre: "El tirachinas", sous: "Estira el tirachinas y lanza a Evo contra el muro que esconde una palabra nueva.", consigne: "Tira de Evo hacia abajo, apunta y suelta", aide: "Tira y suelta", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", reveler: "Descubrir la tarjeta", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
 const N = 6;
 const COLS = 5, H_BRIQUE = 34;        // 5 briques par rangée (rangées décalées, comme un vrai mur)
-const RAYON = 92;                     // rayon du trou fait par Evo à chaque tir (px)
+const RAYON = 92;                     // rayon autour de l'impact où les briques explosent ; plus loin, elles tombent
 const TIRAGE = 85, TIRAGE_MIN = 18;   // tirage maximal de l'élastique ; en dessous de 18 px, on ne tire pas
 const VOL_MS = 420;                   // durée du vol jusqu'au mur
-const RESTE = 0.42;                   // quand il reste 42 % des briques, le reste tombe (3 à 5 tirs)
+
 const AIDE_MS = 3000, LIEN_MS = 9000;
 const COULEURS = ["#7B66D9", "#3E9BD6", "#D9659B", "#E0962A", "#3DBE7E", "#9C8AF0"];
 const $ = id => document.getElementById(id);
@@ -221,7 +221,7 @@ function monter(p){
   for(let r = 0; r < rangs; r++){
     const dec = r % 2 ? lb / 2 : 0, coul = COULEURS[r % COULEURS.length];
     for(let x = -dec; x < W; x += lb){
-      const x0 = Math.max(0, x), x1 = Math.min(W, x + lb), y0 = r * hb, y1 = Math.min(H, y0 + hb);
+      const x0 = Math.max(0, Math.round(x)), x1 = Math.min(W, Math.round(x + lb)), y0 = Math.round(r * hb), y1 = r === rangs - 1 ? H : Math.round((r + 1) * hb);   // pixels entiers : pas de fente entre les briques
       if(x1 - x0 < 2) continue;
       const el = document.createElement("i"); el.className = "brique";
       el.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;--c:${coul}`;
@@ -283,17 +283,8 @@ function viser(){
   g.points.forEach((d, i) => { const q = chemin(a, c, (i + 1) / 7); d.style.left = q.x + "px"; d.style.top = q.y + "px"; d.style.opacity = .35 + .65 * (i + 1) / 7; });
 }
 function effacerVisee(){ jeu.points.forEach(d => d.remove()); jeu.points = []; }
-// Aimant : si le point visé est déjà presque vide, Evo dévie vers la brique encore debout la plus proche (aucun tir perdu)
-function aimanter(c){
-  const g = jeu, vives = g.briques.filter(q => q.vive), centre = q => ({ x: (q.x0 + q.x1) / 2, y: (q.y0 + q.y1) / 2 });
-  const dans = vives.filter(q => { const m = centre(q); return Math.hypot(m.x - c.x, m.y - c.y) <= RAYON; }).length;
-  if(dans >= 4 || !vives.length) return c;
-  let best = null, dm = 1e9;
-  vives.forEach(q => { const m = centre(q), d = Math.hypot(m.x - c.x, m.y - c.y); if(d < dm){ dm = d; best = m; } });
-  return best;
-}
 function lancer(){
-  const g = jeu, c = aimanter(cible()), a = { x: g.ex, y: g.ey }; g.vol = true; poserEvo(g.ex, g.ey, 0);
+  const g = jeu, c = cible(), a = { x: g.ex, y: g.ey }; g.vol = true; poserEvo(g.ex, g.ey, 0);
   boum(false);
   const t0 = performance.now();
   const pas = now => {
@@ -311,29 +302,19 @@ function frapper(c){
   const i = document.createElement("i"); i.className = "impact"; i.style.left = c.x + "px"; i.style.top = c.y + "px"; sc.appendChild(i); setTimeout(() => i.remove(), 460);
   $("carte").classList.remove("choc"); void $("carte").offsetWidth; $("carte").classList.add("choc");
   boum(true);
-  let n = 0;
+  // Un seul tir : les briques proches de l'impact explosent, puis une onde part de ce point et fait tomber tout le mur
+  g.fini = true; clearTimeout(g.hAide); clearTimeout(g.hLien); effacerVisee(); montrerAide(false); $("reveler").classList.remove("on");
+  let fin = 0;
   g.briques.forEach(q => { if(!q.vive) return;
-    const bx = Math.max(q.x0, Math.min(c.x, q.x1)), by = Math.max(q.y0, Math.min(c.y, q.y1));
-    if(Math.hypot(bx - c.x, by - c.y) <= RAYON){ setTimeout(() => casser(q), Math.hypot((q.x0 + q.x1) / 2 - c.x, (q.y0 + q.y1) / 2 - c.y) * 1.2); n++; } });
-  // Evo retombe dans le lance-pierre
-  setTimeout(() => {
-    if(g.fini) return;
-    if(g.vives - 0 <= g.total * RESTE) return finir(g.p);
-    retour(c);
-  }, 200);
-}
-function retour(c){
-  const g = jeu, a = { x: c.x, y: c.y }, z = { x: g.repos.x, y: g.repos.y }, t0 = performance.now(), D = 520;
-  const pas = now => {
-    if(g.fini) return;
-    const u = Math.min(1, (now - t0) / D), e = u * u * (3 - 2 * u);
-    const x = a.x + (z.x - a.x) * e, y = a.y + (z.y - a.y) * e - Math.sin(u * Math.PI) * 40;
-    poserEvo(x, y, 540 + e * 180);
-    if(u < 1){ g.raf = requestAnimationFrame(pas); return; }
-    g.vol = false; g.d = { x: 0, y: 0 }; poserEvo(z.x, z.y, 0); armerAide();
-    if(g.vives <= g.total * RESTE) finir(g.p);
-  };
-  g.raf = requestAnimationFrame(pas);
+    const m = { x: (q.x0 + q.x1) / 2, y: (q.y0 + q.y1) / 2 }, d = Math.hypot(m.x - c.x, m.y - c.y), t = d * 1.6;
+    fin = Math.max(fin, t);
+    if(d <= RAYON) setTimeout(() => casser(q), d * .8);
+    else setTimeout(() => { q.vive = false; q.el.style.setProperty("--r", (Math.random() * 70 - 35) + "deg"); q.el.classList.add("tombe"); }, t);
+  });
+  // Evo disparaît dans le nuage d'éclats, puis la victoire
+  $("evo").style.transition = "opacity .25s"; $("evo").style.opacity = "0"; $("elastique").style.opacity = "0";
+  const t = tour;
+  setTimeout(() => { if(t !== tour) return; $("mur").innerHTML = ""; victoire(g.p); }, fin + 650);
 }
 function revenir(){ const g = jeu; g.d = { x: 0, y: 0 }; poserEvo(g.repos.x, g.repos.y, 0); }
 function montrerAide(on){ $("doigt").classList.toggle("on", on); $("aide-txt").classList.toggle("on", on); }

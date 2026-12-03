@@ -210,7 +210,7 @@ function monter(p){
   for(let r = 0; r < rangs; r++){
     const dec = r % 2 ? lb / 2 : 0, coul = COULEURS[r % COULEURS.length];
     for(let x = -dec; x < W; x += lb){
-      const x0 = Math.max(0, x), x1 = Math.min(W, x + lb), y0 = r * hb, y1 = Math.min(H, y0 + hb);
+      const x0 = Math.max(0, Math.round(x)), x1 = Math.min(W, Math.round(x + lb)), y0 = Math.round(r * hb), y1 = r === rangs - 1 ? H : Math.round((r + 1) * hb);   // pixels entiers : pas de fente entre les briques
       if(x1 - x0 < 2) continue;
       const el = document.createElement("i"); el.className = "brique";
       el.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;--c:${coul}`;
