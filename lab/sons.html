@@ -50,7 +50,7 @@ const SONS = [
     jouer: t => { cloche(N.E6, t, 1.0); cloche(N.C6, t + .2, 1.1); } },
   { nom: "Ding dong montant", desc: "Les deux mêmes cloches, grave puis aiguë : plus « bravo », plus joyeux.", duree: .9,
     jouer: t => { cloche(N.C6, t, .9); cloche(N.G6, t + .16, 1.1, .3); } },
-  { nom: "Petit carillon", desc: "Trois notes douces qui montent (do-mi-sol) : léger et rapide.", duree: .6,
+  { nom: "Petit carillon ✓ choisi", desc: "Trois notes douces qui montent (do-mi-sol) : léger et rapide. Choisi par Julien : joué dans tous les mini-jeux (fichier sons/victoire.mp3).", duree: .6,
     jouer: t => { note(N.C6, t, .45); note(N.E6, t + .09, .45); note(N.G6, t + .18, .6, .3); } },
   { nom: "Xylophone", desc: "Quatre notes boisées qui montent, très courtes : effet jeu vidéo éducatif.", duree: .55,
     jouer: t => { [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => note(f, t + i * .07, .22, .26, "triangle", .1)); } },

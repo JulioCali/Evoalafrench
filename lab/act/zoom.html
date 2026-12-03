@@ -183,6 +183,7 @@ function victoire(p){
   $("consigne").textContent = T.gagne;
   $("quees").style.display = "none"; $("points").style.display = "none";
   $("tr").classList.add("on"); $("son").classList.add("on");
+  Lab.ding?.();   // son de victoire commun (petit carillon)
   $("carte").classList.add("gagne"); $("scene").classList.add("gagne");
   const sc = $("scene"), W = sc.clientWidth, H = $("carte").offsetHeight;
   for(let i = 0; i < 14; i++){

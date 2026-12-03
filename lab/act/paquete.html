@@ -270,6 +270,7 @@ function reveler(p){
   setTimeout(() => {
     sc.style.height = ca.offsetHeight + "px";                     // le sachet est parti : la page se resserre sous la carte
     $("consigne").textContent = T.gagne; $("consigne").style.opacity = 1;
+    Lab.ding?.();   // son de victoire commun (petit carillon)
     ca.classList.add("gagne"); sc.classList.add("gagne");
     etoiles();
   }, 1750);

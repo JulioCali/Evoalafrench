@@ -261,6 +261,7 @@ function reveler(p){
   sc._stop?.();
   $("reveler").classList.remove("on");
   $("consigne").textContent = T.gagne; $("consigne").style.opacity = 1;
+  Lab.ding?.();   // son de victoire commun (petit carillon)
   $("carte").classList.add("sortie", "gagne"); sc.classList.add("gagne", "fini");
   etoiles();
   setTimeout(() => prononcer(p), 650);

@@ -259,6 +259,7 @@ function poser(p, b){
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
 function victoire(p){
   $("consigne").textContent = T.gagne;
+  Lab.ding?.();   // son de victoire commun (petit carillon)
   $("carte").classList.add("gagne"); $("scene").classList.add("gagne");
   const sc = $("scene"), W = sc.clientWidth, H = $("carte").offsetHeight;
   for(let i = 0; i < 14; i++){

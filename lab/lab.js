@@ -10,7 +10,8 @@
    - Lab.stop()          : coupe l'audio en cours
    - Lab.playToEnd(p)    : joue l'audio et attend qu'il soit fini (false s'il n'a pas pu être joué)
    - Lab.icon(p, size)   : HTML de l'illustration d'une phrase
-   - Lab.duree()         : durée (s) de l'audio en cours, une fois qu'il joue (0 si inconnue) */
+   - Lab.duree()         : durée (s) de l'audio en cours, une fois qu'il joue (0 si inconnue)
+   - Lab.ding()          : son de victoire commun (petit carillon do-mi-sol, choisi par Julien), à jouer quand la carte scintille */
 const Lab = (() => {
   let C = null;
   const bundles = {}, urls = {};
@@ -102,6 +103,14 @@ const Lab = (() => {
     return true;
   }
   let rate = 1; const vitesse = v => { rate = v; };
+  // Son de victoire : son propre lecteur <audio> (n'interrompt pas le mot), débloqué au premier toucher sur iPhone
+  const dingEl = new Audio(); dingEl.preload = "auto";
+  dingEl.src = (document.currentScript?.src || location.href).replace(/[^/]*(\?.*)?$/, "") .replace(/\/act\/$/, "/") + "sons/victoire.mp3";
+  let dingPret = false;
+  function primeDing(){ if(dingPret) return; dingPret = true; dingEl.muted = true;
+    dingEl.play().then(() => { dingEl.pause(); dingEl.currentTime = 0; dingEl.muted = false; }).catch(() => { dingPret = false; dingEl.muted = false; }); }
+  ["touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, primeDing, true));
+  function ding(){ try{ dingEl.muted = false; dingEl.currentTime = 0; const r = dingEl.play(); r?.catch?.(() => {}); }catch(e){} }
   const isUnlocked = () => WA ? !!ctx && ctx.state === "running" : unlocked;
   const duree = () => { const d = WA ? src?.buffer?.duration : player.duration; return isFinite(d) ? d : 0; };
   const stop = () => { stopWA(); try{ player.pause(); }catch(e){} };
@@ -115,5 +124,5 @@ const Lab = (() => {
   }
   // icône haut-parleur, la même que dans le guide
   const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
-  return { load, themes, phrases, voisins, play, stop, duree, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK };
+  return { load, themes, phrases, voisins, play, stop, duree, ding, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK };
 })();
