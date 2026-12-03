@@ -213,6 +213,12 @@ function gratter(p){
       }
     return { ...z, el: d, cases, ok: false };
   });
+  // sur le mot et la traduction, une couche de saleté en plus : on devine qu'il y a du texte, sans pouvoir le lire
+  g.save(); g.fillStyle = "rgba(186,177,157,.92)"; g.shadowColor = "rgba(186,177,157,.92)"; g.shadowBlur = 16;
+  zones.slice(1).forEach(z => { g.beginPath(); g.roundRect ? g.roundRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8, 14) : g.rect(z.x + 4, z.y + 4, z.w - 8, z.h - 8); g.fill(); });
+  g.restore();
+  zones.slice(1).forEach(z => { for(let i = 0; i < 5; i++){ const x = z.x + Math.random() * z.w, y = z.y + Math.random() * z.h, r = 14 + Math.random() * 22;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(130,115,90,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
   const relancerAide = () => {
     clearTimeout(inactif); clearTimeout(aideT); scene.classList.remove("aide");
     aideT = setTimeout(() => !fini && scene.classList.add("aide"), 3000);
