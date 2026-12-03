@@ -68,6 +68,10 @@
   .cube.vide{background:#C4BAF4;box-shadow:inset 0 0 0 4px #D6CEF9,0 4px 0 #A99DE8}
   .cube.vide b{visibility:hidden}
   .cube.cogne{animation:cogne .3s ease-out}
+  .cube.arrive b{animation:arrive .35s cubic-bezier(.3,1.6,.5,1)}
+  .cube.arrive{animation:arriveC .35s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes arrive{from{transform:scale(.2)}to{transform:scale(1)}}
+  @keyframes arriveC{from{opacity:0;margin-bottom:-14px}to{opacity:1;margin-bottom:0}}
   @keyframes cogne{0%,100%{margin-bottom:0}40%{margin-bottom:12px}}
   .compte{position:absolute;right:12px;top:10px;display:flex;gap:6px}
   .compte i{width:10px;height:10px;border-radius:3px;background:#D6CEF9}
@@ -203,7 +207,10 @@ function courir(p){
   const sauter = () => { if(etape >= 4) return; if(y === 0){ vy = Math.sqrt(2 * G * SAUT); evo.classList.remove("marche"); } aide.classList.add("off"); touche = true; };
   piste.onpointerdown = e => { e.preventDefault(); sauter(); };
   $("zone").addEventListener("pointerdown", e => { if(id === partie && !e.target.closest("button, .piste, select, a")) sauter(); });
-  const nouveauCube = () => { cx = W + 30; cube.classList.remove("vide"); cube.style.opacity = 1; };
+  // un nouveau cube : après un cube attrapé, il apparaît assez près d'Evo (meilleur rythme) ; après un cube raté, il revient du bord droit
+  let prochainDepart = W + 30;
+  const nouveauCube = () => { cx = prochainDepart; cube.classList.remove("vide"); cube.style.opacity = 1;
+    cube.classList.remove("arrive"); void cube.offsetWidth; cube.classList.add("arrive"); };
   function image(t){
     if(id !== partie) return;
     const dt = Math.min(.05, (t - dernier) / 1000); dernier = t;
@@ -216,12 +223,12 @@ function courir(p){
     if(attente > 0){ attente -= dt; if(attente <= 0 && etape < 4) nouveauCube(); }
     else if(etape < 4){
       cx -= VITESSE * dt;
-      if(cx < -60){ rates++; if(rates >= 2) aide.classList.remove("off"); attente = .5; cube.style.opacity = 0; }
+      if(cx < -60){ rates++; if(rates >= 2) aide.classList.remove("off"); attente = .3; prochainDepart = W + 30; cube.style.opacity = 0; }
       // le choc : Evo monte, sa tête touche le bas du cube, et ils se chevauchent
       const tete = TAILLE_EVO - 4 + y, chevauche = ex + 8 < cx + 48 && ex + TAILLE_EVO - 8 > cx;
       if(vy > 0 && chevauche && tete >= HAUT_CUBE){
         y = HAUT_CUBE - TAILLE_EVO + 4; vy = -60;
-        cogner(p, cube, () => { attente = .9; cube.style.opacity = 0; });
+        cogner(p, cube, () => { attente = .35; prochainDepart = Math.min(W + 30, ex + 210); cube.style.opacity = 0; });
       }
     }
     defile -= VITESSE * dt;
