@@ -30,9 +30,11 @@
   .ecoute.joue .c{animation:pulse 1s infinite}
   .ecoute.attend .c{background:var(--violet)}.ecoute.attend .c svg{fill:#fff}
   .scene.cache .carte > :not(.mur){visibility:hidden}
-  /* le mur de briques : posé sur toute la carte, sans jour entre les briques (rien ne se voit à travers) */
+  /* le mur de briques, en flat design : couleurs unies, coins arrondis ; le joint clair fait partie de chaque brique,
+     donc rien ne se voit à travers le mur, et il part avec la brique */
   .mur{position:absolute;inset:0;z-index:4;pointer-events:none}
-  .brique{position:absolute;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(40,20,90,.18),inset 0 -5px 0 rgba(40,20,90,.12);transition:transform .25s,opacity .25s}
+  .brique{position:absolute;background:#F4F1FF;transition:transform .25s,opacity .25s}
+  .brique::before{content:"";position:absolute;inset:2px;border-radius:5px;background:var(--c)}
   .brique.casse{transform:scale(.4);opacity:0}
   .brique.tombe{transition:transform .7s cubic-bezier(.5,0,.9,.5),opacity .7s;transform:translateY(420px) rotate(var(--r));opacity:0}
   .eclat{position:absolute;z-index:6;width:9px;height:7px;border-radius:2px;pointer-events:none;animation:eclat .45s ease-out forwards}
