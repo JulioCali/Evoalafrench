@@ -101,8 +101,12 @@ function pageEtape(e){
   const i = ETAPES.indexOf(e), prec = ETAPES[i-1], suiv = ETAPES[i+1], acts = actsDe(e.id);
   return `<div class="top"><a class="back" href="#" aria-label="Retour aux étapes">‹</a><h1>Étape ${i+1} sur 5</h1></div>
     <div class="tete" style="${vars(e)}"><div class="row"><span class="lettre">${e.lettre}</span><h1>${e.em} ${e.nom}</h1></div><p>${e.desc}</p></div>
-    <div class="grid">${acts.map(carteAct).join("")}
-      <div class="card act new"><span class="em">＋</span><span>${acts.length ? "Prochaine activité" : "Première activité"} :<br>dis-moi ton idée</span></div></div>
+    ${e.sections ? e.sections.map(sct => { const as = acts.filter(a => (a.section || e.sections[0].id) === sct.id);
+      return `<div class="sec">${sct.nom}</div><p class="muted" style="margin:-4px 0 10px">${sct.desc}</p>
+      <div class="grid">${as.map(carteAct).join("")}
+      <div class="card act new"><span class="em">＋</span><span>${as.length ? "Prochaine activité" : "Première activité"} :<br>dis-moi ton idée</span></div></div>`; }).join("")
+    : `<div class="grid">${acts.map(carteAct).join("")}
+      <div class="card act new"><span class="em">＋</span><span>${acts.length ? "Prochaine activité" : "Première activité"} :<br>dis-moi ton idée</span></div></div>`}
     <div class="nav">${prec ? `<a href="#${prec.id}">‹ ${prec.nom}</a>` : `<span style="flex:1"></span>`}${suiv ? `<a href="#${suiv.id}">${suiv.nom} ›</a>` : `<span style="flex:1"></span>`}</div>`;
 }
 

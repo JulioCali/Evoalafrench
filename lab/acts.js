@@ -3,11 +3,17 @@
 // statut : "proto" (prototype), "test" (en test), "ok" (prête pour l'appli)
 // apercu : nom du mini schéma de l'écran (apercus.js)
 // etape : l'une des 5 étapes de la méthode (decouverte, comprehension, memorisation, pratique, utilisation)
+// section (Découverte seulement) : « d1 » = découverte sans aucune connaissance du mot (mini-jeux) ;
+//   « d2 » = confirmation très facile sur un seul mot, proposée juste après une activité d1 (ex. compléter le mot)
 
 // Les 5 étapes de la méthode Evoala, qui organisent le labo
 const ETAPES = [
   { id: "decouverte",    lettre: "D", nom: "Découverte",    em: "🥚", couleur: "#3E9BD6", fond: "#E4F2FB",
-    desc: "Un nouveau mot est entendu ou lu pour la première fois. La découverte doit être naturelle et agréable." },
+    desc: "Un nouveau mot est entendu ou lu pour la première fois. La découverte doit être naturelle et agréable.",
+    sections: [
+      { id: "d1", nom: "Découverte 1 · Sans connaissance", desc: "L'apprenant ne connaît pas encore le mot : il le découvre en jouant. Aucun échec possible." },
+      { id: "d2", nom: "Découverte 2 · Confirmation", desc: "Juste après une activité de Découverte 1 : une activité très facile, sur le même mot, pour confirmer ce qu'il vient de voir (ex. compléter le mot, il manque une lettre)." }
+    ] },
   { id: "comprehension", lettre: "C", nom: "Compréhension", em: "💡", couleur: "#D9659B", fond: "#FBE6F0",
     desc: "L'apprenant comprend le mot en le reliant à sa langue (traduction) ou à une situation de la vie réelle." },
   { id: "memorisation",  lettre: "M", nom: "Mémorisation",  em: "🧠", couleur: "#7B66D9", fond: "#ECE8FC",
@@ -19,25 +25,25 @@ const ETAPES = [
 ];
 
 const ACTS = [
-  { href: "act/puzzle.html", etape: "decouverte", em: "🧩", title: "Puzzle exprés", desc: "La tarjeta entera cortada en 4 piezas de puzzle: las colocas en su lugar y, al terminar, la tarjeta brilla y oyes la palabra.", apercu: "puzzle", status: "proto" },
-  { href: "act/paquete.html", etape: "decouverte", em: "📦", title: "Abre el paquete", desc: "La tarjeta está en un sobre: lo rasgas deslizando el dedo por la línea de arriba y la tarjeta sale.", apercu: "paquete", status: "proto" },
-  { href: "act/vasos.html", etape: "decouverte", em: "🥤", title: "Los vasos", desc: "La tarjeta se esconde bajo un vaso y los vasos se mezclan: sigue el vaso, tócalo y la tarjeta sale.", apercu: "vasos", status: "proto" },
-  { href: "act/saltador.html", etape: "decouverte", em: "🦘", title: "Salta y descubre", desc: "Evo camina solo: toca la pantalla para que salte y golpee los 4 cubos; cada cubo da una parte de la tarjeta.", apercu: "saltador", status: "proto" },
-  { href: "act/burbujas.html", etape: "decouverte", em: "🫧", title: "Las burbujas", desc: "Una burbuja por sílaba: las explotas una por una y aparece la palabra en francés, sílaba por sílaba, con su pronunciación debajo; luego la oyes con su ritmo.", apercu: "burbujas", status: "proto" },
-  { href: "act/ladrillos.html", etape: "decouverte", em: "🧱", title: "Rompe los ladrillos", desc: "La tarjeta está detrás de un muro de ladrillos: mueve a Evo con el dedo, dispara mientras lo tocas y rompe el muro.", apercu: "ladrillos", status: "proto" },
-  { href: "act/tirachinas.html", etape: "decouverte", em: "🎯", title: "El tirachinas", desc: "La tarjeta está detrás de un muro de ladrillos: estira el tirachinas, apunta y lanza a Evo; dos o tres tiros derrumban el muro.", apercu: "tirachinas", status: "proto" },
+  { href: "act/puzzle.html", etape: "decouverte", section: "d1", em: "🧩", title: "Puzzle exprés", desc: "La tarjeta entera cortada en 4 piezas de puzzle: las colocas en su lugar y, al terminar, la tarjeta brilla y oyes la palabra.", apercu: "puzzle", status: "proto" },
+  { href: "act/paquete.html", etape: "decouverte", section: "d1", em: "📦", title: "Abre el paquete", desc: "La tarjeta está en un sobre: lo rasgas deslizando el dedo por la línea de arriba y la tarjeta sale.", apercu: "paquete", status: "proto" },
+  { href: "act/vasos.html", etape: "decouverte", section: "d1", em: "🥤", title: "Los vasos", desc: "La tarjeta se esconde bajo un vaso y los vasos se mezclan: sigue el vaso, tócalo y la tarjeta sale.", apercu: "vasos", status: "proto" },
+  { href: "act/saltador.html", etape: "decouverte", section: "d1", em: "🦘", title: "Salta y descubre", desc: "Evo camina solo: toca la pantalla para que salte y golpee los 4 cubos; cada cubo da una parte de la tarjeta.", apercu: "saltador", status: "proto" },
+  { href: "act/burbujas.html", etape: "decouverte", section: "d1", em: "🫧", title: "Las burbujas", desc: "Una burbuja por sílaba: las explotas una por una y aparece la palabra en francés, sílaba por sílaba, con su pronunciación debajo; luego la oyes con su ritmo.", apercu: "burbujas", status: "proto" },
+  { href: "act/ladrillos.html", etape: "decouverte", section: "d1", em: "🧱", title: "Rompe los ladrillos", desc: "La tarjeta está detrás de un muro de ladrillos: mueve a Evo con el dedo, dispara mientras lo tocas y rompe el muro.", apercu: "ladrillos", status: "proto" },
+  { href: "act/tirachinas.html", etape: "decouverte", section: "d1", em: "🎯", title: "El tirachinas", desc: "La tarjeta está detrás de un muro de ladrillos: estira el tirachinas, apunta y lanza a Evo; dos o tres tiros derrumban el muro.", apercu: "tirachinas", status: "proto" },
   { href: "act/memory.html", etape: "comprehension", em: "🃏", title: "Memory", desc: "Encuentra las parejas francés / español, con audio al voltear.", apercu: "memory", status: "proto" },
   { href: "act/escucha.html", etape: "memorisation", em: "🎧", title: "Escucha y elige", desc: "Oyes la frase en francés y eliges la traducción correcta.", apercu: "escucha", status: "proto" },
   { href: "act/asocia.html", etape: "memorisation", em: "🔗", title: "Asocia las palabras", desc: "Une cada palabra en francés con su traducción: cada pareja toma un color.", apercu: "asocia", status: "proto" },
   { href: "act/audios.html", etape: "memorisation", em: "🔉", title: "¿Cuál es el audio?", desc: "Una frase en español y 3 audios en francés: elige el que corresponde.", apercu: "audios", status: "proto" },
-  { href: "act/repite.html", etape: "decouverte", em: "🎙️", title: "Escucha y repite", desc: "Una palabra con su imagen y su traducción: la escuchas y la repites en voz alta.", apercu: "repite", status: "proto" },
+  { href: "act/repite.html", etape: "decouverte", section: "d1", em: "🎙️", title: "Escucha y repite", desc: "Una palabra con su imagen y su traducción: la escuchas y la repites en voz alta.", apercu: "repite", status: "proto" },
   { href: "act/escribe.html", etape: "pratique", em: "✍️", title: "Memoriza y escribe", desc: "Mira la palabra unos segundos, desaparece y la escribes con letras (o la frase con palabras).", apercu: "escribe", status: "proto" },
   { href: "act/imagen.html", etape: "comprehension", em: "🖼️", title: "Elige la buena imagen", desc: "Escuchas una frase en francés y eliges, entre 4 imágenes, la que corresponde.", apercu: "imagen", status: "proto" },
   { href: "act/oyes.html", etape: "comprehension", em: "👂", title: "¿Qué oyes?", desc: "Escuchas una frase sin verla y eliges, entre 2 frases escritas, la que oíste.", apercu: "oyes", status: "proto" },
-  { href: "act/gratte.html", etape: "decouverte", em: "🎟️", title: "Rasca y descubre", desc: "Una tarjeta escondida: la rascas con el dedo y aparece entera, con la palabra, su traducción y su pronunciación.", apercu: "gratte", status: "proto" },
-  { href: "act/boites.html", etape: "decouverte", em: "🎁", title: "Regalos sorpresa", desc: "Cuatro regalos que abres en orden: la palabra, la imagen, la traducción y por fin el sonido. La tarjeta se completa poco a poco.", apercu: "boites", status: "proto" },
-  { href: "act/zoom.html", etape: "decouverte", em: "🔍", title: "Zoom misterio", desc: "La palabra y una lupa con la imagen muy ampliada y borrosa: cada toque la aleja un poco, hasta descubrirla entera.", apercu: "zoom", status: "proto" },
-  { href: "act/limpia.html", etape: "decouverte", em: "🧽", title: "Limpia el cristal", desc: "La tarjeta está detrás de un cristal sucio: lo limpias con el trapo y la tarjeta aparece.", apercu: "gratte", status: "proto" },
+  { href: "act/gratte.html", etape: "decouverte", section: "d1", em: "🎟️", title: "Rasca y descubre", desc: "Una tarjeta escondida: la rascas con el dedo y aparece entera, con la palabra, su traducción y su pronunciación.", apercu: "gratte", status: "proto" },
+  { href: "act/boites.html", etape: "decouverte", section: "d1", em: "🎁", title: "Regalos sorpresa", desc: "Cuatro regalos que abres en orden: la palabra, la imagen, la traducción y por fin el sonido. La tarjeta se completa poco a poco.", apercu: "boites", status: "proto" },
+  { href: "act/zoom.html", etape: "decouverte", section: "d1", em: "🔍", title: "Zoom misterio", desc: "La palabra y una lupa con la imagen muy ampliada y borrosa: cada toque la aleja un poco, hasta descubrirla entera.", apercu: "zoom", status: "proto" },
+  { href: "act/limpia.html", etape: "decouverte", section: "d1", em: "🧽", title: "Limpia el cristal", desc: "La tarjeta está detrás de un cristal sucio: lo limpias con el trapo y la tarjeta aparece.", apercu: "gratte", status: "proto" },
   { href: "act/oyes.html?trad=1", etape: "comprehension", em: "👂", title: "¿Qué oyes? (con traducción)", desc: "Escuchas una frase y eliges, entre 2 frases escritas con su traducción, la que oíste.", apercu: "oyesTrad", status: "proto" },
   { href: "act/desliza.html?nivel=1", etape: "comprehension", em: "👆", title: "Desliza · Traducción", desc: "Una palabra con su imagen y una traducción: desliza a la derecha si es correcta, a la izquierda si no.", apercu: "desliza1", status: "proto" },
   { href: "act/desliza.html?nivel=2", etape: "comprehension", em: "👆", title: "Desliza · Traducción y audio", desc: "La palabra, su imagen y su traducción: ¿el audio corresponde? Desliza sí o no.", apercu: "desliza2", status: "proto" },
