@@ -41,19 +41,23 @@
   .sp{margin-top:3px;font-size:13px;font-weight:600;color:#9C96B0;letter-spacing:.01em}
   .syl.acc .sf{font-size:28px;color:var(--violet-dark)}
   .syl.acc .sp{color:var(--violet);font-weight:700}
-  .prligne{margin:8px 0 0;font-size:15px;font-weight:600;color:#9C96B0;text-align:center}
   .syl.eclate .txt{opacity:1;transform:none}
   /* karaoké pendant la prononciation */
   .syl.chante .txt{transform:scale(1.15)}
   .syl.chante .sf{color:var(--violet)}
   .syl::after{content:"";position:absolute;left:15%;right:15%;bottom:-3px;height:4px;border-radius:2px;background:var(--violet);transform:scaleX(0);transition:transform .15s}
   .syl.chante::after{transform:scaleX(1)}
-  /* à la fin, les syllabes se resserrent en mots, avec des tirets, comme la prononciation écrite des autres cartes */
-  .bulles.serre{gap:6px 12px}
-  .bulles.serre .motpr{gap:0}
-  .bulles.serre .syl{min-width:0;height:52px;padding:0 1px;transition:min-width .35s,height .35s}
-  .bulles.serre .motpr .syl + .syl .sf::before{content:"-";color:#C9C4D8;font-weight:600}
-  .bulles.serre .motpr .syl + .syl .sp::before{content:"-";color:#D6D2E2}
+  /* à la fin, les bulles laissent place à la phrase écrite normalement, et la prononciation (avec tirets) dessous */
+  .bulles{transition:opacity .25s}
+  .bulles.part{opacity:0}
+  .bulles.final{flex-direction:column;flex-wrap:nowrap;gap:0;min-height:0;animation:entre .4s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes entre{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}
+  .fr{margin:0;font-weight:700;letter-spacing:-.01em;line-height:1.18;text-align:center;font-size:30px}
+  .fr.m{font-size:25px}.fr.l{font-size:21px}
+  .prl{margin:6px 0 0;font-size:16px;font-weight:600;color:#9C96B0;text-align:center;line-height:1.5}
+  .ps{display:inline-block;transition:color .15s,transform .15s}
+  .ps.acc{color:var(--violet);font-weight:700}
+  .ps.chante{color:var(--violet-dark);transform:scale(1.15);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
   @keyframes flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
   @keyframes aide{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
   @keyframes non{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -102,8 +106,8 @@
 <script>
 // Las burbujas (ex « Tape le rythme », Découverte) — une bulle par syllabe du mot en français (syllabes orales,
 // alignées sur la prononciation écrite pr, affichée en petit dessous), la syllabe accentuée en plus grosse bulle. On touche les bulles une par une, de gauche à droite : chacune éclate
-// avec un petit son de tambour (pas la voix) et montre sa syllabe (française + phonétique). Toutes éclatées : les syllabes se resserrent
-// en mots, l'image et la traduction apparaissent, la carte scintille, puis le mot est prononcé et les syllabes s'allument en même temps (karaoké).
+// avec un petit son de tambour (pas la voix) et montre sa syllabe (française + phonétique). Toutes éclatées : les bulles laissent place à la phrase
+// écrite normalement (sans tirets : c'est l'orthographe), la prononciation dessous, puis l'image et la traduction, la carte scintille, puis le mot est prononcé et les syllabes de la prononciation s'allument en même temps (karaoké).
 // Mauvaise bulle = elle frétille et la bonne sautille ; 3 s sans toucher, la bonne grossit : aucun échec, résultat « vu ».
 // Mode labo : choix du thème, série de 6 mots. Mode parcours (?parcours=1) : reçoit un mot (ou un lot) par postMessage.
 const Q = new URLSearchParams(location.search);
@@ -120,6 +124,7 @@ const dort = ms => new Promise(r => setTimeout(r, ms));
 let theme = "", list = [], k = 0, t0 = 0, idx = 0, syls = [], fini = false, enAttente = null, resultats = [], minuteur = null, tour = 0;
 
 const motDe = p => ({ ...p, trad: p.trad ?? p.es });
+const taille = fr => fr.length <= 14 ? "" : fr.length <= 26 ? "m" : "l";
 const ok = p => p.fr && (p.es || p.trad) && p.audio && !/…|\.\.\./.test(p.fr);
 
 // ---------- Syllabes : écriture française alignée sur la prononciation écrite (pr) ----------
@@ -241,6 +246,15 @@ function aligner(fr, pr){
   });
   return B;
 }
+// Ligne de prononciation de la fin : syllabes de pr avec leurs tirets et espaces, chacune dans un <span> (karaoké)
+function ligneProno(p){
+  return (p.pr || "").replace(/\.\.\.|…|\.\./g, " ").trim().split(/\s+/).map(m => m.split("-").map(x => {
+    const t = x.replace(/[¡!¿?,.;:«»"=\/€()]/g, "");
+    if(!/\p{L}|\d/u.test(t)) return "";
+    const L = [...t].filter(c => /\p{L}/u.test(c)), maj = L.filter(c => c !== c.toLowerCase()).length;
+    return `<span class="ps${L.length && maj * 2 > L.length ? " acc" : ""}">${esc(t)}</span>`;
+  }).filter(Boolean).join("-")).filter(Boolean).join(" ");
+}
 // Repli (alignement impossible) : syllabes françaises seules, la prononciation complète s'affichera dessous
 function syllabesSeules(fr, pr){
   const B = []; unites(fr).forEach(u => u.opts[0][0].forEach((x, n) => B.push({ fr: x, pr: "", acc: false, debut: n === 0 })));
@@ -318,7 +332,6 @@ function carte(){
       <div class="carte" id="carte"><div class="reflet"></div>
         <div class="z-img apparait">${illu(p, 124)}</div>
         <div class="bulles" id="bulles" style="--b:${b}px;--ba:${ba}px">${html}</div>
-        ${al ? "" : `<p class="prligne apparait">${esc(p.pr || "")}</p>`}
         <p class="tr apparait">${esc(p.trad)}</p>
         <button class="ecoute apparait" id="ecoute"><span class="c">${Lab.SPK}</span><span id="ecoute-t">${T.ecouter}</span></button>
       </div>
@@ -363,9 +376,16 @@ function gouttes(s){
 // Toutes les bulles éclatées : le mot, l'image, la traduction et le bouton d'écoute apparaissent, puis la victoire
 async function reveler(p){
   const t = tour, el = [...$("carte").querySelectorAll(".apparait")];
-  await dort(300);
-  $("bulles").classList.add("serre");
-  await dort(250);
+  await dort(380);
+  if(t !== tour) return;
+  const zb = $("bulles"); zb.style.minHeight = zb.offsetHeight + "px"; zb.classList.add("part");
+  await dort(260);
+  if(t !== tour) return;
+  zb.classList.remove("part"); zb.classList.add("final");
+  zb.innerHTML = `<p class="fr ${taille(p.fr)}">${esc(p.fr)}</p><p class="prl">${ligneProno(p)}</p>`;
+  syls = [...zb.querySelectorAll(".ps")];
+  zb.style.minHeight = "";
+  await dort(320);
   for(const [i, e] of el.entries()){ if(t !== tour) return; e.classList.add("vu"); await dort(i < el.length - 1 ? 320 : 150); }
   if(t === tour) victoire(p);
 }
@@ -402,8 +422,9 @@ async function prononcer(p){
       document.addEventListener("touchend", enAttente, true); document.addEventListener("click", enAttente, true); }
     return;
   }
+  if(!syls.length) syls = [...document.querySelectorAll(".ps")];
   const d = (Lab.duree() || .35 * syls.length + .3) * 1000;
-  const debut = d * .08, utile = d * .8, poids = syls.map(s => (s.querySelector(".sp") || s).textContent.length + 1), tot = poids.reduce((a, x) => a + x, 0);
+  const debut = d * .08, utile = d * .8, poids = syls.map(s => s.textContent.length + 1), tot = poids.reduce((a, x) => a + x, 0);
   await dort(debut);
   for(let i = 0; i < syls.length; i++){
     if(moi !== chant) return;
