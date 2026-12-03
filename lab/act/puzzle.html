@@ -24,6 +24,12 @@
   .fr.m{font-size:28px}.fr.l{font-size:23px}
   .pr{margin:6px 0 0;font-size:15px;font-weight:500;color:#8C86A3;letter-spacing:.02em;text-align:center}
   .tr{margin:14px 0 0;padding:8px 18px;border-radius:14px;background:var(--lav2);font-size:18px;color:var(--gray);text-align:center;line-height:1.35}
+  .son-btn{margin-top:14px;display:inline-flex;align-items:center;gap:12px;padding:8px 22px 8px 10px;border-radius:16px;background:var(--lav);color:var(--violet-dark);font-weight:600;font-size:16px;pointer-events:none}
+  .scene.fini .son-btn{pointer-events:auto}
+  .son-btn .c{width:40px;height:40px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center}
+  .son-btn .c svg{width:20px;height:20px;fill:#4A33B0}
+  .son-btn.joue .c{animation:pulse 1s infinite}
+  .son-btn.attend .c{background:var(--violet)}.son-btn.attend .c svg{fill:#fff}
   /* le cadre vide : la carte, contenu caché, avec le tracé des 4 pièces en pointillés */
   .carte.vide{background:#EFEBFC;box-shadow:inset 0 0 0 2px #E2DCF8}
   .scene.fini .carte.vide{background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12)}
@@ -150,7 +156,8 @@ function finSerie(){
 const contenu = p => `<div class="ill">${illu(p, 160)}</div>
   <p class="fr ${taille(p.fr)}">${esc(p.fr)}</p>
   ${p.pr ? `<p class="pr">${esc(p.pr)}</p>` : ""}
-  <p class="tr">${esc(p.trad)}</p>`;
+  <p class="tr">${esc(p.trad)}</p>
+  <button class="son-btn" tabindex="-1"><span class="c">${Lab.SPK}</span><span class="son-t">${T.ecouter}</span></button>`;
 function carte(){
   const p = list[k]; t0 = Date.now(); enAttente = null;
   if(!PARCOURS || list.length > 1){ segments(); $("cpt").textContent = `${k + 1} / ${list.length}`; }
@@ -161,8 +168,9 @@ function carte(){
       </div>
       <div class="bac" id="bac"></div>
     </div>
-    <div class="bas" id="bas"><button class="ecoute" id="ecoute"><span class="c">${Lab.SPK}</span><span id="ecoute-t">${T.ecouter}</span></button><button class="okb next" id="suivant">${T.suivant}</button></div>`;
-  $("ecoute").onclick = () => prononcer(p);
+    <div class="bas" id="bas"><button class="okb next" id="suivant">${T.suivant}</button></div>`;
+  const sb = $("carte").querySelector(".son-btn"); sb.removeAttribute("tabindex");
+  sb.onclick = () => $("scene").classList.contains("fini") && prononcer(p);   // cliquable seulement quand la carte est construite
   $("suivant").onclick = suivant;
   Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => jouer(p));
 }
@@ -272,13 +280,14 @@ function victoire(p){
   setTimeout(() => $("bas").classList.add("on"), 1000);
 }
 async function prononcer(p){
-  const b = $("ecoute"); if(!b) return;
-  b.classList.remove("attend"); $("ecoute-t").textContent = T.ecouter;
+  const b = $("carte")?.querySelector(".son-btn"); if(!b) return;
+  const t = b.querySelector(".son-t");
+  b.classList.remove("attend"); t.textContent = T.ecouter;
   b.classList.add("joue");
   const okA = await Lab.playToEnd(p);
   b.classList.remove("joue");
   if(!okA){
-    b.classList.add("attend"); $("ecoute-t").textContent = T.touche;
+    b.classList.add("attend"); t.textContent = T.touche;
     if(!enAttente){ enAttente = () => { retirerAttente(); setTimeout(() => prononcer(p), 0); };
       document.addEventListener("touchend", enAttente, true); document.addEventListener("click", enAttente, true); }
   }
