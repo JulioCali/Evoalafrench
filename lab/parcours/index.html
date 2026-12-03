@@ -160,6 +160,20 @@
   .legende span{display:flex;align-items:center;gap:5px}
   .legende i{width:12px;height:12px;border-radius:3px;display:inline-block}
   .chiffre{display:grid;place-items:center;font-weight:700;color:var(--violet-dark);background:var(--lav)}
+  /* médailles et repaso */
+  .carte .med{position:absolute;top:4px;right:4px}
+  .carte .niv{margin-top:auto;font-size:10px;font-weight:600;color:var(--violet-dark)}
+  .carte .niv.due{color:#1F6FA8}
+  .etiq.vers{background:#1F6FA8}.etiq.m2{background:#C77B3B}.etiq.m3{background:#7D8898}.etiq.m4{background:var(--gold)}.etiq.m5{background:linear-gradient(90deg,#E86FA0,#8B6FE8)}
+  .gros.sec{flex-direction:row;gap:8px;min-height:52px;margin-bottom:10px;background:#fff;color:#1F6FA8;border:2px solid #3BA7E8;box-shadow:0 4px 0 #9ED3F4;font-size:16px}
+  .gros.sec svg{width:20px;height:20px}
+  .info-rep{margin:0 0 8px;text-align:center;font-size:12px;color:var(--gray)}
+  .astuce{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(60,40,140,.06);width:100%}
+  .astuce .med{flex:none}
+  .niv-g{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--violet-dark)}
+  .cpt span.m{display:flex;align-items:center;gap:4px}
+  .barre{position:relative}.barre i{position:absolute;left:0;top:0}.barre i.ap{background:rgba(255,255,255,.75)}
+  a.saltar{text-decoration:none}
 </style>
 </head>
 <body>
@@ -168,23 +182,35 @@
 <script>
 /* Mode Parcours — test des récompenses (chantier D, « El jardín de palabras »)
    - Hub « El camino » : catégories > sous-catégories > lots (groupes du guide coupés en parties de 5 mots au plus).
-   - Une série = 15 activités. Découverte = vrais mini-jeux du labo (?parcours=1, postMessage). Les autres étapes
-     (Comprensión, Memorización, Práctica, Maestro) sont SIMULÉES : l'apprenant dit s'il a réussi ou raté.
-   - Chaque mot a 5 étapes (D · C · M · P · Maestro). Réussite = il monte ; erreur = il redescend d'une étape
-     (jamais sous la Découverte). La carte, elle, ne recule jamais (on garde le meilleur niveau atteint).
+   - AVANCER = une série de 15 activités sur un lot de mots nouveaux. Découverte = vrais mini-jeux du labo
+     (?parcours=1, postMessage) ; Comprensión, Memorización et Práctica sont SIMULÉES (« Acerté » / « Me equivoqué »).
+     Dans la série, le mot monte D → C → M → P (erreur = une étape en dessous, jamais sous la Découverte),
+     mais à la fin de la série il est seulement au NIVEAU 1 (« Aprendida ») : décision de Julien.
+   - REPASAR = l'apprenant choisit « Repasar » et Evo lui propose les mots du jour (répétition espacée).
+     Un repaso réussi fait monter le mot d'un niveau, avec une médaille sur sa carte :
+     1 Aprendida → 2 Bronce (J+1) → 3 Plata (J+3) → 4 Oro « Dominada » (J+7) → 5 Maestro (J+14).
+     Un repaso raté : un niveau en dessous (jamais sous 1), le mot revient le lendemain.
+     La carte de la collection garde la meilleure médaille gagnée : rien ne se perd.
    - Fin de série : el sobre (geste de « Abre el paquete ») → las cartas → la serie florece.
    - L'ordre des activités est provisoire : le vrai moteur viendra du chantier A.
-   - Progression enregistrée sur l'appareil (localStorage « evolab-parcours-v1 »). */
+   - Progression enregistrée sur l'appareil (localStorage « evolab-parcours-v2 ») ; « Avanzar 1 día » pour tester. */
 
-const KEY = "evolab-parcours-v1", NB = 15;
+const KEY = "evolab-parcours-v2", NB = 15;
 const ETAPES_P = [
-  { nom: "Descubrimiento", court: "D", c: "#3E9BD6" },
-  { nom: "Comprensión", court: "C", c: "#D9659B" },
-  { nom: "Memorización", court: "M", c: "#7B66D9" },
-  { nom: "Práctica", court: "P", c: "#E0962A" },
-  { nom: "Maestro", court: "★", c: "#4FA65A" }
+  { nom: "Descubrimiento", c: "#3E9BD6" },
+  { nom: "Comprensión", c: "#D9659B" },
+  { nom: "Memorización", c: "#7B66D9" },
+  { nom: "Práctica", c: "#E0962A" }
 ];
-// Mini-jeux de Découverte qui ont le mode parcours. Règles de C2 : jamais deux fois de suite le même,
+// Niveaux du mot (gagnés en repaso) et délai avant le repaso suivant, en jours
+const NIV = [null,
+  { nom: "Aprendida", court: "Nivel 1", c: "#6C4FE0", apres: 1 },
+  { nom: "Bronce", court: "Bronce", c: "#C77B3B", apres: 3 },
+  { nom: "Plata", court: "Plata", c: "#8E99A8", apres: 7 },
+  { nom: "Oro", court: "Oro · Dominada", c: "#E9A92E", apres: 14 },
+  { nom: "Maestro", court: "Maestro", c: "#8B6FE8", apres: 30 }
+];
+// Mini-jeux de Découverte 1 qui ont le mode parcours. Règles de C2 : jamais deux fois de suite le même,
 // ne pas enchaîner deux jeux au même geste.
 const DECOUVERTE = ["gratte", "boites", "zoom", "limpia", "puzzle", "paquete", "vasos", "saltador", "burbujas", "ladrillos", "tirachinas"];
 const FAMILLE = { gratte: "frotte", limpia: "frotte", ladrillos: "mur", saltador: "mur", tirachinas: "mur" };
@@ -203,8 +229,19 @@ const SVG = {
   libro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 7h13v14H8"/></svg>',
   roca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
   fleche: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
-  regadera: '<svg viewBox="0 0 70 56" fill="currentColor"><rect x="16" y="14" width="34" height="30" rx="8"/><path d="M16 22L2 12l3-4 14 8z"/><path d="M50 20c10 0 14 8 10 16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>'
+  regadera: '<svg viewBox="0 0 70 56" fill="currentColor"><rect x="16" y="14" width="34" height="30" rx="8"/><path d="M16 22L2 12l3-4 14 8z"/><path d="M50 20c10 0 14 8 10 16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>',
+  repaso: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg>'
 };
+// Médaille : un ruban et un disque de la couleur du niveau (Maestro : étoile sur disque irisé)
+function medaille(n, s = 26){
+  if(n < 2) return "";
+  const c = NIV[n].c, id = "g" + Math.random().toString(36).slice(2, 7);
+  const disque = n === 5
+    ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8FB1"/><stop offset=".35" stop-color="#FFD25E"/><stop offset=".65" stop-color="#7DE2C3"/><stop offset="1" stop-color="#8FB8FF"/></linearGradient></defs><circle cx="12" cy="15" r="7.5" fill="url(#${id})" stroke="#fff" stroke-width="1.5"/>`
+    : `<circle cx="12" cy="15" r="7.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+  const centre = n === 5 ? `<path d="M12 10.8l1.3 2.7 3 .3-2.2 2 .6 2.9L12 17.2l-2.7 1.5.6-2.9-2.2-2 3-.3z" fill="#fff"/>` : `<circle cx="12" cy="15" r="4" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.4"/>`;
+  return `<svg class="med" width="${s}" height="${s}" viewBox="0 0 24 24" role="img" aria-label="Medalla ${NIV[n].nom}"><path d="M7 1h4l2 6H9zM13 1h4l-2 6h-4z" fill="${n === 5 ? "#8B6FE8" : "#6C4FE0"}"/>${disque}${centre}</svg>`;
+}
 
 // ---------- Données du guide ----------
 let SECS = [], LOTS = [], MOTS = {};      // MOTS : clé → phrase
@@ -223,7 +260,7 @@ function construire(C){
         uniq.forEach(p => { MOTS[cle(p)] = p; tab.mots.push(cle(p)); sec.mots.push(cle(p)); });
         const n = Math.ceil(uniq.length / 5), taille = Math.ceil(uniq.length / n);
         for(let k = 0; k < n; k++){
-          const lot = { id: `${si}.${ti}.${u}.${gi}.${k}`, si, ti: sec.tabs.length, titre: g.label || v.name || nomT,
+          const lot = { id: `${si}.${ti}.${u}.${gi}.${k}`, titre: g.label || v.name || nomT,
             parte: k + 1, nparts: n, mots: uniq.slice(k * taille, (k + 1) * taille).map(cle) };
           tab.lots.push(lot); LOTS.push(lot);
         }
@@ -236,14 +273,21 @@ function construire(C){
 }
 
 // ---------- Progression (sur l'appareil) ----------
+// Par mot : c = étape atteinte dans la série (0-4), niv = niveau actuel (0-5), best = meilleur niveau (la carte),
+// due = jour du prochain repaso.
 let S;
-function charger(){ try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {} S ??= {}; S.mots ??= {}; S.faits ??= {}; S.vuelta ??= 1; S.nserie ??= 0; }
+function charger(){ try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {} S ??= {}; S.mots ??= {}; S.faits ??= {}; S.vuelta ??= 1; S.nserie ??= 0; S.jours ??= 0; }
 function sauver(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
-const etat = k => S.mots[k] || { c: 0, best: 0 };
-const niveauCarte = b => b >= 5 ? "mae" : b >= 4 ? "dom" : b >= 1 ? "vu" : "vide";
+const etat = k => S.mots[k] || { c: 0, niv: 0, best: 0, due: 0 };
+const jour = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) + S.jours;
+const classeCarte = b => b >= 5 ? "mae" : b >= 4 ? "dom" : b >= 1 ? "vu" : "vide";
 const lotCourant = () => LOTS.find(l => !S.faits[l.id]);
 const domine = keys => keys.filter(k => etat(k).best >= 4).length;
-const maestro = keys => keys.filter(k => etat(k).best >= 5).length;
+const appris = keys => keys.filter(k => etat(k).best >= 1).length;
+const aRevoir = () => Object.keys(S.mots).filter(k => etat(k).niv >= 1 && etat(k).due <= jour())
+  .sort((a, b) => etat(a).due - etat(b).due || etat(a).niv - etat(b).niv);
+const prochainRepaso = () => { const d = Object.values(S.mots).filter(e => e.niv >= 1).map(e => e.due); return d.length ? Math.min(...d) : null; };
+const quand = d => { const n = d - jour(); return n <= 0 ? "hoy" : n === 1 ? "mañana" : `en ${n} días`; };
 
 // ---------- Illustration (même logique que les mini-jeux : HD avec repli) ----------
 const hdOk = {};
@@ -260,30 +304,31 @@ function verifierHd(el){
   });
 }
 const points = c => `<span class="pts">${ETAPES_P.map((e, i) => `<i style="${i < c ? `background:${e.c}` : ""}"></i>`).join("")}</span>`;
+// Carte de la collection : cadre et médaille = meilleur niveau gagné ; en bas, le niveau et le prochain repaso
 function carteHtml(k, opts = {}){
-  const p = MOTS[k], e = etat(k), niv = niveauCarte(e.best);
-  if(niv === "vide") return `<div class="carte vide"><span class="n">${opts.num || ""}</span></div>`;
-  return `<div class="carte ${niv === "vu" ? "" : niv}" data-k="${esc(k)}" ${opts.delai != null ? `style="animation-delay:${opts.delai}ms"` : ""}>
-    ${opts.etiq || ""}${opts.num ? `<span class="num">${opts.num}</span>` : ""}${illu(p, 54)}
-    <span class="fr">${esc(p.fr)}</span><span class="tr">${esc(p.es)}</span>${points(e.c)}</div>`;
+  const p = MOTS[k], e = etat(k), b = opts.best ?? e.best, cl = classeCarte(b);
+  if(cl === "vide") return `<div class="carte vide"><span class="n">${opts.num || ""}</span></div>`;
+  const bas = opts.bas ?? (e.due <= jour() ? `<span class="niv due">Repasar hoy</span>` : `<span class="niv">${NIV[b].court}</span>`);
+  return `<div class="carte ${cl === "vu" ? "" : cl}" data-k="${esc(k)}" ${opts.delai != null ? `style="animation-delay:${opts.delai}ms"` : ""}>
+    ${opts.etiq || ""}${opts.num ? `<span class="num">${opts.num}</span>` : ""}${medaille(b)}${illu(p, 54)}
+    <span class="fr">${esc(p.fr)}</span><span class="tr">${esc(p.es)}</span>${bas}</div>`;
 }
 
 // ---------- Hub « El camino » ----------
 const DECAL = [-90, 30, 120, 10, -70, 60];
 function hub(){
   const cour = lotCourant(), sec = SECS[cour ? cour.sec : SECS.length - 1];
-  const tousMots = Object.keys(MOTS), dTot = domine(tousMots);
+  const tousMots = Object.keys(MOTS), dues = aRevoir(), proch = prochainRepaso();
   let h = `<header class="hdr"><div class="l1"><a class="rond" href="../" aria-label="Volver al laboratorio">${SVG.back}</a>
       <span class="titre">Mi recorrido</span><span class="pill">Vuelta ${S.vuelta}</span>
-      <a class="coll" href="#coleccion/${sec.i}">${SVG.libro}◆ ${dTot}</a></div>
-    <div class="sec-card"><img src="${sec.icon}" alt=""><div class="t"><div><b>${sec.i + 1} · ${esc(sec.name)}</b><span>◆ ${domine(sec.mots)} / ${sec.mots.length}</span></div>
-      <div class="barre"><i style="width:${Math.round(domine(sec.mots) / sec.mots.length * 100)}%"></i></div></div></div></header><div class="chemin">`;
+      <a class="coll" href="#coleccion/${sec.i}">${SVG.libro}${appris(tousMots)} · ◆ ${domine(tousMots)}</a></div>
+    <div class="sec-card"><img src="${sec.icon}" alt=""><div class="t"><div><b>${sec.i + 1} · ${esc(sec.name)}</b><span>${appris(sec.mots)} / ${sec.mots.length} · ◆ ${domine(sec.mots)}</span></div>
+      <div class="barre"><i class="ap" style="width:${Math.round(appris(sec.mots) / sec.mots.length * 100)}%"></i><i style="width:${Math.round(domine(sec.mots) / sec.mots.length * 100)}%"></i></div></div></div></header><div class="chemin">`;
   SECS.slice(0, sec.i).forEach(s => { h += `<div class="fini">${SVG.flor}${esc(s.name)} · jardín completo</div>`; });
   let n = 0;
   sec.tabs.forEach(t => {
-    const toutFait = t.lots.every(l => S.faits[l.id]);
-    if(toutFait && cour && cour.sec === sec.i){ h += `<div class="fini">${SVG.flor}${esc(t.name)} · jardín completo · ◆ ${domine(t.mots)} / ${t.mots.length}</div>`; return; }
-    h += `<div class="sep"><span>${esc(t.name)} · ◆ ${domine(t.mots)} / ${t.mots.length}</span></div>`;
+    if(t.lots.every(l => S.faits[l.id])){ h += `<div class="fini">${SVG.flor}${esc(t.name)} · jardín completo · ◆ ${domine(t.mots)} / ${t.mots.length}</div>`; return; }
+    h += `<div class="sep"><span>${esc(t.name)} · ${appris(t.mots)} / ${t.mots.length}</span></div>`;
     t.lots.forEach(l => {
       const d = DECAL[n++ % DECAL.length], titre = esc(l.titre) + (l.nparts > 1 ? ` ${l.parte}/${l.nparts}` : "");
       if(S.faits[l.id]) h += `<div class="noeud fait" style="margin-left:${d}px"><span class="b">${SVG.flor}</span><span class="lbl">${titre}</span></div>`;
@@ -292,51 +337,62 @@ function hub(){
           <span class="bulle"><b>${esc(l.titre)}</b><span>${l.nparts > 1 ? `parte ${l.parte} de ${l.nparts}` : `${l.mots.length} palabras`}</span></span></div>`;
       else h += `<div class="noeud futur" style="margin-left:${d}px"><span class="b">${SVG.brote}</span><span class="lbl">${titre}</span></div>`;
     });
-    h += `<div class="roca" style="margin-left:${-60}px"><span class="r">${SVG.roca}</span><span><b>Roca · Repaso</b><span>Próximamente</span></span></div>`;
+    h += `<div class="roca" style="margin-left:-60px"><span class="r">${SVG.roca}</span><span><b>Roca · Repaso</b><span>Próximamente</span></span></div>`;
   });
   SECS.slice(sec.i + 1).forEach(s => { h += `<div class="sep loin"><span>${s.i + 1} · ${esc(s.name)} · ${s.mots.length} palabras</span></div>`; });
   h += `<div class="outils"><b style="color:var(--violet-dark)">Herramientas de prueba</b>
-      <span>Test des récompenses : seule la Découverte est une vraie activité, les autres étapes sont simulées. Progression enregistrée sur cet appareil.</span>
-      <div class="row"><button id="b-passer">Saltar la serie</button><button id="b-reset">Reiniciar todo</button></div></div></div>`;
-  h += `<div class="pied"><div class="in">${cour
+      <span>Test des récompenses : seule la Découverte est une vraie activité, les autres étapes sont simulées. Progression enregistrée sur cet appareil.${S.jours ? ` Jour simulé : +${S.jours}.` : ""}</span>
+      <div class="row"><button id="b-jour">Avanzar 1 día</button><button id="b-passer">Saltar la serie</button><button id="b-reset">Reiniciar todo</button></div></div></div>`;
+  const repaso = dues.length
+    ? `<a class="gros sec" href="#repaso">${SVG.repaso}Repasar · ${dues.length} palabra${dues.length > 1 ? "s" : ""}</a>`
+    : proch != null ? `<p class="info-rep">Próximo repaso ${quand(proch)}</p>` : "";
+  h += `<div class="pied"><div class="in">${repaso}${cour
     ? `<a class="gros" href="#serie">Continuar<small>Serie ${S.nserie + 1} · ${NB} actividades · ~4 min</small></a>`
     : `<a class="gros vert" href="#coleccion/0">¡Vuelta terminada! Ver mi colección</a>`}</div></div>`;
   $("#app").innerHTML = h;
+  $(".chemin").style.paddingBottom = dues.length ? "230px" : "160px";
   $("#b-reset").onclick = () => { if(confirm("¿Borrar toda la progresión del test?")){ localStorage.removeItem(KEY); charger(); hub(); } };
-  $("#b-passer").onclick = () => { const l = lotCourant(); if(l){ S.faits[l.id] = true; S.nserie++; sauver(); hub(); } };
+  $("#b-passer").onclick = () => { const l = lotCourant(); if(l){ l.mots.forEach(k => apprendre(k)); S.faits[l.id] = true; S.nserie++; sauver(); hub(); } };
+  $("#b-jour").onclick = () => { S.jours++; sauver(); Lab.toast(`Día +${S.jours}`); hub(); };
   const ici = $("#ici"); if(ici) requestAnimationFrame(() => ici.scrollIntoView({ block: "center" }));
 }
+// Fin de série : un mot nouveau passe au niveau 1 (« Aprendida ») et sera proposé en repaso le lendemain
+function apprendre(k){
+  const e = { ...etat(k) };
+  if(e.niv < 1){ e.niv = 1; e.best = Math.max(e.best, 1); e.due = jour() + NIV[1].apres; }
+  S.mots[k] = e;
+}
 
-// ---------- La série ----------
+// ---------- Séances : série (Avancer) ou repaso (Repasar) ----------
 let SER = null;
 function nouvelleSerie(){
   const lot = lotCourant(); if(!lot) return null;
-  // Les mots du lot + jusqu'à 2 mots déjà découverts mais pas encore « Maestro » (révision), les plus faibles d'abord
-  const reprises = Object.keys(S.mots).filter(k => !lot.mots.includes(k) && etat(k).c >= 1 && etat(k).c < 5)
-    .sort((a, b) => etat(a).c - etat(b).c).slice(0, 2);
-  return { lot, nouveaux: [...lot.mots], actifs: [...reprises], i: 0, gotas: 0, dernier: null, vu: {},
-    avant: Object.fromEntries([...lot.mots, ...reprises].map(k => [k, { ...etat(k) }])), courant: null };
+  return { type: "serie", total: NB, lot, nouveaux: [...lot.mots], actifs: [], i: 0, gotas: 0, dernier: null, vu: {},
+    avant: Object.fromEntries(lot.mots.map(k => [k, { ...etat(k) }])), courant: null };
 }
-// Ordre provisoire (le moteur du chantier A le remplacera) : les nouveaux mots entrent aux activités 1, 2, 6, 10, 13 ;
-// sinon on prend le mot actif vu il y a le plus longtemps (jamais deux fois de suite le même).
+// Repaso : Evo propose les mots du jour (7 au plus), chacun en Memorización puis en Práctica
+function nouveauRepaso(){
+  const mots = aRevoir().slice(0, 7); if(!mots.length) return null;
+  const tour = (et) => Lab.shuffle(mots).map(k => ({ k, et }));
+  let plan = [...tour(2), ...tour(3)];
+  for(let i = 1; i < plan.length; i++) if(plan[i].k === plan[i-1].k && i + 1 < plan.length) [plan[i], plan[i+1]] = [plan[i+1], plan[i]];
+  return { type: "repaso", total: plan.length, plan, i: 0, gotas: 0, rate: {}, avant: Object.fromEntries(mots.map(k => [k, { ...etat(k) }])), courant: null };
+}
+// Ordre provisoire d'une série (le moteur du chantier A le remplacera) : les nouveaux mots entrent aux activités
+// 1, 2, 6, 10, 13 ; sinon on prend le mot vu il y a le plus longtemps (jamais deux fois de suite le même).
 const ENTREES = [0, 1, 5, 9, 12];
 function prochaine(){
   const s = SER;
-  const doitEntrer = s.nouveaux.length && (ENTREES.includes(s.i) || !s.actifs.some(k => k !== s.dernier && etat(k).c < 5));
+  if(s.type === "repaso") return s.plan[s.i];
+  const peutMonter = k => etat(k).c < 4;
+  const doitEntrer = s.nouveaux.length && (ENTREES.includes(s.i) || !s.actifs.some(k => k !== s.dernier && peutMonter(k)));
   if(doitEntrer){ const k = s.nouveaux.shift(); s.actifs.push(k); return { k, et: 0 }; }
-  // Un mot découvert dans cette série monte au plus jusqu'à la Práctica (carte dorée) ; « Maestro » se gagne
-  // dans une série suivante (révision espacée).
-  const peutMonter = k => etat(k).c < 5 && !(s.avant[k]?.best === 0 && etat(k).c >= 4);
   const parAnciennete = arr => arr.sort((a, b) => (s.vu[a] ?? -1) - (s.vu[b] ?? -1));
-  let cands = parAnciennete(s.actifs.filter(k => k !== s.dernier && peutMonter(k)));
-  if(!cands.length){                                   // plus rien à faire monter : on reprend un mot plus ancien
-    const k = Object.keys(S.mots).find(k => !s.actifs.includes(k) && etat(k).c >= 1 && etat(k).c < 5);
-    if(k){ s.actifs.push(k); s.avant[k] = { ...etat(k) }; cands = [k]; }
-  }
-  if(cands.length){ const k = cands[0], c = etat(k).c; return { k, et: Math.max(1, c) }; }
-  // sinon : révision en Práctica d'un mot de la série (il ne monte pas plus haut)
+  const cands = parAnciennete(s.actifs.filter(k => k !== s.dernier && peutMonter(k)));
+  if(cands.length){ const k = cands[0]; return { k, et: Math.max(1, etat(k).c) }; }
+  // tout le lot a fini sa Práctica : encore un peu de Práctica (le niveau ne change pas)
   const k = parAnciennete(s.actifs.filter(k => k !== s.dernier))[0] || s.actifs[0];
-  return { k, et: 3, revision: true };
+  return { k, et: 3, extra: true };
 }
 let dernierJeu = null;
 function choisirJeu(){
@@ -347,16 +403,18 @@ function choisirJeu(){
 function ecranSerie(){
   const s = SER, reprise = !!s.courant;                 // on revient d'une sortie : même activité qu'avant
   const a = s.courant ||= prochaine(), e = ETAPES_P[a.et], p = MOTS[a.k];
-  if(!reprise){ s.vu[a.k] = s.i; s.dernier = a.k; }
-  const segs = Array.from({ length: NB }, (_, i) => `<i class="${i < s.i ? "ok" : i === s.i ? "now" : ""}"></i>`).join("");
-  let h = `<div class="serie"><div class="s-top"><a class="x" href="#" aria-label="Salir de la serie">${SVG.x}</a>
-      <div class="segs">${segs}</div><span class="gotas">${SVG.drop}${s.gotas}</span></div>
-    <div class="s-etape"><span class="badge-et" style="background:${e.c}">${e.nom}${a.revision ? " · repaso" : ""}${a.et ? " · simulada" : ""}</span></div><div class="s-zone">`;
+  if(!reprise && s.type === "serie"){ s.vu[a.k] = s.i; s.dernier = a.k; }
+  const segs = Array.from({ length: s.total }, (_, i) => `<i class="${i < s.i ? "ok" : i === s.i ? "now" : ""}"></i>`).join("");
+  const etiq = s.type === "repaso" ? `Repaso · ${e.nom}` : e.nom + (a.extra ? " · extra" : "");
+  let h = `<div class="serie"><div class="s-top"><a class="x" href="#" aria-label="Salir">${SVG.x}</a>
+      <div class="segs" style="grid-template-columns:repeat(${s.total},1fr)">${segs}</div><span class="gotas">${SVG.drop}${s.gotas}</span></div>
+    <div class="s-etape"><span class="badge-et" style="background:${e.c}">${etiq}${a.et ? " · simulada" : ""}</span></div><div class="s-zone">`;
   if(a.et === 0){
     h += `<iframe id="jeu" src="../act/${choisirJeu()}.html?parcours=1" title="Actividad de descubrimiento" allow="microphone; autoplay"></iframe>`;
   } else {
+    const en = s.type === "repaso" ? `<span class="niv-g">${medaille(etat(a.k).niv, 22)}${NIV[etat(a.k).niv].nom}</span>` : points(etat(a.k).c);
     h += `<div class="simu"><p class="note">Aquí irá una actividad de <b>${e.nom}</b>. Para el test, di si acertaste o te equivocaste.</p>
-      <div class="carte-g">${illu(p, 96)}<b>${esc(p.fr)}</b><span class="pr">${esc(p.pr || "")}</span><span class="tr">${esc(p.es)}</span>${points(etat(a.k).c)}</div>
+      <div class="carte-g">${illu(p, 96)}<b>${esc(p.fr)}</b><span class="pr">${esc(p.pr || "")}</span><span class="tr">${esc(p.es)}</span>${en}</div>
       <button class="ecoute" id="b-ecoute">${Lab.SPK}Escuchar</button>
       <div class="btns"><button class="mal" id="b-mal">Me equivoqué</button><button class="bien" id="b-bien">Acerté</button></div></div>`;
   }
@@ -377,23 +435,37 @@ addEventListener("message", ev => {
 });
 function resultat(reussi){
   const s = SER, a = s.courant; if(!a) return; s.courant = null;
-  const e = { ...etat(a.k) };
-  if(a.et === 0) e.c = Math.max(e.c, 1);
-  else if(reussi) e.c = Math.max(e.c, Math.min(5, a.et + 1));
-  else e.c = Math.max(1, a.et - 1);                    // erreur : une étape en dessous, jamais sous la Découverte
-  e.best = Math.max(e.best || 0, e.c);
-  S.mots[a.k] = e; s.gotas++; s.i++; sauver();
-  if(s.i >= NB) return finSerie();
+  if(s.type === "serie"){
+    const e = { ...etat(a.k) };
+    if(a.et === 0) e.c = Math.max(e.c, 1);
+    else if(reussi) e.c = Math.max(e.c, Math.min(4, a.et + 1));
+    else e.c = Math.max(1, a.et - 1);                  // erreur : une étape en dessous, jamais sous la Découverte
+    S.mots[a.k] = e;
+  } else if(!reussi) s.rate[a.k] = true;
+  s.gotas++; s.i++; sauver();
+  if(s.i >= s.total) return s.type === "serie" ? finSerie() : finRepaso();
   ecranSerie();
 }
 function finSerie(){
+  SER.lot.mots.forEach(apprendre);
   S.faits[SER.lot.id] = true; S.nserie++; sauver();
   location.hash = "#fin";
+}
+// Fin de repaso : tout réussi = un niveau de plus ; une erreur = un niveau de moins (jamais sous 1), retour demain
+function finRepaso(){
+  Object.keys(SER.avant).forEach(k => {
+    const e = { ...etat(k) };
+    if(SER.rate[k]){ e.niv = Math.max(1, e.niv - 1); e.due = jour() + 1; }
+    else { e.niv = Math.min(5, e.niv + 1); e.best = Math.max(e.best, e.niv); e.due = jour() + NIV[e.niv].apres; }
+    S.mots[k] = e;
+  });
+  sauver();
+  location.hash = "#repaso-fin";
 }
 
 // ---------- Fin de série 1 : el sobre ----------
 function ecranSobre(){
-  const s = SER, sec = SECS[s.lot.sec], nb = Object.keys(s.avant).length;
+  const s = SER, sec = SECS[s.lot.sec], nb = s.lot.mots.length;
   $("#app").innerHTML = `<div class="fin"><button class="saltar" id="b-saltar">Saltar${SVG.skip}</button>
     <h1>¡Serie ${S.nserie} completada!</h1><p class="sous">${esc(s.lot.titre)}${s.lot.nparts > 1 ? ` · parte ${s.lot.parte} de ${s.lot.nparts}` : ""}</p>
     <div class="jauge">${SVG.drop.replace("<svg", '<svg style="color:var(--blue)"')}${s.gotas} / ${NB} gotas<span class="tube"><i></i></span></div>
@@ -417,24 +489,17 @@ function ecranSobre(){
 
 // ---------- Fin de série 2 : las cartas ----------
 function ecranCartas(){
-  const s = SER, sec = SECS[s.lot.sec], keys = Object.keys(s.avant);
-  let nNew = 0, nUp = 0, nDom = 0;
-  const cartes = keys.map((k, i) => {
-    const av = s.avant[k], ap = etat(k);
-    let et;
-    if(ap.best >= 5 && av.best < 5){ et = `<span class="etiq mae">¡Maestro!</span>`; nDom++; }
-    else if(ap.best >= 4 && av.best < 4){ et = `<span class="etiq dom">¡Dominada!</span>`; nDom++; }
-    else if(av.best === 0){ et = `<span class="etiq nueva">Nueva</span>`; nNew++; }
-    else if(ap.c > av.c){ et = `<span class="etiq">Sube · ${ETAPES_P[Math.min(4, ap.c - 1)].nom}</span>`; nUp++; }
-    else et = `<span class="etiq rep">Repasada</span>`;
-    return carteHtml(k, { etiq: et, delai: 250 + i * 180 });
-  }).join("");
-  const resume = [nNew && `${nNew} nueva${nNew > 1 ? "s" : ""}`, nUp && `${nUp} mejora${nUp > 1 ? "s" : ""}`, nDom && `${nDom} dominada${nDom > 1 ? "s" : ""}`].filter(Boolean).join(" · ");
+  const s = SER, sec = SECS[s.lot.sec], keys = s.lot.mots;
+  const nNew = keys.filter(k => s.avant[k].best === 0).length;
+  const cartes = keys.map((k, i) => carteHtml(k, {
+    etiq: s.avant[k].best === 0 ? `<span class="etiq nueva">Nueva</span>` : `<span class="etiq rep">Repasada</span>`,
+    bas: `<span class="niv">Nivel 1</span>`, delai: 250 + i * 180 })).join("");
   $("#app").innerHTML = `<div class="fin"><button class="saltar" id="b-saltar">Saltar${SVG.skip}</button>
-    <h1>Tus cartas</h1><p class="sous">${resume || "Repaso hecho"}</p>
+    <h1>Tus cartas</h1><p class="sous">${nNew ? `${nNew} carta${nNew > 1 ? "s" : ""} nueva${nNew > 1 ? "s" : ""} en tu colección` : "Cartas repasadas"}</p>
     <div class="grille3 anim" style="margin-top:12px">${cartes}</div>
+    <div class="astuce">${medaille(2, 30)}<span>Mañana, Evo te propondrá repasarlas: cada repaso logrado les da una medalla.</span></div>
     <div style="flex:1"></div>
-    <div class="compte"><span>◆ ${domine(sec.mots)} / ${sec.mots.length} en ${esc(sec.name)}</span>${maestro(sec.mots) ? `<span>Maestro ${maestro(sec.mots)}</span>` : ""}</div>
+    <div class="compte"><span>${appris(sec.mots)} / ${sec.mots.length} cartas en ${esc(sec.name)}</span></div>
     <a class="gros" href="#riego" style="max-width:448px">Continuar</a></div>`;
   verifierHd($("#app"));
   $("#b-saltar").onclick = () => { location.hash = "#"; };
@@ -458,20 +523,60 @@ function ecranRiego(){
   setTimeout(() => { ar.classList.remove("go"); const n = $("#suiv"); if(n){ n.className = "noeud cour"; n.querySelector(".b").innerHTML = SVG.play; n.querySelector(".b").style.cssText = "width:70px;height:70px;background:var(--violet);color:#fff;box-shadow:0 5px 0 var(--violet-dark)"; n.querySelector(".lbl").textContent = `Serie ${S.nserie + 1} · lista`; } }, 2300);
 }
 
+// ---------- Repasar : ce qu'Evo propose aujourd'hui ----------
+function ecranRepaso(){
+  const dues = aRevoir(), mots = dues.slice(0, 7), proch = prochainRepaso();
+  if(!mots.length){
+    $("#app").innerHTML = `<div class="fin"><a class="saltar" href="#">${SVG.back}Volver</a>
+      <img src="/img/ui/evo-happy.png" alt="" style="width:110px;margin-top:40px"><h1>¡Todo repasado!</h1>
+      <p class="sous">${proch != null ? `Próximo repaso ${quand(proch)}.` : "Haz una serie para tener palabras que repasar."}</p>
+      <div style="flex:1"></div><a class="gros" href="#" style="max-width:448px">Volver al camino</a></div>`;
+    return;
+  }
+  const cartes = mots.map((k, i) => { const n = etat(k).niv;
+    return carteHtml(k, { best: Math.max(1, n), etiq: `<span class="etiq vers">→ ${NIV[Math.min(5, n + 1)].nom}</span>`, bas: `<span class="niv">${NIV[n].court}</span>`, delai: 100 + i * 120 }); }).join("");
+  $("#app").innerHTML = `<div class="fin"><a class="saltar" href="#">${SVG.back}Volver</a>
+    <h1>Repaso de hoy</h1><p class="sous">Evo te propone ${mots.length} palabra${mots.length > 1 ? "s" : ""}. Si aciertas todo, cada una gana una medalla.</p>
+    <div class="grille3 anim" style="margin-top:14px">${cartes}</div>
+    ${dues.length > mots.length ? `<p class="sous">Y ${dues.length - mots.length} más en el siguiente repaso.</p>` : ""}
+    <div style="flex:1"></div>
+    <a class="gros" href="#repaso-go" style="max-width:448px">Empezar el repaso<small>${mots.length * 2} actividades · ~${Math.max(1, Math.round(mots.length * 2 * 16 / 60))} min</small></a></div>`;
+  verifierHd($("#app"));
+}
+// ---------- Fin du repaso : les médailles ----------
+function ecranRepasoFin(){
+  const s = SER, keys = Object.keys(s.avant);
+  let gagne = 0;
+  const cartes = keys.map((k, i) => {
+    const av = s.avant[k], ap = etat(k);
+    let et, bas;
+    if(s.rate[k]){ et = `<span class="etiq rep">Vuelve mañana</span>`; bas = `<span class="niv">${NIV[ap.niv].court}</span>`; }
+    else { gagne++; et = `<span class="etiq m${ap.niv}">¡${NIV[ap.niv].nom}!</span>`; bas = `<span class="niv">Repaso ${quand(ap.due)}</span>`; }
+    return carteHtml(k, { best: Math.max(ap.best, 1), etiq: et, bas, delai: 250 + i * 200 });
+  }).join("");
+  $("#app").innerHTML = `<div class="fin"><h1>¡Repaso terminado!</h1>
+    <p class="sous">${gagne ? `${gagne} medalla${gagne > 1 ? "s" : ""} ganada${gagne > 1 ? "s" : ""}` : "Estas palabras volverán mañana"}</p>
+    <div class="grille3 anim" style="margin-top:14px">${cartes}</div>
+    <div style="flex:1"></div>
+    <a class="gros" href="#" style="max-width:448px">Volver al camino</a></div>`;
+  verifierHd($("#app"));
+  $("#app").querySelectorAll(".carte[data-k]").forEach(c => c.onclick = () => Lab.play(MOTS[c.dataset.k]));
+}
+
 // ---------- La colección ----------
 function coleccion(si){
   const sec = SECS[si] || SECS[0];
+  const nb = n => sec.mots.filter(k => etat(k).best === n).length;
   let num = 0, h = `<header class="hdr"><div class="l1"><a class="rond" href="#" aria-label="Volver al camino">${SVG.back}</a><span class="titre">Mi colección</span></div>
     <div class="ext"><div class="l"><img src="${sec.icon}" alt=""><b>${esc(sec.name)}</b></div>
-      <div class="cpt"><span>◆ ${domine(sec.mots)} / ${sec.mots.length}</span><span class="m">Maestro ${maestro(sec.mots)}</span></div></div></header>
-    <nav class="chips">${SECS.map(s => `<a class="${s === sec ? "on" : ""}" href="#coleccion/${s.i}">${esc(s.name)} ${domine(s.mots)}/${s.mots.length}</a>`).join("")}</nav>`;
+      <div class="cpt"><span>${appris(sec.mots)} / ${sec.mots.length} cartas</span><span class="m">${medaille(2, 18)}${nb(2)} ${medaille(3, 18)}${nb(3)} ${medaille(4, 18)}${nb(4)} ${medaille(5, 18)}${nb(5)}</span></div></div></header>
+    <nav class="chips">${SECS.map(s => `<a class="${s === sec ? "on" : ""}" href="#coleccion/${s.i}">${esc(s.name)} ${appris(s.mots)}/${s.mots.length}</a>`).join("")}</nav>`;
   sec.tabs.forEach(t => {
-    h += `<div class="sous-t"><span>${esc(t.name)}</span><span>◆ ${domine(t.mots)} / ${t.mots.length}</span></div>
+    h += `<div class="sous-t"><span>${esc(t.name)}</span><span>${appris(t.mots)} / ${t.mots.length} · ◆ ${domine(t.mots)}</span></div>
       <div class="coll-g grille3">${t.mots.map(k => carteHtml(k, { num: String(++num).padStart(3, "0") })).join("")}</div>`;
   });
-  h += `<div class="legende"><span><i style="border:2px dashed #C4BAF4"></i>Por descubrir</span><span><i style="background:#fff;border:2px solid #C4BAF4"></i>Descubierta</span>
-    <span><i style="background:var(--gold-f);border:2px solid var(--gold)"></i>Dominada (Práctica)</span>
-    <span><i style="background:conic-gradient(#FF8FB1,#FFD25E,#7DE2C3,#8FB8FF,#C79BFF,#FF8FB1)"></i>Maestro</span></div>`;
+  h += `<div class="legende"><span><i style="border:2px dashed #C4BAF4"></i>Por descubrir</span><span><i style="background:#fff;border:2px solid #C4BAF4"></i>Aprendida (nivel 1)</span>
+    <span>${medaille(2, 16)}Bronce</span><span>${medaille(3, 16)}Plata</span><span>${medaille(4, 16)}Oro · Dominada</span><span>${medaille(5, 16)}Maestro</span></div>`;
   $("#app").innerHTML = h;
   verifierHd($("#app"));
   $("#app").querySelectorAll(".carte[data-k]").forEach(c => c.onclick = () => Lab.play(MOTS[c.dataset.k]));
@@ -480,14 +585,17 @@ function coleccion(si){
 
 // ---------- Navigation ----------
 function route(){
-  const h = location.hash;
+  const h = location.hash, fini = SER && SER.i >= SER.total;
   Lab.stop();
-  if(h === "#serie"){ if(!SER || SER.i >= NB || SER.lot !== lotCourant()) SER = nouvelleSerie(); if(!SER) return (location.hash = "#"); scrollTo(0, 0); return ecranSerie(); }
-  if(SER && SER.i >= NB && h === "#fin") return ecranSobre();
-  if(SER && SER.i >= NB && h === "#cartas") return ecranCartas();
-  if(SER && SER.i >= NB && h === "#riego") return ecranRiego();
+  if(h === "#serie"){ if(!SER || fini || SER.type !== "serie" || SER.lot !== lotCourant()) SER = nouvelleSerie(); if(!SER) return (location.hash = "#"); scrollTo(0, 0); return ecranSerie(); }
+  if(h === "#repaso-go"){ if(!SER || fini || SER.type !== "repaso") SER = nouveauRepaso(); if(!SER) return (location.hash = "#repaso"); scrollTo(0, 0); return ecranSerie(); }
+  if(h === "#repaso"){ if(SER && fini) SER = null; scrollTo(0, 0); return ecranRepaso(); }
+  if(fini && SER.type === "serie" && h === "#fin") return ecranSobre();
+  if(fini && SER.type === "serie" && h === "#cartas") return ecranCartas();
+  if(fini && SER.type === "serie" && h === "#riego") return ecranRiego();
+  if(fini && SER.type === "repaso" && h === "#repaso-fin") return ecranRepasoFin();
   if(h.startsWith("#coleccion")) return coleccion(+h.split("/")[1] || 0);
-  if(SER && SER.i >= NB) SER = null;
+  if(fini) SER = null;
   hub();
 }
 addEventListener("hashchange", route);
