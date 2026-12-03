@@ -12,32 +12,39 @@
   .segs i.ici{background:#C4BAF4}.segs i.vu{background:#3E9BD6}
   .cpt{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
   .consigne{margin:8px 0 12px;text-align:center;font-size:17px;font-weight:600;color:var(--violet-dark);min-height:26px}
-  /* le jeu : la carte en haut, le bac à morceaux en bas ; les morceaux se déplacent librement dans tout le bloc */
+  /* le jeu : le cadre (taille de la carte complète) en haut, le bac en bas ; les pièces se déplacent dans tout le bloc */
   .jeu{position:relative;max-width:400px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
   .scene{position:relative}
-  .carte{position:relative;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12);display:flex;flex-direction:column;align-items:center;padding:20px 20px 22px;overflow:hidden;isolation:isolate}
-  .fr{margin:0;font-weight:700;letter-spacing:-.01em;line-height:1.18;text-align:center;font-size:32px}
-  .fr.m{font-size:26px}.fr.l{font-size:22px}
-  .plateau{position:relative;width:200px;height:200px;margin-top:16px;border-radius:26px;background:#FDFBFF;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:0;transition:background .4s}
-  .case{border:2.5px dashed #DCD5F5;border-radius:14px;transition:border-color .3s,box-shadow .3s}
-  .case.aide{border-color:#6C4FE0;box-shadow:0 0 0 5px rgba(108,79,224,.15)}
-  .plateau.complet{background:#FFF6E8}
-  .plateau.complet .case{border-color:transparent}
-  .pr{margin:10px 0 0;font-size:15px;font-weight:500;color:#8C86A3;text-align:center;opacity:0;transition:opacity .35s}
-  .tr{margin:8px 0 0;padding:8px 18px;border-radius:14px;background:var(--lav2);font-size:18px;color:var(--gray);text-align:center;line-height:1.35;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
-  .scene.gagne .pr{opacity:1}.scene.gagne .tr{opacity:1;transform:none}
-  /* un morceau : un quart de l'illustration (image ou chiffre) */
-  .piece{position:absolute;left:0;top:0;width:100px;height:100px;border-radius:14px;overflow:hidden;background:#FFF6E8;box-shadow:0 6px 16px rgba(60,40,140,.22);cursor:grab;z-index:5;transition:transform .35s cubic-bezier(.3,1.3,.5,1),box-shadow .3s,border-radius .3s;will-change:transform}
-  .piece.tient{transition:none;z-index:20;box-shadow:0 14px 28px rgba(60,40,140,.3);cursor:grabbing}
-  .piece.pose{box-shadow:none;cursor:default;z-index:4}
+  .carte{position:relative;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12);display:flex;flex-direction:column;align-items:center;padding:26px 22px 26px;min-height:420px;justify-content:center;overflow:hidden;isolation:isolate}
+  .ill{width:180px;height:180px;border-radius:28px;background:#FFF6E8;display:grid;place-items:center;flex:none}
+  .ill .ic{border-radius:22px}
+  .ill .chiffre{font-size:84px;font-weight:700;color:var(--violet-dark);line-height:1;letter-spacing:-.02em}
+  .ill .chiffre.long{font-size:60px}
+  .fr{margin:20px 0 0;font-weight:700;letter-spacing:-.01em;line-height:1.18;text-align:center;font-size:34px}
+  .fr.m{font-size:28px}.fr.l{font-size:23px}
+  .pr{margin:6px 0 0;font-size:15px;font-weight:500;color:#8C86A3;letter-spacing:.02em;text-align:center}
+  .tr{margin:14px 0 0;padding:8px 18px;border-radius:14px;background:var(--lav2);font-size:18px;color:var(--gray);text-align:center;line-height:1.35}
+  /* le cadre vide : la carte, contenu caché, avec le tracé des 4 pièces en pointillés */
+  .carte.vide{background:#EFEBFC;box-shadow:inset 0 0 0 2px #E2DCF8}
+  .scene.fini .carte.vide{background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12)}
+  .carte.vide > :not(.reflet){visibility:hidden}
+  .scene.fini .carte.vide > :not(.reflet){visibility:visible}
+  .trace{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:visible}
+  .trace path{fill:transparent;stroke:#C4B9F2;stroke-width:2.5;stroke-dasharray:7 6;transition:fill .3s}
+  .trace path.aide{animation:aide 1.1s ease-in-out infinite}
+  @keyframes aide{0%,100%{fill:rgba(108,79,224,0);stroke:#C4B9F2}50%{fill:rgba(108,79,224,.22);stroke:#6C4FE0}}
+  .scene.fini .trace{display:none}
+  /* une pièce : une copie de la carte complète, découpée en forme de pièce de puzzle */
+  .piece{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:5;filter:drop-shadow(0 5px 8px rgba(60,40,140,.28));transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+  .piece.tient{transition:none;z-index:20;filter:drop-shadow(0 12px 16px rgba(60,40,140,.32))}
+  .piece.pose{filter:none;z-index:4}
   .piece.frise{animation:frise .5s ease-in-out}
   @keyframes frise{0%,100%{margin-left:0}25%{margin-left:-6px}75%{margin-left:6px}}
-  .jeu.complet .piece{border-radius:0}
-  .piece .tout{position:absolute;width:200px;height:200px;display:grid;place-items:center}
-  .piece .ic{border-radius:0}
-  .piece .chiffre{font-size:136px;font-weight:700;color:var(--violet-dark);line-height:1;letter-spacing:-.04em}   /* le chiffre remplit le cadre : chaque morceau en a un bout */
-  .piece .chiffre.c1{font-size:190px}.piece .chiffre.c3{font-size:96px}.piece .chiffre.c4{font-size:74px}
-  .bac{height:122px;margin-top:16px;border-radius:22px;background:rgba(237,233,255,.55);border:2px dashed #E1DCF0;transition:opacity .4s}
+  .piece .forme{pointer-events:auto;cursor:grab}
+  .piece.pose .forme{pointer-events:none}
+  .piece .carte{box-shadow:none}
+  .scene.fini ~ .piece{display:none}
+  .bac{height:132px;margin-top:16px;border-radius:22px;background:rgba(237,233,255,.55);border:2px dashed #E1DCF0;transition:opacity .4s}
   .jeu.complet .bac{opacity:0}
   /* la victoire, comme dans les autres mini-jeux */
   .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1)}
@@ -51,7 +58,7 @@
   .etoile{position:absolute;z-index:30;pointer-events:none;opacity:0;animation:etoile 1.1s ease-out forwards}
   .etoile svg{width:100%;height:100%;fill:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.8))}
   @keyframes etoile{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}}
-  .bas{max-width:400px;margin:-122px auto 0;height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .35s;position:relative;z-index:6}
+  .bas{max-width:400px;margin:-132px auto 0;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .35s;position:relative;z-index:6}
   .bas.on{opacity:1;pointer-events:auto}
   .ecoute{display:inline-flex;align-items:center;gap:12px;padding:8px 22px 8px 10px;border-radius:16px;background:var(--lav);color:var(--violet-dark);font-weight:600;font-size:16px}
   .ecoute .c{width:40px;height:40px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center}
@@ -78,18 +85,19 @@
 </div>
 <script src="../lab.js"></script>
 <script>
-// Puzzle exprés (Puzzle express, Découverte) — le mot est écrit en haut, un cadre vide de 4 cases attend l'image.
-// 4 morceaux mélangés dans le bac : on les fait glisser à leur place (zone d'accroche large). Chaque morceau bien posé
-// s'emboîte et fait entendre le mot. Un morceau lâché trop loin revient dans le bac (aucun échec).
-// Au 4e morceau : les joints disparaissent, traduction et prononciation écrite apparaissent, la carte scintille, le mot est prononcé.
-// 3 s sans bouger : un morceau frétille et sa case s'allume. Résultat toujours « vu ».
+// Puzzle exprés (Puzzle express, Découverte) — toute la carte (image ou chiffre, mot, prononciation écrite, traduction)
+// est le puzzle : 4 vraies pièces (tenons et encoches). En haut, le cadre vide a la taille de la carte complète, avec le
+// tracé des pièces en pointillés ; en bas, le bac avec les 4 pièces en petit. On glisse chaque pièce dans le cadre :
+// près de sa place (accroche large), elle s'emboîte en reprenant sa taille, et on entend le mot. Lâchée trop loin, elle
+// revient dans le bac (aucun échec). Les 4 posées : les joints disparaissent, la carte scintille, le mot est prononcé.
+// 3 s sans bouger : une pièce frétille et sa place s'allume dans le cadre. Résultat toujours « vu ».
 // Mode labo : choix du thème, série de 6 mots. Mode parcours (?parcours=1) : reçoit un mot (ou un lot) par postMessage.
 const Q = new URLSearchParams(location.search);
 const PARCOURS = Q.get("parcours") === "1";
 const EN = Q.get("langue") === "en";
 const T = EN ? { titre: "Express puzzle", sous: "Put the 4 pieces of the picture back in place to discover a new word.", consigne: "Drag the pieces into place", gagne: "New word!", ecouter: "Listen again", suivant: "Next", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
                : { titre: "Puzzle exprés", sous: "Pon las 4 piezas de la imagen en su lugar para descubrir una palabra nueva.", consigne: "Arrastra las piezas a su lugar", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
-const N = 6, PIECE = 100, ACCROCHE = 75, BAC = .78;   // taille d'un morceau, distance d'accroche (px), taille dans le bac
+const N = 6, ACCROCHE = 70, BAC = .4, TENON = 26;   // distance d'accroche (px), taille dans le bac, hauteur des tenons
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let theme = "", list = [], k = 0, t0 = 0, enAttente = null, resultats = [];
@@ -99,7 +107,7 @@ const ok = p => p.fr && (p.es || p.trad) && p.audio && !/…|\.\.\./.test(p.fr);
 const taille = fr => fr.length <= 14 ? "" : fr.length <= 26 ? "m" : "l";
 const hdOk = {};
 function illu(p, s){
-  if(p.num != null && p.num !== ""){ const n = String(p.num).length; return `<span class="chiffre${n >= 4 ? " c4" : n === 3 ? " c3" : n === 1 ? " c1" : ""}">${esc(p.num)}</span>`; }
+  if(p.num != null && p.num !== "") return `<span class="chiffre${String(p.num).length > 3 ? " long" : ""}">${esc(p.num)}</span>`;
   if(!p.icon) return "";
   const orig = "/" + p.icon[0], hd = orig.replace("/img/icons/", "/img/icons-hd/");
   return `<div class="ic" data-orig="${orig}" style="--s:${s}px;background-image:url('${hdOk[hd] === false ? orig : hd}');--i:${p.icon[1]}"></div>`;
@@ -139,18 +147,17 @@ function finSerie(){
 }
 
 // ---------- Une carte ----------
+const contenu = p => `<div class="ill">${illu(p, 160)}</div>
+  <p class="fr ${taille(p.fr)}">${esc(p.fr)}</p>
+  ${p.pr ? `<p class="pr">${esc(p.pr)}</p>` : ""}
+  <p class="tr">${esc(p.trad)}</p>`;
 function carte(){
   const p = list[k]; t0 = Date.now(); enAttente = null;
   if(!PARCOURS || list.length > 1){ segments(); $("cpt").textContent = `${k + 1} / ${list.length}`; }
   $("zone").innerHTML = `<p class="consigne" id="consigne">${T.consigne}</p>
     <div class="jeu" id="jeu">
       <div class="scene" id="scene"><div class="halo"></div>
-        <div class="carte" id="carte"><div class="reflet"></div>
-          <p class="fr ${taille(p.fr)}">${esc(p.fr)}</p>
-          <div class="plateau" id="plateau">${[0, 1, 2, 3].map(i => `<div class="case" data-i="${i}"></div>`).join("")}</div>
-          ${p.pr ? `<p class="pr">${esc(p.pr)}</p>` : ""}
-          <p class="tr">${esc(p.trad)}</p>
-        </div>
+        <div class="carte vide" id="carte"><div class="reflet"></div>${contenu(p)}</div>
       </div>
       <div class="bac" id="bac"></div>
     </div>
@@ -160,68 +167,96 @@ function carte(){
   Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => jouer(p));
 }
 
+// Les formes des 4 pièces, en coordonnées de la carte (W × H). 4 bords intérieurs, chacun avec un tenon au milieu :
+// haut-milieu vers la droite, bas-milieu vers la gauche, gauche-milieu vers le haut, droite-milieu vers le bas.
+function formes(W, H){
+  const f = n => Math.round(n * 10) / 10;
+  // un bord de A à B, avec un tenon dont la bosse va du côté n (vecteur unité) ; symétrique, donc identique dans les deux sens
+  const bord = (A, B, n) => {
+    const L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], h = TENON;
+    const P = (a, b) => `${f(A[0] + u[0] * a + n[0] * b)} ${f(A[1] + u[1] * a + n[1] * b)}`, m = L / 2;
+    return `L ${P(m - 9, 0)} C ${P(m - 9, h * .45)} ${P(m - 19, h * .5)} ${P(m - 19, h * .78)} C ${P(m - 19, h * 1.12)} ${P(m + 19, h * 1.12)} ${P(m + 19, h * .78)} C ${P(m + 19, h * .5)} ${P(m + 9, h * .45)} ${P(m + 9, 0)} L ${P(L, 0)}`;
+  };
+  const w = W / 2, hh = H / 2, D = [1, 0], G = [-1, 0], Hh = [0, -1], Bb = [0, 1];
+  return [
+    `M 0 0 L ${w} 0 ${bord([w, 0], [w, hh], D)} ${bord([w, hh], [0, hh], Hh)} Z`,
+    `M ${w} 0 L ${W} 0 L ${W} ${hh} ${bord([W, hh], [w, hh], Bb)} ${bord([w, hh], [w, 0], D)} Z`,
+    `M 0 ${hh} ${bord([0, hh], [w, hh], Hh)} ${bord([w, hh], [w, H], G)} L 0 ${H} Z`,
+    `M ${w} ${hh} ${bord([w, hh], [W, hh], Bb)} L ${W} ${H} L ${w} ${H} ${bord([w, H], [w, hh], G)} Z`
+  ];
+}
+
 function jouer(p){
-  const jeu = $("jeu"), plateau = $("plateau"), bac = $("bac");
-  const rj = () => jeu.getBoundingClientRect();
-  // le centre de chaque case (le plateau fait 200 px : 2 × 2 morceaux de 100 px, sans les espaces entre cases)
-  const rp = plateau.getBoundingClientRect(), r0 = rj();
-  const cible = i => ({ x: rp.left - r0.left + (i % 2) * PIECE, y: rp.top - r0.top + Math.floor(i / 2) * PIECE });
-  const rb = bac.getBoundingClientRect(), bx = rb.left - r0.left, by = rb.top - r0.top, bw = rb.width;
+  const jeu = $("jeu"), sc = $("scene"), ca = $("carte"), bac = $("bac");
+  const W = ca.offsetWidth, H = ca.offsetHeight, chemins = formes(W, H);
+  const rj = () => jeu.getBoundingClientRect(), r0 = rj(), rc = ca.getBoundingClientRect(), rb = bac.getBoundingClientRect();
+  const ox = rc.left - r0.left, oy = rc.top - r0.top;                       // le coin du cadre dans le jeu
+  // le tracé des pièces dans le cadre
+  sc.insertAdjacentHTML("beforeend", `<svg class="trace" id="trace" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${chemins.map(d => `<path d="${d}"/>`).join("")}</svg>`);
+  const traces = $("trace").querySelectorAll("path");
+  // centre de chaque quart (sans les tenons) : c'est lui qu'on déplace
+  const qc = i => ({ x: (i % 2 ? .75 : .25) * W, y: (i < 2 ? .25 : .75) * H });
   const ordre = Lab.shuffle([0, 1, 2, 3]);
   let poses = 0, fini = false, aideT = null;
   const pieces = [0, 1, 2, 3].map(i => {
     const d = document.createElement("div"); d.className = "piece";
-    d.innerHTML = `<div class="tout" style="left:${-(i % 2) * PIECE}px;top:${-Math.floor(i / 2) * PIECE}px">${illu(p, 2 * PIECE - 20)}</div>`;
+    d.innerHTML = `<div class="forme" style="clip-path:path('${chemins[i]}');-webkit-clip-path:path('${chemins[i]}')"><div class="carte" style="width:${W}px;height:${H}px">${contenu(p)}</div></div>`;
     jeu.appendChild(d);
-    const slot = ordre.indexOf(i), pas = bw / 4;
-    const repos = { x: bx + pas * slot + pas / 2 - PIECE / 2, y: by + 122 / 2 - PIECE / 2, r: (Math.random() * 16 - 8) };
-    const pc = { el: d, i, repos, pose: false, x: repos.x, y: repos.y };
+    const pas = rb.width / 4, slot = ordre.indexOf(i);
+    const repos = { x: rb.left - r0.left + pas * slot + pas / 2, y: rb.top - r0.top + rb.height / 2, s: BAC, r: Math.random() * 14 - 7 };
+    const pc = { el: d, i, repos, pose: false, x: 0, y: 0 };
     placer(pc, repos.x, repos.y, BAC, repos.r);
     return pc;
   });
   verifierHd(jeu);
-  function placer(pc, x, y, s, r){ pc.x = x; pc.y = y; pc.el.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`; }
+  // place la pièce pour que le centre de son quart soit en (x, y), à l'échelle s
+  function placer(pc, x, y, s, r){
+    const q = qc(pc.i); pc.x = x; pc.y = y;
+    pc.el.style.transform = `translate(${x}px,${y}px) rotate(${r || 0}deg) scale(${s}) translate(${-q.x}px,${-q.y}px)`;
+  }
   const relancerAide = () => {
-    clearTimeout(aideT); plateau.querySelectorAll(".case.aide").forEach(c => c.classList.remove("aide"));
-    aideT = setTimeout(() => {   // 3 s sans bouger : un morceau frétille et sa case s'allume
+    clearTimeout(aideT); traces.forEach(t => t.classList.remove("aide"));
+    aideT = setTimeout(() => {   // 3 s sans bouger : une pièce frétille et sa place s'allume dans le cadre
       const pc = pieces.find(q => !q.pose); if(fini || !pc) return;
       pc.el.classList.remove("frise"); void pc.el.offsetWidth; pc.el.classList.add("frise");
-      plateau.children[pc.i].classList.add("aide");
-      aideT = setTimeout(relancerAide, 2200);   // la case reste allumée un moment, puis l'aide recommence plus tard
+      traces[pc.i].classList.add("aide");
+      aideT = setTimeout(relancerAide, 2200);
     }, 3000);
   };
   relancerAide();
   pieces.forEach(pc => {
-    let dx = 0, dy = 0, tenu = false;
-    pc.el.addEventListener("pointerdown", e => {
+    const forme = pc.el.firstElementChild; let dx = 0, dy = 0, tenu = false;
+    forme.addEventListener("pointerdown", e => {
       if(pc.pose || fini) return;
-      tenu = true; pc.el.setPointerCapture(e.pointerId); pc.el.classList.add("tient");
-      const r = rj(); dx = e.clientX - r.left - pc.x - PIECE / 2; dy = e.clientY - r.top - pc.y - PIECE / 2;
-      placer(pc, pc.x, pc.y, 1.05, 0); relancerAide(); $("consigne").style.opacity = .35; e.preventDefault();
+      tenu = true; forme.setPointerCapture(e.pointerId); pc.el.classList.add("tient");
+      const r = rj(), fx = e.clientX - r.left, fy = e.clientY - r.top;
+      // la pièce grandit autour du doigt : on garde le point touché sous le doigt
+      dx = (pc.x - fx) / BAC; dy = (pc.y - fy) / BAC;
+      placer(pc, fx + dx, fy + dy, 1, 0); relancerAide(); $("consigne").style.opacity = .35; e.preventDefault();
     });
-    pc.el.addEventListener("pointermove", e => {
+    forme.addEventListener("pointermove", e => {
       if(!tenu) return;
-      const r = rj(); placer(pc, e.clientX - r.left - dx - PIECE / 2, e.clientY - r.top - dy - PIECE / 2, 1.05, 0);
+      const r = rj(); placer(pc, e.clientX - r.left + dx, e.clientY - r.top + dy, 1, 0);
     });
     const lacher = () => {
       if(!tenu) return; tenu = false; pc.el.classList.remove("tient");
-      const c = cible(pc.i);
-      if(Math.hypot(pc.x - c.x, pc.y - c.y) <= ACCROCHE){
-        pc.pose = true; pc.el.classList.add("pose"); placer(pc, c.x, c.y, 1, 0);   // il s'emboîte, et on entend le mot
-        plateau.children[pc.i].classList.remove("aide");
+      const q = qc(pc.i), cx = ox + q.x, cy = oy + q.y;
+      if(Math.hypot(pc.x - cx, pc.y - cy) <= ACCROCHE){
+        pc.pose = true; pc.el.classList.add("pose"); placer(pc, cx, cy, 1, 0);   // elle s'emboîte, et on entend le mot
+        traces[pc.i].classList.remove("aide");
         poses++; Lab.play(p);
         if(poses === 4){ fini = true; clearTimeout(aideT); setTimeout(() => victoire(p), 450); }
-      } else placer(pc, pc.repos.x, pc.repos.y, BAC, pc.repos.r);   // trop loin : il revient dans le bac
+      } else placer(pc, pc.repos.x, pc.repos.y, BAC, pc.repos.r);   // trop loin : elle revient dans le bac
       relancerAide();
     };
-    pc.el.addEventListener("pointerup", lacher); pc.el.addEventListener("pointercancel", lacher);
+    forme.addEventListener("pointerup", lacher); forme.addEventListener("pointercancel", lacher);
   });
 }
 
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
 function victoire(p){
   $("consigne").textContent = T.gagne; $("consigne").style.opacity = 1;
-  $("jeu").classList.add("complet"); $("plateau").classList.add("complet");
+  $("jeu").classList.add("complet"); $("scene").classList.add("fini");
   $("carte").classList.add("gagne"); $("scene").classList.add("gagne");
   const sc = $("scene"), W = sc.clientWidth, H = $("carte").offsetHeight;
   for(let i = 0; i < 14; i++){
