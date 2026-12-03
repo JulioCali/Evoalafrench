@@ -39,6 +39,10 @@ const Apercu = (() => {
     // une carte avec des bulles de couleur (une par syllabe), la 2e plus grosse, la 1re déjà éclatée en syllabe
     burbujas: () => carte(22, 10, 76, 70) + img(48, 16, 24, 18) + ligne(40, 40, 40, "#3B3550", 5)
       + ligne(30, 56, 14, "#5B5670", 4) + c(58, 57, 9, "#3E9BD6") + c(80, 57, 6.5, "#D9659B") + c(55, 54, 2.2, W) + c(78, 55, 1.6, W) + ligne(44, 70, 32, T),
+    // un mur de briques de couleur avec un trou qui laisse voir la carte, un petit personnage dessous qui tire
+    ladrillos: () => [0, 1, 2, 3, 4, 5].map(rg => [0, 1, 2, 3].map(co => { const x = 24 + co * 18 + (rg % 2 ? 9 : 0), y = 8 + rg * 9;
+        return (rg >= 2 && rg <= 4 && co >= 1 && co <= 2) || x > 92 ? "" : r(x, y, 17, 8, ["#7B66D9", "#3E9BD6", "#D9659B", "#E0962A", "#3DBE7E", "#9C8AF0"][rg], 1); }).join("")).join("")
+      + ligne(46, 30, 28, "#3B3550", 4) + ligne(50, 40, 20, T) + r(58, 66, 3, 6, "#FFC93C", 1.5) + c(60, 80, 6, "#F5A35C") + `<path d="M60 74c1-3 3-4 5-4" stroke="#3DBE7E" stroke-width="2" fill="none" stroke-linecap="round"/>` + ligne(34, 88, 52, L, 3),
     // 3 gobelets rouges sur une table, celui du milieu soulevé sur la carte retournée « ? »
     vasos: () => r(20, 74, 80, 4, L, 2) + `<rect x="54" y="52" width="12" height="16" rx="2" fill="${V}"/><text x="60" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#FFC93C" font-family="Poppins, sans-serif">?</text>`
       + [[33, 52], [60, 20], [87, 52]].map(([x, y]) => `<path d="M${x - 11} ${y}h22l-3 22h-16z" fill="#E5484D"/><rect x="${x - 12.5}" y="${y - 2}" width="25" height="4" rx="2" fill="#C4313A"/>`).join(""),
