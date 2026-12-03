@@ -241,7 +241,7 @@ function dechirer(p){
       $("consigne").style.opacity = .35;
     }
     dernierX = q.x; relancerAide();
-    if(fait >= SEUIL){ fini = true; fait = 1; dessiner(); clearTimeout(aideT); clearTimeout(inactif); sc.classList.remove("aide"); reveler(p); }
+    if(fait >= SEUIL){ Lab.ding?.(); fini = true; fait = 1; dessiner(); clearTimeout(aideT); clearTimeout(inactif); sc.classList.remove("aide"); reveler(p); }
   });
   const lever = () => { actif = false; };
   sc.addEventListener("pointerup", lever); sc.addEventListener("pointercancel", lever);

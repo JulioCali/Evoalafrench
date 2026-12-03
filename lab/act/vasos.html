@@ -240,7 +240,7 @@ function jouer(p){
       setTimeout(() => { lever(v, false); delete el.dataset.leve; $("consigne").textContent = T.choisir; }, 1000);
       return;
     }
-    fini = true; clearTimeout(aideT);
+    Lab.ding?.(); fini = true; clearTimeout(aideT);
     lever(v, true); petite.style.opacity = 1;
     // la carte sort : elle part de la petite carte et grandit en se retournant
     setTimeout(() => {

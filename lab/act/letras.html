@@ -353,6 +353,7 @@ function choix(p, c, b){
   requestAnimationFrame(() => { v.style.transform = `translate(${t.left + t.width / 2 - (a.left + a.width / 2)}px,${t.top - a.top - 2}px)`; });
   const ici = place; place++;
   const dernier = place === c.morceaux.length;
+  if(dernier) Lab.ding?.();
   if(dernier){ fini = true; clearTimeout(hAide); } else { cs[place]?.classList.add("ici"); armerAide(c); }
   setTimeout(() => {
     v.remove();

@@ -262,7 +262,7 @@ function jouer(p){
         pc.pose = true; pc.el.classList.add("pose"); placer(pc, cx, cy, 1, 0);   // elle s'emboîte (le mot ne s'entend qu'à la fin)
         traces[pc.i].classList.remove("aide");
         poses++;
-        if(poses === NB){ fini = true; clearTimeout(aideT); setTimeout(() => victoire(p), 450); }
+        if(poses === NB){ Lab.ding?.(); fini = true; clearTimeout(aideT); setTimeout(() => victoire(p), 450); }
       } else placer(pc, pc.repos.x, pc.repos.y, BAC, pc.repos.r);   // trop loin : elle revient dans le bac
       relancerAide();
     };

@@ -198,7 +198,7 @@ function choix(p, c, b){
     prononcer(p); armerAide(c);
     return;
   }
-  fini = true; clearTimeout(hAide);
+  Lab.ding?.(); fini = true; clearTimeout(hAide);
   $("consigne").classList.remove("oups");
   $("tuiles").querySelectorAll(".tuile").forEach(x => { x.classList.remove("aide"); if(x !== b) x.classList.add("partie"); });
   b.classList.add("bonne");

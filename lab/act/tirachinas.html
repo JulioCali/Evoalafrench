@@ -319,7 +319,7 @@ function frapper(c){
     return;
   }
   // Dernier tir : les briques proches de l'impact explosent, puis une onde part de ce point et fait tomber tout le mur
-  g.fini = true; clearTimeout(g.hAide); clearTimeout(g.hLien); effacerVisee(); montrerAide(false); $("reveler").classList.remove("on");
+  Lab.ding?.(); g.fini = true; clearTimeout(g.hAide); clearTimeout(g.hLien); effacerVisee(); montrerAide(false); $("reveler").classList.remove("on");
   let fin = 0;
   g.briques.forEach(q => { if(!q.vive) return;
     const m = { x: (q.x0 + q.x1) / 2, y: (q.y0 + q.y1) / 2 }, d = Math.hypot(m.x - c.x, m.y - c.y), t = d * 1.6;
@@ -371,7 +371,7 @@ function casser(q){
 }
 // Il reste peu de briques : elles tombent toutes, puis la victoire
 function finir(p){
-  const g = jeu; if(g.fini) return; g.fini = true;
+  const g = jeu; if(g.fini) return; Lab.ding?.(); g.fini = true;
   cancelAnimationFrame(g.raf); clearTimeout(g.hAide); clearTimeout(g.hLien);
   effacerVisee(); g.vol = true;
   montrerAide(false); $("reveler").classList.remove("on");

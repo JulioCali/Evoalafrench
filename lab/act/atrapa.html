@@ -238,7 +238,7 @@ function choix(p, c, b){
     prononcer(p); armerAide(c);
     return;
   }
-  fini = true; clearTimeout(hAide); cancelAnimationFrame(raf);
+  Lab.ding?.(); fini = true; clearTimeout(hAide); cancelAnimationFrame(raf);
   $("consigne").classList.remove("oups"); $("consigne").textContent = T.consigne;
   $("ciel").querySelectorAll(".chute").forEach(x => { x.classList.remove("aide"); if(x !== b) x.classList.add("fumee"); });
   // le mot attrapé monte se poser dans la carte

@@ -110,7 +110,8 @@ const Lab = (() => {
   function primeDing(){ if(dingPret) return; dingPret = true; dingEl.muted = true;
     dingEl.play().then(() => { dingEl.pause(); dingEl.currentTime = 0; dingEl.muted = false; }).catch(() => { dingPret = false; dingEl.muted = false; }); }
   ["touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, primeDing, true));
-  function ding(){ try{ dingEl.muted = false; dingEl.currentTime = 0; const r = dingEl.play(); r?.catch?.(() => {}); }catch(e){} }
+  let dernierDing = 0;
+  function ding(){ const t = Date.now(); if(t - dernierDing < 1500) return; dernierDing = t; try{ dingEl.muted = false; dingEl.currentTime = 0; const r = dingEl.play(); r?.catch?.(() => {}); }catch(e){} }
   const isUnlocked = () => WA ? !!ctx && ctx.state === "running" : unlocked;
   const duree = () => { const d = WA ? src?.buffer?.duration : player.duration; return isFinite(d) ? d : 0; };
   const stop = () => { stopWA(); try{ player.pause(); }catch(e){} };

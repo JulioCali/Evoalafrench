@@ -243,7 +243,7 @@ function glisser(p, c, b){
 }
 // La bonne étiquette se pose dans l'emplacement de la carte
 function poser(p, b){
-  essais++; fini = true; clearTimeout(hAide);
+  essais++; Lab.ding?.(); fini = true; clearTimeout(hAide);
   $("consigne").classList.remove("oups"); $("consigne").textContent = T.consigne;
   const a = b.getBoundingClientRect(), d = $("depot").getBoundingClientRect();
   const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(b.style.transform) || [0, 0, 0];

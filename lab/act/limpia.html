@@ -235,7 +235,7 @@ function gratter(p){
       Object.assign(b.style, { left: z.x + "px", top: z.y + "px", width: z.w + "px", height: z.h + "px" });
       scene.appendChild(b); setTimeout(() => b.remove(), 800);
     });
-    if(!fini && zones.every(z => z.ok)){ fini = true; clearTimeout(inactif); clearTimeout(aideT); scene.classList.remove("aide"); tor.classList.remove("on"); setTimeout(() => reveler(p), 450); }
+    if(!fini && zones.every(z => z.ok)){ Lab.ding?.(); fini = true; clearTimeout(inactif); clearTimeout(aideT); scene.classList.remove("aide"); tor.classList.remove("on"); setTimeout(() => reveler(p), 450); }
   };
   const marquer = (x, y) => {
     for(let cy = Math.max(0, Math.floor((y - BROSSE) / CASE)); cy <= Math.min(rows - 1, Math.floor((y + BROSSE) / CASE)); cy++)

@@ -273,7 +273,7 @@ function casser(q){
 }
 // Il reste peu de briques : elles tombent toutes, puis la victoire
 function finir(p){
-  const g = jeu; if(g.fini) return; g.fini = true;
+  const g = jeu; if(g.fini) return; Lab.ding?.(); g.fini = true;
   cancelAnimationFrame(g.raf); clearTimeout(g.hAide); clearTimeout(g.hLien);
   g.balles.forEach(b => b.el.remove()); g.balles = [];
   montrerAide(false); $("scene").classList.remove("tire"); $("reveler").classList.remove("on");

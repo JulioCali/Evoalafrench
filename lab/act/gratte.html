@@ -196,7 +196,7 @@ function gratter(p){
     for(let s = 0; s <= d; s += BROSSE / 2) marquer(last.x + (q.x - last.x) * s / d, last.y + (q.y - last.y) * s / d);
     if(Math.random() < .35) paillette(q.x, q.y);
     last = q; relancerAide(); $("consigne").style.opacity = .35;
-    if(faites / grille.length >= SEUIL){ fini = true; clearTimeout(inactif); reveler(p); }
+    if(faites / grille.length >= SEUIL){ Lab.ding?.(); fini = true; clearTimeout(inactif); reveler(p); }
   });
   const lever = () => { last = null; };
   cv.addEventListener("pointerup", lever); cv.addEventListener("pointercancel", lever);

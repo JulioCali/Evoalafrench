@@ -361,7 +361,7 @@ function toucher(p, i){
   tambour(s.classList.contains("acc")); gouttes(s);
   idx++;
   if(idx < syls.length){ syls[idx].classList.add("prochain"); armerAide(); }
-  else { clearTimeout(minuteur); fini = true; reveler(p); }
+  else { Lab.ding?.(); clearTimeout(minuteur); fini = true; reveler(p); }
 }
 function gouttes(s){
   const a = s.querySelector(".bulle").getBoundingClientRect(), c = getComputedStyle(s).getPropertyValue("--c");

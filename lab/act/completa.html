@@ -225,7 +225,7 @@ function choix(p, c, b){
     armerAide(c);
     return;
   }
-  fini = true; clearTimeout(hAide);
+  Lab.ding?.(); fini = true; clearTimeout(hAide);
   $("tuiles").querySelectorAll(".tuile").forEach(x => x.classList.remove("aide"));
   $("consigne").classList.remove("oups");
   // la lettre vole jusqu'au trou
