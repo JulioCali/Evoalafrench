@@ -51,15 +51,30 @@ function ask(){
   const p = list[k]; opts = Lab.shuffle([p, ...Lab.shuffle(pool.filter(x => x.fr !== p.fr && x.es !== p.es)).slice(0, 2)]);
   $("zone").innerHTML = `<div class="q">${Lab.icon(p, 110)}<h2>${p.es}</h2><div class="fr" id="fr"></div>
     <div class="aud">${opts.map((o, i) => `<div class="a"><button class="pl" data-i="${i}" aria-label="Audio ${i + 1}">${Lab.SPK}</button><button class="ck" data-i="${i}" aria-label="Elegir audio ${i + 1}"></button></div>`).join("")}</div></div>`;
+  if(PARC) enchainer();
+}
+// Dans le parcours : les 3 audios se jouent l'un après l'autre au départ (le bouton s'allume) ; un toucher arrête l'enchaînement
+let tourAudio = 0;
+async function enchainer(){
+  const t = ++tourAudio;
+  for(let i = 0; i < opts.length; i++){
+    if(t !== tourAudio) return;
+    const b = document.querySelectorAll(".pl")[i]; if(!b) return;
+    document.querySelectorAll(".pl").forEach(x => x.classList.toggle("on", x === b));
+    await Lab.playToEnd(opts[i]);
+    await new Promise(r => setTimeout(r, 350));
+  }
+  if(t === tourAudio) document.querySelectorAll(".pl").forEach(x => x.classList.remove("on"));
 }
 $("zone").onclick = e => {
   const pl = e.target.closest(".pl"), ck = e.target.closest(".ck");
+  if(pl || ck) tourAudio++;   // l'apprenant prend la main : fin de l'enchaînement des audios
   if(pl){ document.querySelectorAll(".pl").forEach(b => b.classList.toggle("on", b === pl)); Lab.play(opts[pl.dataset.i]); return; }
   if(ck && !checked){ choice = +ck.dataset.i; document.querySelectorAll(".ck").forEach(b => b.classList.toggle("sel", b === ck)); $("ok").disabled = false; }
 };
 $("ok").onclick = () => {
   if(checked){ k++; return ask(); }
-  checked = true; const p = list[k], good = opts[choice] === p; if(good) score++;
+  checked = true; tourAudio++; const p = list[k], good = opts[choice] === p; if(good) score++;
   const cks = document.querySelectorAll(".ck");
   cks[choice].classList.remove("sel"); cks[choice].classList.add(good ? "good" : "bad");
   if(!good) cks[opts.indexOf(p)].classList.add("good");

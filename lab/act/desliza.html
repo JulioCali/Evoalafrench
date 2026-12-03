@@ -172,7 +172,7 @@ function suivante(){
   const son = JUGE_AUDIO ? prop : p;
   const jouer = () => ecouter(son);
   ["hp", "lect", "ghp"].forEach(id => { const b = $(id); if(b){ b.onclick = jouer; b.onpointerdown = e => e.stopPropagation(); } });
-  if(NIV !== 1) jouer();
+  if(NIV !== 1 || PARC) jouer();   // dans le parcours, le son part toujours
   $("b-no").onclick = () => repondre(false);
   $("b-si").onclick = () => repondre(true);
   glisser(carte);

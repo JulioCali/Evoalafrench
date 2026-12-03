@@ -89,13 +89,22 @@ const Lab = (() => {
       return true;
     }catch(e){ return false; }
   }
+  // Dans le parcours (?parcours=1, activité dans un cadre), les sons passent par le lecteur de la page du parcours :
+  // il est déjà débloqué par les touchers sur cette page (iPhone), donc le son de départ d'une activité part tout seul.
+  // Pas pour les activités à micro (Web Audio, qui doit rester dans la page du micro).
+  function relais(){
+    if(WA) return null;
+    try{ const L = window.parent !== window && /[?&]parcours=1\b/.test(location.search) && window.parent.Lab; return L && L !== Lab ? L : null; }catch(e){ return null; }
+  }
   async function play(p){
+    const R = relais(); if(R){ R.vitesse(rate); return R.play(p); }
     if(WA) return playWA(p, false);
     const u = await audioUrl(p); if(!u) return false; player.src = u;
     player.defaultPlaybackRate = player.playbackRate = rate; player.preservesPitch = player.webkitPreservesPitch = true;
     try{ await player.play(); return true; }catch(e){ return false; }
   }
   async function playToEnd(p){
+    const R = relais(); if(R){ R.vitesse(rate); return R.playToEnd(p); }
     if(WA) return playWA(p, true);
     if(!(await play(p))) return false;
     await new Promise(r => { const fin = () => { player.removeEventListener("ended", fin); player.removeEventListener("pause", fin); r(); };
@@ -125,6 +134,7 @@ const Lab = (() => {
   ["touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, debloquerDing, true));
   try{ const c0 = ctxOk(); if(c0) chargerDing(c0); }catch(e){}   // préchargé dès l'ouverture (le décodage marche avant le premier toucher)
   function ding(){
+    const R = relais(); if(R) return R.ding();
     const t = Date.now(); if(t - dernierDing < 1500) return; dernierDing = t;
     const c = ctx;
     if(c && dingBuf){
@@ -133,9 +143,9 @@ const Lab = (() => {
     }
     try{ dingEl.currentTime = 0; dingEl.play()?.catch?.(() => {}); }catch(e){}
   }
-  const isUnlocked = () => WA ? !!ctx && ctx.state === "running" : unlocked;
-  const duree = () => { const d = WA ? src?.buffer?.duration : player.duration; return isFinite(d) ? d : 0; };
-  const stop = () => { stopWA(); try{ player.pause(); }catch(e){} };
+  const isUnlocked = () => relais() ? relais().unlocked() : WA ? !!ctx && ctx.state === "running" : unlocked;
+  const duree = () => { const R = relais(); if(R) return R.duree(); const d = WA ? src?.buffer?.duration : player.duration; return isFinite(d) ? d : 0; };
+  const stop = () => { const R = relais(); if(R) R.stop(); stopWA(); try{ player.pause(); }catch(e){} };
   const icon = (p, s = 56) => p.icon ? `<div class="ic" style="--s:${s}px;background-image:url('/${p.icon[0]}');--i:${p.icon[1]}"></div>` : "";
   function toast(m){ let t = document.querySelector(".toast"); if(!t){ t = document.createElement("div"); t.className = "toast"; document.body.append(t); }
     t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); }
@@ -182,3 +192,4 @@ const Lab = (() => {
   return { load, themes, phrases, voisins, play, stop, duree, ding, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK,
     parcours, renvoyer, enParcours, idDe };
 })();
+window.Lab = Lab;   // visible depuis les activités du parcours (relais audio)

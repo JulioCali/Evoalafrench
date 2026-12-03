@@ -411,7 +411,7 @@ const ACTIVITES = {
     { id: "oyes", url: "oyes.html", fam: "oyes", ok: okBase, nom: "¿Qué oyes?" },
     { id: "desliza1", url: "desliza.html?nivel=1", fam: ["desliza", "trad"], ok: aImage, nom: "Desliza · Traducción" },
     { id: "desliza2", url: "desliza.html?nivel=2", fam: "desliza", ok: aImage, nom: "Desliza · Traducción y audio" },
-    { id: "imagen", url: "imagen.html", ok: aImage, nom: "Elige la buena imagen" },
+    { id: "imagen", url: "imagen.html", ok: aImage, nom: "Elige la imagen correcta" },
     { id: "memory", url: "memory.html", fam: "paires", groupe: true, ok: deuxLangues, nom: "Memory" }
   ],
   M: [
@@ -669,7 +669,7 @@ function ecranCartas(){
   $("#app").innerHTML = `<div class="fin"><button class="saltar" id="b-saltar">Saltar${SVG.skip}</button>
     <h1>Tus cartas</h1><p class="sous">${nNew ? `${nNew} carta${nNew > 1 ? "s" : ""} nueva${nNew > 1 ? "s" : ""} en tu colección` : "Cartas repasadas"}</p>
     <div class="grille3 anim" style="margin-top:12px">${cartes}</div>
-    <div class="astuce">${medaille(2, 30)}<span>Mañana, Evo te propondrá repasarlas: cada repaso logrado les da una medalla.</span></div>
+    <div class="astuce">${medaille(2, 30)}<span>Mañana, Evo te propondrá repasarlas: cada repaso logrado te da una medalla.</span></div>
     <div style="flex:1"></div>
     <div class="compte"><span>${appris(sec.mots)} / ${sec.mots.length} cartas en ${esc(sec.name)}</span></div>
     <a class="gros" href="#riego" style="max-width:448px">Continuar</a></div>`;
