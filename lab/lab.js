@@ -9,7 +9,8 @@
    - Lab.vitesse(v)      : débit des audios suivants (1 = normal, 0.75 = plus lent, la voix garde sa hauteur)
    - Lab.stop()          : coupe l'audio en cours
    - Lab.playToEnd(p)    : joue l'audio et attend qu'il soit fini (false s'il n'a pas pu être joué)
-   - Lab.icon(p, size)   : HTML de l'illustration d'une phrase */
+   - Lab.icon(p, size)   : HTML de l'illustration d'une phrase
+   - Lab.duree()         : durée (s) de l'audio en cours, une fois qu'il joue (0 si inconnue) */
 const Lab = (() => {
   let C = null;
   const bundles = {}, urls = {};
@@ -102,6 +103,7 @@ const Lab = (() => {
   }
   let rate = 1; const vitesse = v => { rate = v; };
   const isUnlocked = () => WA ? !!ctx && ctx.state === "running" : unlocked;
+  const duree = () => { const d = WA ? src?.buffer?.duration : player.duration; return isFinite(d) ? d : 0; };
   const stop = () => { stopWA(); try{ player.pause(); }catch(e){} };
   const icon = (p, s = 56) => p.icon ? `<div class="ic" style="--s:${s}px;background-image:url('/${p.icon[0]}');--i:${p.icon[1]}"></div>` : "";
   function toast(m){ let t = document.querySelector(".toast"); if(!t){ t = document.createElement("div"); t.className = "toast"; document.body.append(t); }
@@ -113,5 +115,5 @@ const Lab = (() => {
   }
   // icône haut-parleur, la même que dans le guide
   const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
-  return { load, themes, phrases, voisins, play, stop, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK };
+  return { load, themes, phrases, voisins, play, stop, duree, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK };
 })();

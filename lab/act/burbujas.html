@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lab Evoala"><meta name="theme-color" content="#6C4FE0">
+<title>Las burbujas · Laboratorio Evoala</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+  body{overflow-x:hidden}
+  .wrap{padding-bottom:30px}
+  .segs{flex:1;display:flex;gap:4px}
+  .segs i{flex:1;height:10px;border-radius:99px;background:#E4DEFA;transition:background .25s}
+  .segs i.ici{background:#C4BAF4}.segs i.vu{background:#3E9BD6}
+  .cpt{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
+  .consigne{margin:8px 0 12px;text-align:center;font-size:17px;font-weight:600;color:var(--violet-dark);min-height:26px}
+  .scene{position:relative;max-width:340px;margin:0 auto}
+  .carte{position:relative;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12);display:flex;flex-direction:column;align-items:center;padding:20px 18px 20px;overflow:hidden;isolation:isolate}
+  /* ce qui apparaît après les bulles : image, mot, traduction, bouton d'écoute (places réservées, invisibles) */
+  .apparait{opacity:0;transform:translateY(8px) scale(.94);transition:opacity .35s,transform .45s cubic-bezier(.2,1.5,.4,1)}
+  .apparait.vu{opacity:1;transform:none}
+  .z-img{width:140px;height:140px;border-radius:26px;background:#FFF6E8;display:grid;place-items:center}
+  .z-img .ic{border-radius:20px}
+  .z-img .chiffre{font-size:72px;font-weight:700;color:var(--violet-dark);line-height:1;letter-spacing:-.02em}
+  .z-img .chiffre.long{font-size:52px}
+  .fr{margin:14px 0 0;font-weight:700;letter-spacing:-.01em;line-height:1.18;text-align:center;font-size:30px;min-height:36px}
+  .fr.m{font-size:25px}.fr.l{font-size:21px}
+  .tr{margin:12px 0 0;font-size:18px;color:var(--gray);text-align:center;line-height:1.35;background:var(--lav2);border-radius:14px;padding:6px 14px}
+  /* les bulles : une par syllabe de la prononciation écrite, la syllabe accentuée plus grosse */
+  .bulles{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 18px;margin-top:14px;min-height:90px;width:100%}
+  .motpr{display:flex;align-items:center;gap:4px}
+  .syl{position:relative;display:grid;place-items:center;min-width:var(--b);height:calc(var(--b) + 6px);-webkit-tap-highlight-color:transparent}
+  .syl.acc{--b:var(--ba)}
+  .bulle{position:absolute;left:50%;top:50%;width:var(--b);height:var(--b);margin:calc(var(--b) / -2) 0 0 calc(var(--b) / -2);border-radius:50%;background:var(--c);transition:transform .2s,opacity .2s}
+  .bulle::before{content:"";position:absolute;left:22%;top:18%;width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.75)}
+  .bulle::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.9);font-weight:700;font-size:calc(var(--b) * .42)}
+  .syl.prochain .bulle{animation:flotte 1.3s ease-in-out infinite}
+  .syl.aide .bulle{animation:aide .7s ease-in-out infinite}
+  .syl.non .bulle{animation:non .35s ease-in-out}
+  .syl.eclate .bulle{transform:scale(1.35);opacity:0}
+  .txt{font-size:20px;font-weight:600;color:#5B5670;white-space:nowrap;opacity:0;transform:scale(.4);transition:opacity .2s,transform .35s cubic-bezier(.2,1.7,.4,1),color .15s}
+  .syl.acc .txt{font-size:27px;font-weight:700;color:var(--violet-dark)}
+  .syl.eclate .txt{opacity:1;transform:none}
+  /* karaoké pendant la prononciation */
+  .syl.chante .txt{color:var(--violet);transform:scale(1.18)}
+  .syl::after{content:"";position:absolute;left:15%;right:15%;bottom:2px;height:4px;border-radius:2px;background:var(--violet);transform:scaleX(0);transition:transform .15s}
+  .syl.chante::after{transform:scaleX(1)}
+  /* à la fin, les syllabes se resserrent en mots, avec des tirets, comme la prononciation écrite des autres cartes */
+  .bulles.serre{gap:6px 12px}
+  .bulles.serre .motpr{gap:0}
+  .bulles.serre .syl{min-width:0;height:40px;padding:0 1px;transition:min-width .35s,height .35s}
+  .bulles.serre .motpr .syl + .syl .txt::before{content:"-";color:#B9B4C9;font-weight:600}
+  @keyframes flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes aide{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  @keyframes non{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .goutte{position:fixed;z-index:20;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:goutte .5s ease-out forwards}
+  @keyframes goutte{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+  .ecoute{margin-top:14px;display:inline-flex;align-items:center;gap:12px;padding:8px 22px 8px 10px;border-radius:16px;background:var(--lav);color:var(--violet-dark);font-weight:600;font-size:16px;pointer-events:none}
+  .scene.gagne .ecoute{pointer-events:auto}
+  .ecoute .c{width:40px;height:40px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center}
+  .ecoute .c svg{width:20px;height:20px;fill:#4A33B0}
+  .ecoute.joue .c{animation:pulse 1s infinite}
+  .ecoute.attend .c{background:var(--violet)}.ecoute.attend .c svg{fill:#fff}
+  /* la victoire, comme dans les autres mini-jeux */
+  .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes gagne{0%{transform:scale(.96)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
+  .reflet{position:absolute;inset:-40%;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,236,170,.75) 50%,transparent 60%);transform:translateX(-70%);opacity:0}
+  .carte.gagne .reflet{animation:reflet 1s ease-in-out .1s forwards}
+  @keyframes reflet{0%{transform:translateX(-70%);opacity:1}100%{transform:translateX(70%);opacity:1}}
+  .halo{position:absolute;inset:-8px;border-radius:34px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 0 4px #FFD666,0 0 34px 8px rgba(255,200,60,.55)}
+  .scene.gagne .halo{animation:halo 1.6s ease-out forwards}
+  @keyframes halo{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+  .etoile{position:absolute;z-index:7;pointer-events:none;opacity:0;animation:etoile 1.1s ease-out forwards}
+  .etoile svg{width:100%;height:100%;fill:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.8))}
+  @keyframes etoile{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}}
+  .bas{max-width:340px;margin:18px auto 0;min-height:60px}
+  .bas .okb{width:100%;opacity:0;pointer-events:none;transition:opacity .35s}
+  .bas.fini .okb{opacity:1;pointer-events:auto}
+  /* fin de série */
+  .liste{display:flex;flex-direction:column;gap:8px;margin:12px 0 18px;text-align:left}
+  .liste button{display:flex;align-items:center;gap:12px;background:var(--lav2);border-radius:14px;padding:8px 12px;font-size:15px;color:var(--ink);text-align:left}
+  .liste .ic,.liste .mini{--s:40px;border-radius:10px}
+  .liste .mini{width:40px;height:40px;display:grid;place-items:center;background:#FFF6E8;color:var(--violet-dark);font-weight:700;font-size:15px;flex:none}
+  .liste small{display:block;color:var(--gray);font-size:13px}
+  .liste .hp{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;flex:none}
+  .liste .hp svg{width:16px;height:16px;fill:#4A33B0}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 10px rgba(108,79,224,0)}}
+  body.parcours .top{display:none}
+  body.parcours .wrap{padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../" aria-label="Volver">‹</a><div class="segs" id="segs"></div><span class="cpt" id="cpt"></span><a class="tag" href="../grille.html?act=Las%20burbujas" style="text-decoration:none">📋</a></div>
+  <div id="zone"></div>
+</div>
+<script src="../lab.js"></script>
+<script>
+// Las burbujas (ex « Tape le rythme », Découverte) — une bulle par syllabe de la prononciation écrite (pr),
+// la syllabe accentuée en plus grosse bulle. On touche les bulles une par une, de gauche à droite : chacune éclate
+// avec un petit son de tambour (pas la voix) et montre sa syllabe. Toutes éclatées : le mot, l'image et la traduction
+// apparaissent, la carte scintille, puis le mot est prononcé et les syllabes s'allument en même temps (karaoké).
+// Mauvaise bulle = elle frétille et la bonne sautille ; 3 s sans toucher, la bonne grossit : aucun échec, résultat « vu ».
+// Mode labo : choix du thème, série de 6 mots. Mode parcours (?parcours=1) : reçoit un mot (ou un lot) par postMessage.
+const Q = new URLSearchParams(location.search);
+const PARCOURS = Q.get("parcours") === "1";
+const EN = Q.get("langue") === "en";
+const T = EN ? { titre: "Bubbles", sous: "Pop the bubbles one by one to discover a new word and its rhythm.", consigne: "Tap the bubbles one by one", gagne: "New word!", ecouter: "Listen again", suivant: "Next", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
+               : { titre: "Las burbujas", sous: "Explota las burbujas una por una para descubrir una palabra nueva y su ritmo.", consigne: "Toca las burbujas una por una", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
+const N = 6;
+const COULEURS = ["#7B66D9", "#3E9BD6", "#D9659B", "#E0962A", "#3DBE7E"];
+const AIDE_MS = 3000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const dort = ms => new Promise(r => setTimeout(r, ms));
+let theme = "", list = [], k = 0, t0 = 0, idx = 0, syls = [], fini = false, enAttente = null, resultats = [], minuteur = null, tour = 0;
+
+const motDe = p => ({ ...p, trad: p.trad ?? p.es });
+const ok = p => p.fr && (p.es || p.trad) && p.audio && !/…|\.\.\./.test(p.fr);
+const taille = fr => fr.length <= 14 ? "" : fr.length <= 26 ? "m" : "l";
+
+// Découpe de la prononciation écrite : mots séparés par des espaces, syllabes par des tirets ; majuscules = accent.
+function decouper(p){
+  const src = (p.pr || p.fr).replace(/\.\.\.|…/g, " ");
+  return src.split(/\s+/).map(m => m.split("-").map(s => s.replace(/[¡!¿?,.;:«»"]/g, "")).filter(s => /\p{L}|\d/u.test(s))
+    .map(s => { const L = [...s].filter(c => /\p{L}/u.test(c)), maj = L.filter(c => c !== c.toLowerCase()).length;
+      return { t: s, acc: L.length > 0 && maj * 2 > L.length }; })).filter(m => m.length);
+}
+
+// Illustration en meilleure qualité (img/icons-hd), avec repli sur la planche d'origine
+const hdOk = {};
+function illu(p, s){
+  if(p.num != null && p.num !== "") return `<span class="chiffre${String(p.num).length > 3 ? " long" : ""}">${esc(p.num)}</span>`;
+  if(!p.icon) return "";
+  const orig = "/" + p.icon[0], hd = orig.replace("/img/icons/", "/img/icons-hd/");
+  return `<div class="ic" data-orig="${orig}" style="--s:${s}px;background-image:url('${hdOk[hd] === false ? orig : hd}');--i:${p.icon[1]}"></div>`;
+}
+function verifierHd(el){
+  el.querySelectorAll(".ic[data-orig]").forEach(d => {
+    const hd = d.style.backgroundImage.slice(5, -2); if(hdOk[hd] !== undefined) return;
+    const im = new Image(); im.onload = () => { hdOk[hd] = true; }; im.onerror = () => { hdOk[hd] = false; d.style.backgroundImage = `url('${d.dataset.orig}')`; }; im.src = hd;
+  });
+}
+
+// Petit son de tambour (synthétisé, pas la voix) : plus grave et plus fort pour la syllabe accentuée
+let actx = null;
+function tambour(acc){
+  try{
+    actx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state !== "running") actx.resume();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(acc ? 150 : 240, t); o.frequency.exponentialRampToValueAtTime(acc ? 60 : 110, t + .16);
+    g.gain.setValueAtTime(acc ? .9 : .55, t); g.gain.exponentialRampToValueAtTime(.001, t + (acc ? .28 : .18));
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + .3);
+  }catch(e){}
+}
+
+// ---------- Mode labo ----------
+function accueil(){
+  $("cpt").textContent = ""; $("segs").innerHTML = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${T.titre}</h2>
+    <p class="muted">${T.sous}</p>
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">${T.empezar}</button></div>`;
+  Lab.themeSelect($("theme"), v => { theme = v; });
+  $("theme").value = theme;
+  $("go").onclick = start;
+}
+function start(){
+  let pool = Lab.phrases(theme).filter(ok);
+  if(pool.length < 3) pool = Lab.phrases("").filter(ok);
+  list = pool.slice(0, N).map(motDe); k = 0; resultats = [];
+  carte();
+}
+function segments(){ $("segs").innerHTML = list.map((_, i) => `<i class="${i < k ? "vu" : i === k ? "ici" : ""}"></i>`).join(""); }
+function finSerie(){
+  segments(); $("cpt").textContent = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt="" onerror="this.src='/img/ui/evo.png'"><h2>${T.fin(list.length)}</h2>
+    <div class="liste">${list.map((p, i) => `<button data-i="${i}">${p.num ? `<span class="mini">${esc(p.num)}</span>` : illu(p, 40)}<span><b>${esc(p.fr)}</b><small>${esc(p.trad)}</small></span><span class="hp">${Lab.SPK}</span></button>`).join("")}</div>
+    <button class="btn" id="encore">${T.encore}</button></div>`;
+  verifierHd($("zone"));
+  $("zone").querySelectorAll(".liste button").forEach(b => b.onclick = () => Lab.play(list[+b.dataset.i]));
+  $("encore").onclick = start;
+}
+
+// ---------- Une carte ----------
+function carte(){
+  const p = list[k]; t0 = Date.now(); idx = 0; fini = false; enAttente = null; tour++;
+  if(!PARCOURS || list.length > 1){ segments(); $("cpt").textContent = `${k + 1} / ${list.length}`; }
+  const mots = decouper(p), n = mots.flat().length;
+  const [b, ba] = n <= 4 ? [72, 92] : n <= 7 ? [58, 74] : [48, 60];
+  let j = 0;
+  const html = mots.map(m => `<span class="motpr">${m.map(s => { const i = j++;
+    return `<button class="syl${s.acc ? " acc" : ""}" data-i="${i}" style="--c:${COULEURS[i % COULEURS.length]}" aria-label="${EN ? "Bubble" : "Burbuja"} ${i + 1}"><span class="bulle"></span><span class="txt">${esc(s.t)}</span></button>`; }).join("")}</span>`).join("");
+  $("zone").innerHTML = `<p class="consigne" id="consigne">${T.consigne}</p>
+    <div class="scene" id="scene"><div class="halo"></div>
+      <div class="carte" id="carte"><div class="reflet"></div>
+        <div class="z-img apparait">${illu(p, 124)}</div>
+        <p class="fr ${taille(p.fr)} apparait">${esc(p.fr)}</p>
+        <div class="bulles" id="bulles" style="--b:${b}px;--ba:${ba}px">${html}</div>
+        <p class="tr apparait">${esc(p.trad)}</p>
+        <button class="ecoute apparait" id="ecoute"><span class="c">${Lab.SPK}</span><span id="ecoute-t">${T.ecouter}</span></button>
+      </div>
+    </div>
+    <div class="bas" id="bas"><button class="okb next" id="suivant">${T.suivant}</button></div>`;
+  verifierHd($("carte"));
+  syls = [...$("bulles").querySelectorAll(".syl")];
+  syls.forEach(s => s.onclick = () => toucher(p, +s.dataset.i));
+  syls[0].classList.add("prochain");
+  $("ecoute").onclick = () => fini && prononcer(p);
+  $("suivant").onclick = suivant;
+  armerAide();
+}
+function armerAide(){
+  clearTimeout(minuteur);
+  minuteur = setTimeout(() => { const s = syls[idx]; if(s && !fini){ s.classList.remove("prochain"); s.classList.add("aide"); } }, AIDE_MS);
+}
+function toucher(p, i){
+  if(fini || i < idx) return;
+  if(i !== idx){   // pas la bonne : elle frétille, la bonne sautille
+    const s = syls[i]; s.classList.remove("non"); void s.offsetWidth; s.classList.add("non");
+    const bon = syls[idx]; bon.classList.remove("prochain"); bon.classList.add("aide");
+    return;
+  }
+  const s = syls[i];
+  s.classList.remove("prochain", "aide"); s.classList.add("eclate");
+  tambour(s.classList.contains("acc")); gouttes(s);
+  idx++;
+  if(idx < syls.length){ syls[idx].classList.add("prochain"); armerAide(); }
+  else { clearTimeout(minuteur); fini = true; reveler(p); }
+}
+function gouttes(s){
+  const a = s.querySelector(".bulle").getBoundingClientRect(), c = getComputedStyle(s).getPropertyValue("--c");
+  for(let j = 0; j < 8; j++){
+    const g = document.createElement("i"); g.className = "goutte"; g.style.background = c;
+    g.style.left = a.left + a.width / 2 - 4 + "px"; g.style.top = a.top + a.height / 2 - 4 + "px";
+    const ang = j / 8 * Math.PI * 2, d = a.width * .55 + Math.random() * 14;
+    g.style.setProperty("--dx", Math.cos(ang) * d + "px"); g.style.setProperty("--dy", Math.sin(ang) * d + "px");
+    document.body.appendChild(g); setTimeout(() => g.remove(), 550);
+  }
+}
+// Toutes les bulles éclatées : le mot, l'image, la traduction et le bouton d'écoute apparaissent, puis la victoire
+async function reveler(p){
+  const t = tour, el = [...$("carte").querySelectorAll(".apparait")];
+  await dort(300);
+  $("bulles").classList.add("serre");
+  await dort(250);
+  for(const [i, e] of [[0, el[1]], [1, el[0]], [2, el[2]], [3, el[3]]]){ if(t !== tour) return; e.classList.add("vu"); await dort(i < 3 ? 320 : 150); }
+  if(t === tour) victoire(p);
+}
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
+function victoire(p){
+  $("consigne").textContent = T.gagne;
+  $("carte").classList.add("gagne"); $("scene").classList.add("gagne");
+  const sc = $("scene"), W = sc.clientWidth, H = $("carte").offsetHeight;
+  for(let i = 0; i < 14; i++){
+    const e = document.createElement("span"); e.className = "etoile"; e.innerHTML = STAR;
+    const a = Math.random() * Math.PI * 2, bord = Math.random() < .5;
+    e.style.left = (bord ? (Math.random() < .5 ? 6 : W - 28) : Math.random() * (W - 22)) + "px";
+    e.style.top = (bord ? Math.random() * (H - 22) : (Math.random() < .5 ? 6 : H - 28)) + "px";
+    e.style.animationDelay = Math.random() * .35 + "s"; e.style.setProperty("--dx", Math.cos(a) * 34 + "px"); e.style.setProperty("--dy", Math.sin(a) * 34 + "px");
+    const t = 14 + Math.random() * 16; e.style.width = e.style.height = t + "px";
+    sc.appendChild(e); setTimeout(() => e.remove(), 1700);
+  }
+  setTimeout(() => prononcer(p), 450);
+  setTimeout(() => $("bas").classList.add("fini"), 900);
+}
+// Joue le mot et allume les syllabes en même temps (karaoké, réparti selon la longueur de chaque syllabe).
+// Sur iPhone, si l'audio est refusé, le bouton invite à toucher et le mot part au toucher suivant.
+let chant = 0;
+async function prononcer(p){
+  const b = $("ecoute"); if(!b) return;
+  const moi = ++chant;
+  b.classList.remove("attend"); $("ecoute-t").textContent = T.ecouter;
+  syls.forEach(s => s.classList.remove("chante"));
+  b.classList.add("joue");
+  const okA = await Lab.play(p);
+  if(!okA){
+    b.classList.remove("joue"); b.classList.add("attend"); $("ecoute-t").textContent = T.touche;
+    if(!enAttente){ enAttente = () => { retirerAttente(); setTimeout(() => prononcer(p), 0); };
+      document.addEventListener("touchend", enAttente, true); document.addEventListener("click", enAttente, true); }
+    return;
+  }
+  const d = (Lab.duree() || .35 * syls.length + .3) * 1000;
+  const debut = d * .08, utile = d * .8, poids = syls.map(s => s.textContent.length + 1), tot = poids.reduce((a, x) => a + x, 0);
+  await dort(debut);
+  for(let i = 0; i < syls.length; i++){
+    if(moi !== chant) return;
+    syls.forEach(s => s.classList.remove("chante")); syls[i].classList.add("chante");
+    await dort(utile * poids[i] / tot);
+  }
+  if(moi !== chant) return;
+  syls.forEach(s => s.classList.remove("chante"));
+  await dort(d * .12);
+  if(moi === chant) b.classList.remove("joue");
+}
+function retirerAttente(){ if(enAttente){ document.removeEventListener("touchend", enAttente, true); document.removeEventListener("click", enAttente, true); enAttente = null; } }
+function suivant(){
+  Lab.stop(); retirerAttente(); clearTimeout(minuteur); chant++;
+  const p = list[k]; resultats.push({ id: p.id || (p.audio ? p.audio.join("#") : p.fr), duree_ms: Date.now() - t0 });
+  k++;
+  if(k < list.length) return carte();
+  if(PARCOURS) return renvoyer();
+  finSerie();
+}
+
+// ---------- Mode parcours ----------
+// Reçoit {mot:{…}} ou {lot:[…]} (format commun du chantier C) ; renvoie {resultat:"vu", …} ou {resultats:[…]}.
+function renvoyer(){
+  const msg = resultats.length === 1
+    ? { source: "evolab", act: "burbujas", resultat: "vu", id: resultats[0].id, essais: 1, duree_ms: resultats[0].duree_ms }
+    : { source: "evolab", act: "burbujas", resultats: resultats.map(r => ({ id: r.id, resultat: "vu" })), duree_ms: resultats.reduce((a, r) => a + r.duree_ms, 0) };
+  (window.parent !== window ? window.parent : window).postMessage(msg, "*");
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>✓</h2></div>`;
+  if(Q.get("demo")) console.log("[burbujas] résultat", JSON.stringify(msg));
+}
+function recevoir(data){
+  if(!data || typeof data !== "object" || data.source === "evolab") return;
+  const mots = data.lot?.length ? data.lot : data.mot ? [data.mot] : null; if(!mots) return;
+  list = mots.map(motDe); k = 0; resultats = []; carte();
+}
+if(PARCOURS){
+  document.body.classList.add("parcours");
+  window.addEventListener("message", e => recevoir(e.data));
+  (window.parent !== window ? window.parent : window).postMessage({ source: "evolab", act: "burbujas", pret: true }, "*");
+  // ?demo=1 : un mot au hasard · ?demo=num : un nombre · ?demo=lot : un lot de 3 · ?demo=long : une longue phrase
+  const demo = Q.get("demo");
+  if(demo) Lab.load().then(() => {
+    const tous = Lab.phrases("").filter(ok), pick = f => tous.filter(f).slice(0, 1).map(motDe);
+    if(demo === "lot") recevoir({ lot: tous.slice(0, 3).map(motDe) });
+    else recevoir({ mot: (demo === "num" ? pick(p => p.num) : demo === "long" ? pick(p => p.fr.length >= 36) : pick(() => true))[0] });
+  });
+} else Lab.load().then(accueil);
+</script>
+</body>
+</html>
