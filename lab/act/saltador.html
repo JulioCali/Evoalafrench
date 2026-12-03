@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lab Evoala"><meta name="theme-color" content="#6C4FE0">
+<title>Salta y descubre · Laboratorio Evoala</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+  body{overflow-x:hidden}
+  .wrap{padding-bottom:30px}
+  .segs{flex:1;display:flex;gap:4px}
+  .segs i{flex:1;height:10px;border-radius:99px;background:#E4DEFA;transition:background .25s}
+  .segs i.ici{background:#C4BAF4}.segs i.vu{background:#3E9BD6}
+  .cpt{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
+  .consigne{margin:8px 0 12px;text-align:center;font-size:17px;font-weight:600;color:var(--violet-dark);min-height:26px}
+  /* la carte qui se construit : 4 emplacements en pointillés, remplis un par un */
+  .scene{position:relative;max-width:400px;margin:0 auto}
+  .carte{position:relative;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12);display:flex;flex-direction:column;align-items:center;padding:20px 20px 22px;overflow:hidden;isolation:isolate}
+  .slot{position:relative;display:grid;place-items:center;border:2.5px dashed #DCD5F5;transition:border-color .3s,background .3s}
+  .slot.plein{border-color:transparent}
+  .slot > .contenu{opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+  .slot.plein > .contenu{opacity:1;transform:none}
+  .slot .vide{position:absolute;inset:0;display:grid;place-items:center;color:#CFC7F2;font-size:26px;font-weight:700;transition:opacity .2s}
+  .slot.plein .vide{opacity:0}
+  .s-mot{width:100%;min-height:58px;border-radius:16px;padding:4px 8px}
+  .s-img{width:150px;height:150px;border-radius:26px;margin-top:12px;background:#FDFBFF}
+  .s-img.plein{background:#FFF6E8}
+  .s-img .ic{border-radius:20px}
+  .s-img .chiffre{font-size:72px;font-weight:700;color:var(--violet-dark);line-height:1;letter-spacing:-.02em}
+  .s-img .chiffre.long{font-size:52px}
+  .s-tr{width:100%;min-height:48px;border-radius:14px;margin-top:12px;padding:4px 8px}
+  .s-tr.plein{background:var(--lav2)}
+  .s-son{margin-top:12px;min-height:52px;border-radius:26px;padding:4px 18px 4px 6px;min-width:180px}
+  .s-son.plein{background:var(--lav)}
+  .fr{margin:0;font-weight:700;letter-spacing:-.01em;line-height:1.18;text-align:center;font-size:32px}
+  .fr.m{font-size:26px}.fr.l{font-size:22px}
+  .tr{margin:0;font-size:18px;color:var(--gray);text-align:center;line-height:1.35}
+  .son{display:flex;align-items:center;gap:12px;color:var(--violet-dark);font-weight:600;font-size:16px}
+  .son .c{width:42px;height:42px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;flex:none}
+  .son .c svg{width:20px;height:20px;fill:#4A33B0}
+  .son.joue .c{animation:pulse 1s infinite}
+  .son.attend .c{background:var(--violet)}.son.attend .c svg{fill:#fff}
+  /* la victoire, comme dans Rasca y descubre */
+  .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes gagne{0%{transform:scale(.96)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
+  .reflet{position:absolute;inset:-40%;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,236,170,.75) 50%,transparent 60%);transform:translateX(-70%);opacity:0}
+  .carte.gagne .reflet{animation:reflet 1s ease-in-out .1s forwards}
+  @keyframes reflet{0%{transform:translateX(-70%);opacity:1}100%{transform:translateX(70%);opacity:1}}
+  .halo{position:absolute;inset:-8px;border-radius:34px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 0 4px #FFD666,0 0 34px 8px rgba(255,200,60,.55)}
+  .scene.gagne .halo{animation:halo 1.6s ease-out forwards}
+  @keyframes halo{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+  .etoile{position:absolute;z-index:7;pointer-events:none;opacity:0;animation:etoile 1.1s ease-out forwards}
+  .etoile svg{width:100%;height:100%;fill:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.8))}
+  @keyframes etoile{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}}
+  /* la piste et le bouton du bas */
+  .bas{max-width:400px;margin:14px auto 0;min-height:178px;position:relative}
+  /* la piste : Evo avance tout seul, les cubes arrivent un par un ; on touche pour sauter */
+  .piste{position:relative;height:178px;border-radius:22px;background:#EDE9FF;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:opacity .3s;cursor:pointer}
+  .sol{position:absolute;left:0;right:0;bottom:0;height:28px;background:#7B66D9}
+  .sol::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#9C8AF0 0 14px,#8D7AE6 14px 28px);background-position-x:var(--defile,0px)}
+  .nuage{position:absolute;height:18px;border-radius:9px;background:#fff;opacity:.9}
+  .nuage::before{content:"";position:absolute;left:30%;top:-9px;width:22px;height:22px;border-radius:50%;background:#fff}
+  .evo{position:absolute;left:22%;bottom:28px;width:54px;height:54px;margin-left:-27px;will-change:transform}
+  .evo img{width:100%;height:100%;display:block}
+  .evo.marche img{animation:marche .36s ease-in-out infinite}
+  @keyframes marche{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+  .cube{position:absolute;left:0;width:48px;height:48px;bottom:118px;border-radius:9px;background:#6C4FE0;box-shadow:inset 0 0 0 4px #8D7AE6,0 4px 0 #4A33B0;display:grid;place-items:center;will-change:transform}
+  .cube b{font-size:26px;font-weight:700;color:#FFC93C;line-height:1}
+  .cube.vide{background:#C4BAF4;box-shadow:inset 0 0 0 4px #D6CEF9,0 4px 0 #A99DE8}
+  .cube.vide b{visibility:hidden}
+  .cube.cogne{animation:cogne .3s ease-out}
+  @keyframes cogne{0%,100%{margin-bottom:0}40%{margin-bottom:12px}}
+  .compte{position:absolute;right:12px;top:10px;display:flex;gap:6px}
+  .compte i{width:10px;height:10px;border-radius:3px;background:#D6CEF9}
+  .compte i.on{background:#6C4FE0}
+  .aide-saut{position:absolute;left:36%;right:8px;bottom:44px;margin:0;text-align:left;font-size:15px;font-weight:700;color:#4A33B0;transition:opacity .4s;pointer-events:none}
+  .aide-saut.off{opacity:0}
+  .bas.fini .piste{opacity:0;pointer-events:none}
+  .confetti{position:fixed;z-index:20;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:confetti .75s ease-out forwards}
+  @keyframes confetti{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+  .volant{position:fixed;z-index:30;pointer-events:none;width:56px;height:56px;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(60,40,140,.25);display:grid;place-items:center;font-weight:700;color:var(--violet-dark)}
+  .volant svg{width:26px;height:26px;fill:#4A33B0}
+  /* après la victoire */
+  .fin-btns{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .35s}
+
+  .bas.fini .fin-btns{opacity:1;pointer-events:auto}
+  .ecoute{display:inline-flex;align-items:center;gap:12px;padding:8px 22px 8px 10px;border-radius:16px;background:var(--lav);color:var(--violet-dark);font-weight:600;font-size:16px}
+  .ecoute .c{width:40px;height:40px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center}
+  .ecoute .c svg{width:20px;height:20px;fill:#4A33B0}
+  .fin-btns .okb{margin-top:0}
+  /* fin de série */
+  .liste{display:flex;flex-direction:column;gap:8px;margin:12px 0 18px;text-align:left}
+  .liste button{display:flex;align-items:center;gap:12px;background:var(--lav2);border-radius:14px;padding:8px 12px;font-size:15px;color:var(--ink);text-align:left}
+  .liste .ic,.liste .mini{--s:40px;border-radius:10px}
+  .liste .mini{width:40px;height:40px;display:grid;place-items:center;background:#FFF6E8;color:var(--violet-dark);font-weight:700;font-size:15px;flex:none}
+  .liste small{display:block;color:var(--gray);font-size:13px}
+  .liste .hp{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;flex:none}
+  .liste .hp svg{width:16px;height:16px;fill:#4A33B0}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 10px rgba(108,79,224,0)}}
+  body.parcours .top{display:none}
+  body.parcours .wrap{padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../" aria-label="Volver">‹</a><div class="segs" id="segs"></div><span class="cpt" id="cpt"></span><a class="tag" href="../grille.html?act=Salta%20y%20descubre" style="text-decoration:none">📋</a></div>
+  <div id="zone"></div>
+</div>
+<script src="../lab.js"></script>
+<script>
+// Salta y descubre (Jumper, Découverte) — en haut, la carte vide avec 4 emplacements ; en bas, une piste où Evo avance
+// tout seul. Les cubes arrivent un par un ; on touche l'écran pour faire sauter Evo : s'il cogne le cube, celui-ci lâche
+// son élément, qui vole jusqu'à sa place sur la carte (mot → image → traduction → son). Un cube raté revient jusqu'à
+// ce qu'il soit attrapé (aucun échec). Au 4e : la carte scintille, puis le mot est prononcé. Résultat toujours « vu ».
+// Mode labo : choix du thème, série de 6 mots. Mode parcours (?parcours=1) : reçoit un mot (ou un lot) par postMessage.
+const Q = new URLSearchParams(location.search);
+const PARCOURS = Q.get("parcours") === "1";
+const EN = Q.get("langue") === "en";
+const T = EN ? { titre: "Jump and discover", sous: "Evo walks on his own: tap to make him jump and hit the 4 cubes.", ouvre: "Tap the screen to jump and hit the cube", saut: "Tap to jump!", gagne: "New word!", ecouter: "Listen again", suivant: "Next", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
+               : { titre: "Salta y descubre", sous: "Evo camina solo: toca para que salte y golpee los 4 cubos.", ouvre: "Toca la pantalla para saltar y golpear el cubo", saut: "¡Toca para saltar!", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
+const N = 6, VITESSE = 130, G = 2200, SAUT = 92, HAUT_CUBE = 118, TAILLE_EVO = 54;   // px/s, gravité, hauteur du saut, hauteur du bas du cube (au-dessus du sol), taille d'Evo
+const ETAPES = ["mot", "img", "tr", "son"];
+const COULEURS = [["#7B66D9", "#5B47B8", "#FFC93C"], ["#3E9BD6", "#2C7AB0", "#FFE08A"], ["#D9659B", "#B4487B", "#FFFFFF"], ["#E0962A", "#B97716", "#7B66D9"]];   // boîte, ombre, ruban
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let theme = "", list = [], k = 0, t0 = 0, etape = 0, occupe = false, enAttente = null, resultats = [];
+
+const motDe = p => ({ ...p, trad: p.trad ?? p.es });
+const ok = p => p.fr && (p.es || p.trad) && p.audio && !/…|\.\.\./.test(p.fr);
+const taille = fr => fr.length <= 14 ? "" : fr.length <= 26 ? "m" : "l";
+
+// Illustration en meilleure qualité (img/icons-hd), avec repli sur la planche d'origine
+const hdOk = {};
+function illu(p, s){
+  if(p.num != null && p.num !== "") return `<span class="chiffre${String(p.num).length > 3 ? " long" : ""}">${esc(p.num)}</span>`;
+  if(!p.icon) return "";
+  const orig = "/" + p.icon[0], hd = orig.replace("/img/icons/", "/img/icons-hd/");
+  return `<div class="ic" data-orig="${orig}" style="--s:${s}px;background-image:url('${hdOk[hd] === false ? orig : hd}');--i:${p.icon[1]}"></div>`;
+}
+function verifierHd(el){
+  el.querySelectorAll(".ic[data-orig]").forEach(d => {
+    const hd = d.style.backgroundImage.slice(5, -2); if(hdOk[hd] !== undefined) return;
+    const im = new Image(); im.onload = () => { hdOk[hd] = true; }; im.onerror = () => { hdOk[hd] = false; d.style.backgroundImage = `url('${d.dataset.orig}')`; }; im.src = hd;
+  });
+}
+
+// ---------- Mode labo ----------
+function accueil(){
+  $("cpt").textContent = ""; $("segs").innerHTML = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${T.titre}</h2>
+    <p class="muted">${T.sous}</p>
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">${T.empezar}</button></div>`;
+  Lab.themeSelect($("theme"), v => { theme = v; });
+  $("theme").value = theme;
+  $("go").onclick = start;
+}
+function start(){
+  let pool = Lab.phrases(theme).filter(ok);
+  if(pool.length < 3) pool = Lab.phrases("").filter(ok);
+  list = pool.slice(0, N).map(motDe); k = 0; resultats = [];
+  carte();
+}
+function segments(){ $("segs").innerHTML = list.map((_, i) => `<i class="${i < k ? "vu" : i === k ? "ici" : ""}"></i>`).join(""); }
+function finSerie(){
+  segments(); $("cpt").textContent = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt="" onerror="this.src='/img/ui/evo.png'"><h2>${T.fin(list.length)}</h2>
+    <div class="liste">${list.map((p, i) => `<button data-i="${i}">${p.num ? `<span class="mini">${esc(p.num)}</span>` : illu(p, 40)}<span><b>${esc(p.fr)}</b><small>${esc(p.trad)}</small></span><span class="hp">${Lab.SPK}</span></button>`).join("")}</div>
+    <button class="btn" id="encore">${T.encore}</button></div>`;
+  verifierHd($("zone"));
+  $("zone").querySelectorAll(".liste button").forEach(b => b.onclick = () => Lab.play(list[+b.dataset.i]));
+  $("encore").onclick = start;
+}
+
+// ---------- Une carte ----------
+function carte(){
+  const p = list[k]; t0 = Date.now(); etape = 0; occupe = false; enAttente = null;
+  if(!PARCOURS || list.length > 1){ segments(); $("cpt").textContent = `${k + 1} / ${list.length}`; }
+  $("zone").innerHTML = `<p class="consigne" id="consigne">${T.ouvre}</p>
+    <div class="scene" id="scene"><div class="halo"></div>
+      <div class="carte" id="carte"><div class="reflet"></div>
+        <div class="slot s-mot" id="s-mot"><span class="vide">1</span><div class="contenu"><p class="fr ${taille(p.fr)}">${esc(p.fr)}</p></div></div>
+        <div class="slot s-img" id="s-img"><span class="vide">2</span><div class="contenu">${illu(p, 132)}</div></div>
+        <div class="slot s-tr" id="s-tr"><span class="vide">3</span><div class="contenu"><p class="tr">${esc(p.trad)}</p></div></div>
+        <div class="slot s-son" id="s-son"><span class="vide">4</span><div class="contenu"><button class="son" id="son"><span class="c">${Lab.SPK}</span><span id="son-t">${esc(p.pr || p.fr)}</span></button></div></div>
+      </div>
+    </div>
+    <div class="bas" id="bas">
+      <div class="piste" id="piste"><div class="nuage" style="left:12%;top:34px;width:54px"></div><div class="nuage" style="left:62%;top:22px;width:70px"></div>
+        <div class="compte" id="compte"><i></i><i></i><i></i><i></i></div><p class="aide-saut" id="aide-saut">${T.saut}</p>
+        <div class="cube" id="cube"><b>?</b></div><div class="evo marche" id="evo"><img src="/img/ui/evo.png" alt="Evo"></div><div class="sol" id="sol"></div></div>
+      <div class="fin-btns"><button class="okb next" id="suivant">${T.suivant}</button></div>
+    </div>`;
+  verifierHd($("carte"));
+  courir(p);
+  $("son").onclick = () => etape >= 4 && prononcer(p);
+  $("suivant").onclick = suivant;
+}
+// La boucle du jeu : Evo reste à 22 % de la piste et marche sur place ; le décor et le cube défilent vers lui.
+let partie = 0;
+function courir(p){
+  const id = ++partie, piste = $("piste"), evo = $("evo"), cube = $("cube"), sol = $("sol"), aide = $("aide-saut");
+  const W = piste.clientWidth, ex = W * .22 - TAILLE_EVO / 2;          // bord gauche d'Evo
+  let y = 0, vy = 0, cx = W + 30, attente = 0, defile = 0, rates = 0, dernier = performance.now(), touche = false;
+  const sauter = () => { if(etape >= 4) return; if(y === 0){ vy = Math.sqrt(2 * G * SAUT); evo.classList.remove("marche"); } aide.classList.add("off"); touche = true; };
+  piste.onpointerdown = e => { e.preventDefault(); sauter(); };
+  $("zone").addEventListener("pointerdown", e => { if(id === partie && !e.target.closest("button, .piste, select, a")) sauter(); });
+  const nouveauCube = () => { cx = W + 30; cube.classList.remove("vide"); cube.style.opacity = 1; };
+  function image(t){
+    if(id !== partie) return;
+    const dt = Math.min(.05, (t - dernier) / 1000); dernier = t;
+    // le saut
+    if(y > 0 || vy > 0){
+      vy -= G * dt; y += vy * dt;
+      if(y <= 0){ y = 0; vy = 0; evo.classList.add("marche"); }
+    }
+    // le cube défile ; s'il est passé sans être cogné, il revient
+    if(attente > 0){ attente -= dt; if(attente <= 0 && etape < 4) nouveauCube(); }
+    else if(etape < 4){
+      cx -= VITESSE * dt;
+      if(cx < -60){ rates++; if(rates >= 2) aide.classList.remove("off"); attente = .5; cube.style.opacity = 0; }
+      // le choc : Evo monte, sa tête touche le bas du cube, et ils se chevauchent
+      const tete = TAILLE_EVO - 4 + y, chevauche = ex + 8 < cx + 48 && ex + TAILLE_EVO - 8 > cx;
+      if(vy > 0 && chevauche && tete >= HAUT_CUBE){
+        y = HAUT_CUBE - TAILLE_EVO + 4; vy = -60;
+        cogner(p, cube, () => { attente = .9; cube.style.opacity = 0; });
+      }
+    }
+    defile -= VITESSE * dt;
+    sol.style.setProperty("--defile", (defile % 28) + "px");
+    evo.style.transform = `translateY(${-y}px)`;
+    cube.style.transform = `translateX(${cx}px)`;
+    if(etape < 4 || y > 0) requestAnimationFrame(image);
+  }
+  requestAnimationFrame(t => { dernier = t; image(t); });
+}
+// Le cube cogné : il rebondit, se vide, et son élément vole jusqu'à sa place sur la carte
+function cogner(p, cube, apres){
+  const i = etape; if(occupe) return; occupe = true;
+  cube.classList.remove("cogne"); void cube.offsetWidth; cube.classList.add("cogne"); cube.classList.add("vide");
+  confettis(cube, COULEURS[i]);
+  $("compte").children[i].classList.add("on");
+  voler(cube, $("s-" + ETAPES[i]), i, p, () => {
+    $("s-" + ETAPES[i]).classList.add("plein");
+    etape++; occupe = false; apres();
+    if(etape >= 4) victoire(p);
+  });
+}
+// L'élément sort du cube et vole jusqu'à sa place sur la carte
+function voler(b, slot, i, p, fin){
+  const a = b.getBoundingClientRect(), z = slot.getBoundingClientRect();
+  const v = document.createElement("div"); v.className = "volant";
+  v.innerHTML = i === 0 ? "Aa" : i === 1 ? (p.num ? esc(String(p.num).slice(0, 4)) : illu(p, 44)) : i === 2 ? (EN ? "EN" : "ES") : Lab.SPK;
+  if(i === 1) verifierHd(v);
+  v.style.left = a.left + a.width / 2 - 28 + "px"; v.style.top = a.top + a.height / 3 - 28 + "px";
+  document.body.appendChild(v);
+  const dx = z.left + z.width / 2 - (a.left + a.width / 2), dy = z.top + z.height / 2 - (a.top + a.height / 3);
+  const anim = v.animate([{ transform: "translate(0,0) scale(.4)", opacity: .2 }, { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(1.15)`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.8)`, opacity: .9 }],
+    { duration: 480, easing: "cubic-bezier(.4,0,.3,1)" });
+  anim.onfinish = () => { v.remove(); fin(); };
+}
+function confettis(b, coul){
+  const a = b.getBoundingClientRect();
+  for(let j = 0; j < 14; j++){
+    const c = document.createElement("i"); c.className = "confetti";
+    c.style.left = a.left + a.width / 2 + "px"; c.style.top = a.top + a.height / 3 + "px";
+    c.style.background = [coul[0], coul[2], "#FFC93C", "#3DBE7E"][j % 4];
+    const ang = -Math.PI / 2 + (Math.random() - .5) * 2.4, dist = 40 + Math.random() * 50;
+    c.style.setProperty("--dx", Math.cos(ang) * dist + "px"); c.style.setProperty("--dy", Math.sin(ang) * dist + "px"); c.style.setProperty("--r", (Math.random() * 540 - 270) + "deg");
+    document.body.appendChild(c); setTimeout(() => c.remove(), 800);
+  }
+}
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
+function victoire(p){
+  $("consigne").textContent = T.gagne;
+  $("carte").classList.add("gagne"); $("scene").classList.add("gagne");
+  const sc = $("scene"), W = sc.clientWidth, H = $("carte").offsetHeight;
+  for(let i = 0; i < 14; i++){
+    const e = document.createElement("span"); e.className = "etoile"; e.innerHTML = STAR;
+    const a = Math.random() * Math.PI * 2, bord = Math.random() < .5;
+    e.style.left = (bord ? (Math.random() < .5 ? 6 : W - 28) : Math.random() * (W - 22)) + "px";
+    e.style.top = (bord ? Math.random() * (H - 22) : (Math.random() < .5 ? 6 : H - 28)) + "px";
+    e.style.animationDelay = Math.random() * .35 + "s"; e.style.setProperty("--dx", Math.cos(a) * 34 + "px"); e.style.setProperty("--dy", Math.sin(a) * 34 + "px");
+    const t = 14 + Math.random() * 16; e.style.width = e.style.height = t + "px";
+    sc.appendChild(e); setTimeout(() => e.remove(), 1700);
+  }
+  setTimeout(() => prononcer(p), 450);
+  setTimeout(() => $("bas").classList.add("fini"), 900);
+}
+// Joue le mot ; sur iPhone, si l'audio est refusé, le bouton invite à toucher et le mot part au toucher suivant
+async function prononcer(p){
+  const b = $("son"); if(!b) return;
+  b.classList.remove("attend"); $("son-t").textContent = p.pr || p.fr;
+  b.classList.add("joue");
+  const okA = await Lab.playToEnd(p);
+  b.classList.remove("joue");
+  if(!okA){
+    b.classList.add("attend"); $("son-t").textContent = T.touche;
+    if(!enAttente){ enAttente = () => { retirerAttente(); setTimeout(() => prononcer(p), 0); };
+      document.addEventListener("touchend", enAttente, true); document.addEventListener("click", enAttente, true); }
+  }
+}
+function retirerAttente(){ if(enAttente){ document.removeEventListener("touchend", enAttente, true); document.removeEventListener("click", enAttente, true); enAttente = null; } }
+function suivant(){
+  Lab.stop(); retirerAttente();
+  const p = list[k]; resultats.push({ id: p.id || (p.audio ? p.audio.join("#") : p.fr), duree_ms: Date.now() - t0 });
+  k++;
+  if(k < list.length) return carte();
+  if(PARCOURS) return renvoyer();
+  finSerie();
+}
+
+// ---------- Mode parcours ----------
+// Reçoit {mot:{…}} ou {lot:[…]} (format commun du chantier C) ; renvoie {resultat:"vu", …} ou {resultats:[…]}.
+function renvoyer(){
+  const msg = resultats.length === 1
+    ? { source: "evolab", act: "saltador", resultat: "vu", id: resultats[0].id, essais: 1, duree_ms: resultats[0].duree_ms }
+    : { source: "evolab", act: "saltador", resultats: resultats.map(r => ({ id: r.id, resultat: "vu" })), duree_ms: resultats.reduce((a, r) => a + r.duree_ms, 0) };
+  (window.parent !== window ? window.parent : window).postMessage(msg, "*");
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>✓</h2></div>`;
+  if(Q.get("demo")) console.log("[saltador] résultat", JSON.stringify(msg));
+}
+function recevoir(data){
+  if(!data || typeof data !== "object" || data.source === "evolab") return;
+  const mots = data.lot?.length ? data.lot : data.mot ? [data.mot] : null; if(!mots) return;
+  list = mots.map(motDe); k = 0; resultats = []; carte();
+}
+if(PARCOURS){
+  document.body.classList.add("parcours");
+  window.addEventListener("message", e => recevoir(e.data));
+  (window.parent !== window ? window.parent : window).postMessage({ source: "evolab", act: "saltador", pret: true }, "*");
+  // ?demo=1 : un mot au hasard · ?demo=num : un nombre · ?demo=lot : un lot de 3 · ?demo=long : une longue phrase
+  const demo = Q.get("demo");
+  if(demo) Lab.load().then(() => {
+    const tous = Lab.phrases("").filter(ok), pick = f => tous.filter(f).slice(0, 1).map(motDe);
+    if(demo === "lot") recevoir({ lot: tous.slice(0, 3).map(motDe) });
+    else recevoir({ mot: (demo === "num" ? pick(p => p.num) : demo === "long" ? pick(p => p.fr.length >= 36) : pick(() => true))[0] });
+  });
+} else Lab.load().then(accueil);
+</script>
+</body>
+</html>

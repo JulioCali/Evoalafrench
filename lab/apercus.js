@@ -32,6 +32,10 @@ const Apercu = (() => {
       return s;
     },
     audios: () => img(46, 8, 28, 22) + ligne(36, 35, 48, "#3B3550", 5) + [0, 1, 2].map(i => { const x = 30 + i * 30; return c(x, 58, 9, M) + hp(x, 58, .8) + c(x, 77, 4.5, i === 1 ? V : W) + `<circle cx="${x}" cy="77" r="4.5" fill="none" stroke="${i === 1 ? V : G}" stroke-width="1.4"/>`; }).join(""),
+    // la carte qui se remplit en haut, une piste avec un petit personnage qui saute sous un cube « ? »
+    saltador: () => carte(32, 4, 56, 44) + ligne(42, 10, 36, "#3B3550", 5) + img(50, 17, 20, 14) + `<rect x="44" y="36" width="32" height="5" rx="2.5" fill="none" stroke="${M}" stroke-width="1.2" stroke-dasharray="2 2"/>`
+      + r(20, 52, 80, 34, L, 6) + r(20, 80, 80, 6, V, 0) + r(62, 56, 12, 12, V, 2) + `<text x="68" y="65.5" text-anchor="middle" font-size="9" font-weight="700" fill="#FFC93C" font-family="Poppins, sans-serif">?</text>`
+      + c(48, 72, 6, "#F5A35C") + `<path d="M48 66c1-3 3-4 5-4" stroke="#3DBE7E" stroke-width="2" fill="none" stroke-linecap="round"/>` + `<path d="M48 80v-2M40 74l2 1M56 74l-2 1" stroke="${T}" stroke-width="1" stroke-linecap="round"/>`,
     // 3 gobelets rouges sur une table, celui du milieu soulevé sur la carte retournée « ? »
     vasos: () => r(20, 74, 80, 4, L, 2) + `<rect x="54" y="52" width="12" height="16" rx="2" fill="${V}"/><text x="60" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#FFC93C" font-family="Poppins, sans-serif">?</text>`
       + [[33, 52], [60, 20], [87, 52]].map(([x, y]) => `<path d="M${x - 11} ${y}h22l-3 22h-16z" fill="#E5484D"/><rect x="${x - 12.5}" y="${y - 2}" width="25" height="4" rx="2" fill="#C4313A"/>`).join(""),
