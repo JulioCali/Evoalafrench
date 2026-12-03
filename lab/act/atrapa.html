@@ -189,7 +189,7 @@ function carte(){
         <div class="depot" id="depot">?</div>
       </div>
     </div>
-    <div class="ciel" id="ciel">${c.tuiles.map(([t, b], i) => `<button class="chute${t.length > 22 ? " petit" : ""}" data-b="${b}" data-i="${i}">${esc(t)}</button>`).join("")}</div>
+    <div class="ciel" id="ciel">${c.tuiles.map(([t, b], i) => `<button class="chute${c.tuiles.some(([x]) => x.length > 22) ? " petit" : ""}" data-b="${b}" data-i="${i}">${esc(t)}</button>`).join("")}</div>
     <div class="bas" id="bas"><button class="okb next" id="suivant">${T.suivant}</button></div>`;
   verifierHd($("carte"));
   $("son").onclick = () => prononcer(p);
@@ -204,13 +204,14 @@ function armerAide(c){
   clearTimeout(hAide);
   hAide = setTimeout(() => { if(fini) return; const b = [...$("ciel").children].find(x => x.dataset.b === "1"); b?.classList.add("aide"); }, AIDE_MS);
 }
-// Les deux mots tombent en même temps, l'un à gauche, l'autre à droite (décalés), et repartent d'en haut
+// Les deux mots tombent en même temps, l'un à gauche, l'autre à droite, et repartent d'en haut
 let raf = 0, t0chute = 0;
 function lancerChute(){
   cancelAnimationFrame(raf);
   const ciel = $("ciel"); if(!ciel) return;
   const W = ciel.clientWidth, H = ciel.clientHeight, mots = [...ciel.querySelectorAll(".chute")];
-  const places = mots.map((m, i) => ({ m, x: i === 0 ? 10 : W - m.offsetWidth - 10, dec: i * .18 }));
+  const places = mots.map((m, i) => ({ m, x: i === 0 ? 10 : W - m.offsetWidth - 10, dec: 0 }));   // les deux mots tombent en même temps
+  const hmax = Math.max(...mots.map(m => m.offsetHeight));
   t0chute = performance.now();
   const pas = now => {
     if(fini) return;
@@ -218,7 +219,7 @@ function lancerChute(){
     places.forEach(({ m, x, dec }) => {
       if(m.classList.contains("fumee")) return;
       const u = ((now - t0chute) / CHUTE_MS) - dec;
-      const y = -m.offsetHeight + Math.max(0, u) * (H + m.offsetHeight - 10);
+      const y = -hmax + Math.max(0, u) * (H + hmax - 10);   // même hauteur de départ : les deux mots restent alignés par le haut
       m.style.transform = `translate(${x}px,${y}px)`;
       if(m.dataset.b === "1" && y > H - m.offsetHeight - 10) bonEnBas = true;
     });
