@@ -422,7 +422,7 @@ function ecranSerie(){
   verifierHd($("#app"));
   if(a.et){
     $("#b-ecoute").onclick = () => Lab.play(p);
-    $("#b-bien").onclick = () => resultat(true);
+    $("#b-bien").onclick = () => { Lab.ding?.(); resultat(true); };   // carillon de victoire, comme dans les mini-jeux
     $("#b-mal").onclick = () => resultat(false);
   }
 }

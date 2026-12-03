@@ -103,15 +103,36 @@ const Lab = (() => {
     return true;
   }
   let rate = 1; const vitesse = v => { rate = v; };
-  // Son de victoire : son propre lecteur <audio> (n'interrompt pas le mot), débloqué au premier toucher sur iPhone
-  const dingEl = new Audio(); dingEl.preload = "auto";
-  dingEl.src = (document.currentScript?.src || location.href).replace(/[^/]*(\?.*)?$/, "") .replace(/\/act\/$/, "/") + "sons/victoire.mp3";
-  let dingPret = false;
-  function primeDing(){ if(dingPret) return; dingPret = true; dingEl.muted = true;
-    dingEl.play().then(() => { dingEl.pause(); dingEl.currentTime = 0; dingEl.muted = false; }).catch(() => { dingPret = false; dingEl.muted = false; }); }
-  ["touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, primeDing, true));
-  let dernierDing = 0;
-  function ding(){ const t = Date.now(); if(t - dernierDing < 1500) return; dernierDing = t; try{ dingEl.muted = false; dingEl.currentTime = 0; const r = dingEl.play(); r?.catch?.(() => {}); }catch(e){} }
+  // Son de victoire (petit carillon) : joué par Web Audio, débloqué au premier toucher par un vrai son silencieux
+  // (sur iPhone, un lecteur <audio> « débloqué » en sourdine ne l'est pas vraiment). Mode « lecture » : passe aussi
+  // quand l'iPhone est en silencieux. Repli : un lecteur <audio> à part. Ne coupe jamais le mot (autre canal).
+  const DING_URL = (document.currentScript?.src || location.href).replace(/[^/]*(\?.*)?$/, "").replace(/\/act\/$/, "/") + "sons/victoire.mp3";
+  const dingEl = new Audio(DING_URL); dingEl.preload = "auto";
+  let dingBuf = null, dingCharge = null, dernierDing = 0;
+  try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+  function chargerDing(c){
+    if(dingBuf || dingCharge) return;
+    dingCharge = fetch(DING_URL).then(r => r.arrayBuffer())
+      .then(a => new Promise((ok, ko) => c.decodeAudioData(a, ok, ko)))
+      .then(b => { dingBuf = b; }).catch(() => { dingCharge = null; });
+  }
+  function debloquerDing(){
+    const c = ctxOk(); if(!c) return;
+    if(c.state !== "running") c.resume().catch(() => {});
+    try{ const s0 = c.createBufferSource(); s0.buffer = c.createBuffer(1, 1, 22050); s0.connect(c.destination); s0.start(0); }catch(e){}
+    chargerDing(c);
+  }
+  ["touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, debloquerDing, true));
+  try{ const c0 = ctxOk(); if(c0) chargerDing(c0); }catch(e){}   // préchargé dès l'ouverture (le décodage marche avant le premier toucher)
+  function ding(){
+    const t = Date.now(); if(t - dernierDing < 1500) return; dernierDing = t;
+    const c = ctx;
+    if(c && dingBuf){
+      if(c.state !== "running") c.resume().catch(() => {});
+      try{ const s0 = c.createBufferSource(), g = c.createGain(); g.gain.value = .9; s0.buffer = dingBuf; s0.connect(g); g.connect(c.destination); s0.start(0); return; }catch(e){}
+    }
+    try{ dingEl.currentTime = 0; dingEl.play()?.catch?.(() => {}); }catch(e){}
+  }
   const isUnlocked = () => WA ? !!ctx && ctx.state === "running" : unlocked;
   const duree = () => { const d = WA ? src?.buffer?.duration : player.duration; return isFinite(d) ? d : 0; };
   const stop = () => { stopWA(); try{ player.pause(); }catch(e){} };
