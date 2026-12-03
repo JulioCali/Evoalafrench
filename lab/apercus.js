@@ -62,6 +62,10 @@ const Apercu = (() => {
     // une carte avec un mot à 4 cases (2 remplies), 4 petites tuiles de lettres dessous
     letras: () => carte(24, 6, 72, 60) + img(48, 12, 24, 20) + ligne(36, 40, 48, T, 3) + [0, 1, 2, 3].map(i => r(37 + i * 12, 54, 9, 2.5, i < 2 ? V : "#C4BAF4", 1)).join("") + ligne(38, 50, 7, V, 4) + ligne(50, 50, 7, V, 4)
       + [0, 1, 2, 3].map(i => r(25 + i * 18, 74, 14, 14, i === 1 ? "#ECE8FC" : W, 3.5)).join(""),
+    // une carte en haut, une zone lavande dessous où deux étiquettes tombent (flèches vers le bas)
+    atrapa: () => carte(24, 4, 72, 40) + img(50, 8, 20, 16) + ligne(40, 30, 40, T, 3) + r(32, 35, 56, 6, "none", 3)
+      + r(22, 50, 76, 44, "#EDE9FB", 6) + r(28, 56, 28, 11, W, 3) + ligne(33, 61.5, 18, "#3B3550", 3.5) + r(64, 70, 28, 11, W, 3) + ligne(69, 75.5, 18, V, 3.5)
+      + `<path d="M42 72v8m-3-3l3 3 3-3M78 85v6m-3-3l3 3 3-3" stroke="#B3AACB" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
     // 3 gobelets rouges sur une table, celui du milieu soulevé sur la carte retournée « ? »
     vasos: () => r(20, 74, 80, 4, L, 2) + `<rect x="54" y="52" width="12" height="16" rx="2" fill="${V}"/><text x="60" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#FFC93C" font-family="Poppins, sans-serif">?</text>`
       + [[33, 52], [60, 20], [87, 52]].map(([x, y]) => `<path d="M${x - 11} ${y}h22l-3 22h-16z" fill="#E5484D"/><rect x="${x - 12.5}" y="${y - 2}" width="25" height="4" rx="2" fill="#C4313A"/>`).join(""),
