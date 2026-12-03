@@ -38,9 +38,7 @@
   .brille::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);transform:translateX(-90%);animation:brille .7s ease-out forwards}
   @keyframes brille{to{transform:translateX(90%)}}
   /* zones restantes quand on s'arrête */
-  .cible{position:absolute;z-index:6;pointer-events:none;border:2.5px dashed transparent;border-radius:18px}
-  .scene.aide .cible:not(.ok){animation:cherche 1.2s ease-in-out infinite}
-  @keyframes cherche{0%,100%{border-color:rgba(255,255,255,.5)}50%{border-color:#6C4FE0;box-shadow:0 0 0 6px rgba(108,79,224,.18)}}
+  .cible{display:none}
   .paillette{position:absolute;z-index:6;width:7px;height:7px;border-radius:50%;pointer-events:none;background:#fff;box-shadow:0 0 6px 2px rgba(255,214,102,.9);animation:paille .6s ease-out forwards}
   @keyframes paille{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
   /* la victoire : la carte scintille (reflet qui la traverse + étoiles), puis on entend le mot */
@@ -213,15 +211,12 @@ function gratter(p){
       }
     return { ...z, el: d, cases, ok: false };
   });
-  // sur le mot et la traduction, une couche de saleté en plus : on devine qu'il y a du texte, sans pouvoir le lire
-  g.save(); g.fillStyle = "rgba(186,177,157,.92)"; g.shadowColor = "rgba(186,177,157,.92)"; g.shadowBlur = 16;
-  zones.slice(1).forEach(z => { g.beginPath(); g.roundRect ? g.roundRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8, 14) : g.rect(z.x + 4, z.y + 4, z.w - 8, z.h - 8); g.fill(); });
-  g.restore();
-  zones.slice(1).forEach(z => { for(let i = 0; i < 5; i++){ const x = z.x + Math.random() * z.w, y = z.y + Math.random() * z.h, r = 14 + Math.random() * 22;
-    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(130,115,90,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
   const relancerAide = () => {
     clearTimeout(inactif); clearTimeout(aideT); scene.classList.remove("aide");
-    aideT = setTimeout(() => !fini && scene.classList.add("aide"), 3000);
+    aideT = setTimeout(() => {   // 3 s sans bouger : le torchon va tout seul sur une zone encore sale et fait le geste d'essuyer
+      const z = zones.find(z => !z.ok); if(fini || !z || last) return;
+      poserTorchon(z.x + z.w / 2 - 17, z.y + z.h / 2, 0); scene.classList.add("attend");
+    }, 3000);
     inactif = setTimeout(() => !fini && $("reveler")?.classList.add("on"), 9000);
   };
   relancerAide();
@@ -269,7 +264,7 @@ function gratter(p){
 // Une vitre sale : voile gris-beige un peu transparent, taches, traînées et gouttes séchées
 function dessinerCouche(g, W, H){
   const rnd = (a, b) => a + Math.random() * (b - a);
-  g.fillStyle = "rgba(192,184,166,.96)"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgb(192,184,166)"; g.fillRect(0, 0, W, H);
   for(let i = 0; i < 26; i++){   // taches
     const x = rnd(0, W), y = rnd(0, H), r = rnd(25, 85), sombre = Math.random() < .6;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
