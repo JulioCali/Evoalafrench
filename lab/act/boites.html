@@ -185,12 +185,11 @@ function carte(){
     </div>
     <div class="bas" id="bas">
       <div class="cadeaux">${ETAPES.map((e, i) => `<button class="cadeau${i ? " attente" : " prochain"}" data-i="${i}" aria-label="${EN ? "Gift" : "Regalo"} ${i + 1}">${SVG_CADEAU(COULEURS[i])}</button>`).join("")}</div>
-      <div class="fin-btns"><button class="ecoute" id="ecoute"><span class="c">${Lab.SPK}</span>${T.ecouter}</button><button class="okb next" id="suivant">${T.suivant}</button></div>
+      <div class="fin-btns"><button class="okb next" id="suivant">${T.suivant}</button></div>
     </div>`;
   verifierHd($("carte"));
   $("zone").querySelectorAll(".cadeau").forEach(b => b.onclick = () => ouvrir(p, +b.dataset.i, b));
   $("son").onclick = () => etape >= 4 && prononcer(p);
-  $("ecoute").onclick = () => prononcer(p);
   $("suivant").onclick = suivant;
 }
 function ouvrir(p, i, b){

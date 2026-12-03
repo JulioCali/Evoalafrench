@@ -156,12 +156,11 @@ function carte(){
         <button class="son" id="son"><span class="c">${Lab.SPK}</span><span id="son-t">${esc(p.pr || p.fr)}</span></button>
       </div>
     </div>
-    <div class="bas" id="bas"><button class="ecoute" id="ecoute"><span class="c">${Lab.SPK}</span>${T.ecouter}</button><button class="okb next" id="suivant">${T.suivant}</button></div>`;
+    <div class="bas" id="bas"><button class="okb next" id="suivant">${T.suivant}</button></div>`;
   verifierHd($("carte"));
   poser(0, false);
   $("loupe").onclick = () => reculer(p);
   $("son").onclick = () => prononcer(p);
-  $("ecoute").onclick = () => prononcer(p);
   $("suivant").onclick = suivant;
 }
 function poser(i, anime){
