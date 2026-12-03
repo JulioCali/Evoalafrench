@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lab Evoala"><meta name="theme-color" content="#6C4FE0">
+<title>Letras mezcladas · Laboratorio Evoala</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+  body{overflow-x:hidden}
+  .wrap{padding-bottom:30px}
+  .segs{flex:1;display:flex;gap:4px}
+  .segs i{flex:1;height:10px;border-radius:99px;background:#E4DEFA;transition:background .25s}
+  .segs i.ici{background:#C4BAF4}.segs i.vu{background:#3E9BD6}
+  .cpt{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
+  .consigne{margin:8px 0 12px;text-align:center;font-size:17px;font-weight:600;color:var(--violet-dark);min-height:26px;transition:color .2s}
+  .consigne.oups{color:#D9659B}
+  .scene{position:relative;max-width:320px;margin:0 auto}
+  .carte{position:relative;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12);display:flex;flex-direction:column;align-items:center;padding:20px 18px 18px;overflow:hidden;isolation:isolate}
+  .z-img{width:130px;height:130px;border-radius:24px;background:#FFF6E8;display:grid;place-items:center;flex:none}
+  .z-img .ic{border-radius:18px}
+  .z-img .chiffre{font-size:66px;font-weight:700;color:var(--violet-dark);line-height:1;letter-spacing:-.02em}
+  .z-img .chiffre.long{font-size:48px}
+  .tr{margin:12px 0 0;padding:6px 14px;border-radius:14px;background:var(--lav2);font-size:18px;color:var(--gray);text-align:center;line-height:1.35}
+  .son{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;z-index:2}
+  .son svg{width:22px;height:22px;fill:#4A33B0}
+  .son.joue{animation:pulse 1s infinite}
+  .son.attend{background:var(--violet)}.son.attend svg{fill:#fff}
+  /* le mot à compléter */
+  .mot{margin:18px 0 4px;font-weight:700;letter-spacing:.01em;line-height:1.25;text-align:center;font-size:32px;color:#2C2740}
+  .mot.m{font-size:26px}.mot.l{font-size:21px}
+  .case{display:inline-block;min-width:var(--w);border-bottom:4px solid #C4BAF4;margin:0 2px;color:var(--violet);text-align:center;line-height:1.05;vertical-align:baseline}
+  .case.ici{border-color:var(--violet)}
+  .case.plein{border-color:transparent;min-width:0;margin:0}
+  .mots .case.plein{margin:0 .14em}
+  .case.plein .l{display:inline-block;animation:pose .4s cubic-bezier(.2,1.7,.4,1)}
+  .mot.fini .case{color:inherit;transition:color .4s}
+  @keyframes pose{0%{transform:scale(.3)}100%{transform:scale(1)}}
+  /* les tuiles */
+  .tuiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:22px auto 4px;max-width:340px}
+  .tuile{min-width:58px;height:58px;padding:0 10px;border-radius:18px;background:#fff;border:2px solid #E4DEFA;box-shadow:0 4px 0 #E4DEFA;font-size:28px;font-weight:700;color:#3B3550;display:grid;place-items:center;white-space:nowrap;transition:transform .15s,opacity .25s,background .2s;-webkit-tap-highlight-color:transparent}
+  .tuile:active{transform:translateY(3px);box-shadow:0 1px 0 #E4DEFA}
+  .tuile.non{animation:non .4s ease-in-out;background:#FBE6F0;border-color:#F2C2D8;box-shadow:0 4px 0 #F2C2D8;color:#D9659B}
+  .tuile.eteinte{opacity:.3;pointer-events:none}
+  .tuile.non{pointer-events:auto}
+  .tuile.partie{opacity:0;pointer-events:none}
+  .tuile.aide{animation:aide .8s ease-in-out infinite}
+  @keyframes non{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+  @keyframes aide{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .vol{position:fixed;z-index:30;font-size:26px;white-space:nowrap;font-weight:700;color:var(--violet);pointer-events:none;transition:transform .38s cubic-bezier(.4,0,.2,1)}
+  .bas{max-width:320px;margin:16px auto 0;min-height:60px}
+  .bas .okb{width:100%;opacity:0;pointer-events:none;transition:opacity .3s}
+  .bas.fini .okb{opacity:1;pointer-events:auto}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 10px rgba(108,79,224,0)}}
+  /* la victoire, comme dans les autres mini-jeux */
+  .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes gagne{0%{transform:scale(.96)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
+  .reflet{position:absolute;inset:-40%;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,236,170,.75) 50%,transparent 60%);transform:translateX(-70%);opacity:0}
+  .carte.gagne .reflet{animation:reflet 1s ease-in-out .1s forwards}
+  @keyframes reflet{0%{transform:translateX(-70%);opacity:1}100%{transform:translateX(70%);opacity:1}}
+  .halo{position:absolute;inset:-8px;border-radius:34px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 0 4px #FFD666,0 0 34px 8px rgba(255,200,60,.55)}
+  .scene.gagne .halo{animation:halo 1.6s ease-out forwards}
+  @keyframes halo{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+  .etoile{position:absolute;z-index:7;pointer-events:none;opacity:0;animation:etoile 1.1s ease-out forwards}
+  .etoile svg{width:100%;height:100%;fill:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.8))}
+  @keyframes etoile{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}}
+  .bas{max-width:340px;margin:18px auto 0;min-height:60px}
+  .bas .okb{width:100%;opacity:0;pointer-events:none;transition:opacity .35s}
+  .bas.fini .okb{opacity:1;pointer-events:auto}
+  /* fin de série */
+  .liste{display:flex;flex-direction:column;gap:8px;margin:12px 0 18px;text-align:left}
+  .liste button{display:flex;align-items:center;gap:12px;background:var(--lav2);border-radius:14px;padding:8px 12px;font-size:15px;color:var(--ink);text-align:left}
+  .liste .ic,.liste .mini{--s:40px;border-radius:10px}
+  .liste .mini{width:40px;height:40px;display:grid;place-items:center;background:#FFF6E8;color:var(--violet-dark);font-weight:700;font-size:15px;flex:none}
+  .liste small{display:block;color:var(--gray);font-size:13px}
+  .liste .hp{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;flex:none}
+  .liste .hp svg{width:16px;height:16px;fill:#4A33B0}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 10px rgba(108,79,224,0)}}
+  body.parcours .top{display:none}
+  body.parcours .wrap{padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../" aria-label="Volver">‹</a><div class="segs" id="segs"></div><span class="cpt" id="cpt"></span><a class="tag" href="../grille.html?act=Letras%20mezcladas" style="text-decoration:none">📋</a></div>
+  <div id="zone"></div>
+</div>
+<script src="../lab.js"></script>
+<script>
+// Letras mezcladas (Découverte 2 · confirmation) — juste après une activité de Découverte 1, sur le même mot.
+// La carte (image, traduction, bouton d'écoute ; le mot prononcé dès le début) et la phrase où le mot principal est
+// remplacé par une case par lettre ; ses lettres sont mélangées dessous, sans lettre piège. On les touche dans l'ordre.
+// Seulement pour un mot principal court (3 à 6 lettres) ; sinon « passe » (le moteur choisit une autre D2).
+// Lettres en double (« elle ») : n'importe laquelle des deux convient. Mauvaise lettre : elle frétille, « Casi… »,
+// le mot est réécouté, on réessaie. Résultat : « reussi » sans erreur, sinon « rate », avec le nombre d'essais.
+const Q = new URLSearchParams(location.search);
+const PARCOURS = Q.get("parcours") === "1";
+const EN = Q.get("langue") === "en";
+const T = EN ? { titre: "Mixed-up letters", sous: "The letters of the word you just discovered are mixed up: tap them in order.", consigne: "Tap the letters in order", consigneMots: "Tap the letters in order", oups: "Almost… try again!", gagne: "Well done!", ecouter: "Listen", suivant: "Next", fin: n => `You confirmed ${n} words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
+               : { titre: "Letras mezcladas", sous: "Las letras de la palabra que acabas de descubrir están mezcladas: tócalas en orden.", consigne: "Toca las letras en orden", consigneMots: "Toca las letras en orden", oups: "Casi… ¡otra vez!", gagne: "¡Muy bien!", ecouter: "Escuchar", suivant: "Siguiente", fin: n => `¡Confirmaste ${n} palabras!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
+const N = 6;
+const AIDE_MS = 6000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let place = 0, theme = "", list = [], k = 0, t0 = 0, enAttente = null, resultats = [], tour = 0, essais = 0, fini = false, hAide = 0;
+
+const motDe = p => ({ ...p, trad: p.trad ?? p.es });
+const ok = p => p.fr && (p.es || p.trad) && p.audio && !/…|\.\.\./.test(p.fr);
+const taille = fr => fr.length <= 16 ? "" : fr.length <= 28 ? "m" : "l";
+
+// ---------- Syllabes (même découpage que Las burbujas) ----------
+const VOY = "aeiouyàâäéèêëîïôöùûüœæ", GRP = new Set(["bl","br","cl","cr","dr","fl","fr","gl","gr","pl","pr","tr","vr","ch","ph","th","gn","qu","gu"]);
+const DIGR = new Set(["ou","ai","ei","au","eu","oi","ui","œu","ue","ie","ea","oe","aî","oî"]);
+const sansAcc = x => x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function syllabesPr(pr){
+  const out = [];
+  pr.replace(/\.\.\.|…|\.\./g, " ").split(/\s+/).forEach(m => m.split("-").forEach(x => {
+    x = x.replace(/[¡!¿?,.;:«»"=\/€()]/g, "");
+    if(/\p{L}|\d/u.test(x)){ const L = [...x].filter(c => /\p{L}/u.test(c)), maj = L.filter(c => c !== c.toLowerCase()).length;
+      out.push({ t: x, acc: L.length > 0 && maj * 2 > L.length }); }
+  }));
+  return out;
+}
+function noyaux(lw){
+  const n = lw.length, v = [...lw].map(c => VOY.includes(c));
+  for(let i = 1; i < n - 1; i++){
+    if(lw[i] === "u" && "qg".includes(lw[i - 1]) && v[i + 1]) v[i] = false;
+    if(lw[i] === "y" && VOY.includes(lw[i - 1]) && VOY.includes(lw[i + 1])) v[i] = false;
+  }
+  const g = []; for(let i = 0; i < n;){ if(v[i]){ let j = i; while(j < n && v[j]) j++; g.push([i, j]); i = j; } else i++; }
+  return g;
+}
+function couper(w, g){
+  const lw = w.toLowerCase(), parts = []; let prev = 0;
+  for(let x = 0; x < g.length - 1; x++){
+    const s0 = g[x][1], e = g[x + 1][0], k = e - s0;
+    const cut = k <= 1 ? s0 : k === 2 ? (GRP.has(lw.slice(s0, e)) ? s0 : s0 + 1) : (GRP.has(lw.slice(e - 2, e)) ? e - 2 : e - 1);
+    parts.push(w.slice(prev, cut)); prev = cut;
+  }
+  parts.push(w.slice(prev)); return parts.filter(Boolean);
+}
+function variantes(w){   // [[syllabes], coût]
+  const lw = w.toLowerCase(), g = noyaux(lw);
+  if(g.length <= 1) return [[[w], 0]];
+  let fin = null; const inter = [];
+  g.forEach(([a, b], i) => { if(lw.slice(a, b) !== "e") return;
+    if(i === g.length - 1){ if(/^e(s|nt)?$/.test(lw.slice(a))) fin = i; } else if(i > 0) inter.push(i); });
+  const out = new Map(), ajoute = (sy, c) => { const k = sy.join("|"); if(!out.has(k) || out.get(k)[1] > c) out.set(k, [sy, c]); };
+  const combis = [[]]; inter.forEach(i => combis.slice().forEach(c => { if(c.length < 2) combis.push([...c, i]); }));
+  const ent = lw.endsWith("ent");
+  for(const dropFin of fin !== null ? [true, false] : [false]) for(const c of combis){
+    const drop = new Set(c); if(dropFin) drop.add(fin);
+    const gg = g.filter((_, i) => !drop.has(i)); if(!gg.length) continue;
+    ajoute(couper(w, gg), c.length * .7 + (dropFin ? (ent ? 1 : 0) : (ent || fin === null ? 0 : 1)));
+  }
+  g.forEach(([a, b], i) => { for(let p = a + 1; p < b; p++){   // couper un groupe de voyelles (flu-o, sé-ance, a-éroport)
+    if(DIGR.has(lw.slice(p - 1, p + 1)) || (lw[p - 1] === "e" && "aui".includes(lw[p]))) continue;
+    let gg = [...g.slice(0, i), [a, p], [p, b], ...g.slice(i + 1)];
+    if(fin !== null && fin !== i) gg = gg.filter(x => x !== g[fin]);
+    ajoute(couper(w, gg), .5);
+  }});
+  return [...out.values()].sort((x, y) => x[1] - y[1]);
+}
+function unites(fr){
+  const U = [];
+  (fr.replace(/’/g, "'").match(/[\p{L}\d']+(?:-[\p{L}\d']+)*/gu) || []).forEach(t => t.split("-").forEach(x => {
+    if(!x) return;
+    const flex = /\d/.test(x) || (x.length > 1 && x.length <= 4 && x === x.toUpperCase() && /\p{L}/u.test(x)) || (x.length === 1 && /[B-XZ]/.test(x));
+    if(flex){ U.push({ opts: [[[x], 0]], flex: true }); return; }
+    let pre = ""; const m = x.match(/^((?:[a-zA-Z]{1,2}|[Qq]u|[Jj]usqu|[Ll]orsqu|[Pp]uisqu)')(.+)$/);
+    if(m){ pre = m[1]; x = m[2]; } x = x.replace(/'/g, "");
+    if(!x) return;
+    U.push({ opts: variantes(x).map(([sy, c]) => [[pre + sy[0], ...sy.slice(1)], c]), flex: false,
+      lie: (!pre && (VOY + "h").includes(x[0].toLowerCase())) || ["ce","que","je","le","de","te","me","ne","se"].includes(x.toLowerCase()) });
+  }));
+  return U;
+}
+function sonFr(x){
+  let s0 = sansAcc(x).replace(/'/g, "").split(" ")[0]; if(!s0) return "?";
+  if(s0[0] === "h") s0 = s0.slice(1) || "h";
+  if("aeiouyw".includes(s0[0])) return "V";
+  if(/^(qu|k|x)/.test(s0)) return "k";
+  if(s0.startsWith("ch")) return /^ch[rl]/.test(s0) ? "k" : "sh";
+  if(s0.startsWith("ph")) return "f"; if(s0.startsWith("th")) return "t"; if(s0.startsWith("gn")) return "n";
+  if(s0[0] === "c") return "eiy".includes(s0[1] || "") ? "s" : "k";
+  if(s0[0] === "g") return "eiy".includes(s0[1] || "") ? "y" : "g";
+  if(s0[0] === "j") return "y"; if("zsç".includes(s0[0])) return "s";
+  return s0[0];
+}
+function sonPr(x){
+  const s0 = sansAcc(x); if(!s0) return "?";
+  if("aeiou".includes(s0[0])) return "V"; if(s0.startsWith("sh")) return "sh";
+  if("kcq".includes(s0[0])) return "k"; if("zs".includes(s0[0])) return "s"; if(s0[0] === "ñ") return "n";
+  return s0[0];
+}
+function ecart(f, p){ const a = sonFr(f), b = sonPr(p); return a === b ? 0 : a === "V" ? (b === "y" || b === "u" ? .2 : .5) : 1; }
+// Renvoie [{fr, pr, acc, debut}] (debut = première syllabe d'un mot), ou null si l'alignement est impossible
+function aligner(fr, pr){
+  const P = syllabesPr(pr), T = P.length, U = unites(fr);
+  if(!T || !U.length) return null;
+  let best = new Map([["0", { c: 0, ch: [] }]]);
+  U.forEach((u, i) => {
+    const nb = new Map();
+    best.forEach((st, j0) => { const j = +j0;
+      const cand = [];
+      if(u.flex) for(let k = 1; k <= 6; k++) cand.push([u.opts[0][0], .3 * (k - 1), k, false]);
+      else u.opts.forEach(([sy, c]) => { cand.push([sy, c, sy.length, false]); if(u.lie && i > 0 && st.ch.length) cand.push([sy, c + 1, sy.length - 1, true]); });
+      cand.forEach(([sy, c, k, fus]) => {
+        const nj = j + k; if(nj > T) return;
+        let e = 0;
+        if(!u.flex) sy.forEach((x, n) => { if(!(fus && n === 0)) e += ecart(x, P[j + n - (fus ? 1 : 0)].t); });
+        const nc = st.c + c + .6 * e, key = String(nj);
+        if(!nb.has(key) || nb.get(key).c > nc) nb.set(key, { c: nc, ch: [...st.ch, [sy, u.flex, k, fus]] });
+      });
+    });
+    best = nb;
+  });
+  const r = best.get(String(T)); if(!r) return null;
+  const B = []; let j = 0;
+  r.ch.forEach(([sy, flex, k, fus]) => {
+    if(flex){ const ps = P.slice(j, j + k); B.push({ fr: sy[0], pr: ps.map(x => x.t).join("-"), acc: ps.some(x => x.acc), debut: true }); j += k; return; }
+    sy.forEach((x, n) => { if(n === 0 && fus){ B[B.length - 1].fr += " " + x; return; } B.push({ fr: x, pr: P[j].t, acc: P[j].acc, debut: n === 0 }); j++; });
+  });
+  return B;
+}
+// Ligne de prononciation de la fin : syllabes de pr avec leurs tirets et espaces, chacune dans un <span> (karaoké)
+function ligneProno(p){
+  return (p.pr || "").replace(/\.\.\.|…|\.\./g, " ").trim().split(/\s+/).map(m => m.split("-").map(x => {
+    const t = x.replace(/[¡!¿?,.;:«»"=\/€()]/g, "");
+    if(!/\p{L}|\d/u.test(t)) return "";
+    const L = [...t].filter(c => /\p{L}/u.test(c)), maj = L.filter(c => c !== c.toLowerCase()).length;
+    return `<span class="ps${L.length && maj * 2 > L.length ? " acc" : ""}">${esc(t)}</span>`;
+  }).filter(Boolean).join("-")).filter(Boolean).join(" ");
+}
+// Repli (alignement impossible) : syllabes françaises seules, la prononciation complète s'affichera dessous
+// Ce qu'on ordonne : les syllabes du mot principal (2 à 4), sinon les mots de la phrase (2 à 5) ; null si rien ne va
+function hasard(seed){ let x = 0; for(const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return () => { x = (x * 1103515245 + 12345) >>> 0; return x / 4294967296; }; }
+function melanger(arr, rnd){   // jamais dans le bon ordre
+  if(arr.length < 2) return arr.slice();
+  for(let n = 0; n < 8; n++){ const m = arr.map((v, i) => [v, i]).sort(() => rnd() - .5); if(m.some(([, i], j) => i !== j)) return m; }
+  return arr.map((v, i) => [v, i]).reverse();
+}
+const ARTICLES = new Set(["un","une","le","la","les","l","des","du","de","d","au","aux"]);
+const LMIN = 3, LMAX = 6;
+// vraiment mélangé : la première tuile n'est pas la première lettre, et au moins la moitié des lettres changent de place
+function bienMelanger(arr, rnd){
+  const ok = m => m[0][0] !== arr[0] && m.filter(([v], j) => v !== arr[j]).length >= Math.ceil(arr.length / 2);
+  let best = null;
+  for(let n = 0; n < 40; n++){ const m = arr.map((v, i) => [v, i]).sort(() => rnd() - .5); if(ok(m)) return m; best = m; }
+  return best;
+}
+function choisir(p){
+  const fr = p.fr.replace(/’/g, "'"), rnd = hasard(fr);
+  const mots = [...fr.matchAll(/[\p{L}]+/gu)].map(m => ({ t: m[0], i: m.index }))
+    .filter(m => !ARTICLES.has(m.t.toLowerCase()) && !(m.t.length > 1 && m.t === m.t.toUpperCase()));
+  if(!mots.length) return null;
+  const m = mots.sort((a, b) => b.t.length - a.t.length || b.i - a.i)[0];   // le mot principal (le plus long ; à égalité, le dernier : souvent le nom)
+  if(m.t.length < LMIN || m.t.length > LMAX) return null;
+  const lettres = [...m.t];
+  return { mode: "lettres", avant: fr.slice(0, m.i), apres: fr.slice(m.i + m.t.length), morceaux: lettres, tuiles: bienMelanger(lettres.map(l => l.toLowerCase()), rnd) };
+}
+function syllabesSeules(fr){ const B = []; unites(fr).forEach(u => u.opts[0][0].forEach((x, n) => B.push({ fr: x, pr: "", acc: false, debut: n === 0 }))); return B; }
+
+// Illustration en meilleure qualité (img/icons-hd), avec repli sur la planche d'origine
+const hdOk = {};
+function illu(p, s){
+  if(p.num != null && p.num !== "") return `<span class="chiffre${String(p.num).length > 3 ? " long" : ""}">${esc(p.num)}</span>`;
+  if(!p.icon) return "";
+  const orig = "/" + p.icon[0], hd = orig.replace("/img/icons/", "/img/icons-hd/");
+  return `<div class="ic" data-orig="${orig}" style="--s:${s}px;background-image:url('${hdOk[hd] === false ? orig : hd}');--i:${p.icon[1]}"></div>`;
+}
+function verifierHd(el){
+  el.querySelectorAll(".ic[data-orig]").forEach(d => {
+    const hd = d.style.backgroundImage.slice(5, -2); if(hdOk[hd] !== undefined) return;
+    const im = new Image(); im.onload = () => { hdOk[hd] = true; }; im.onerror = () => { hdOk[hd] = false; d.style.backgroundImage = `url('${d.dataset.orig}')`; }; im.src = hd;
+  });
+}
+
+// ---------- Mode labo ----------
+function accueil(){
+  $("cpt").textContent = ""; $("segs").innerHTML = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>${T.titre}</h2>
+    <p class="muted">${T.sous}</p>
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">${T.empezar}</button></div>`;
+  Lab.themeSelect($("theme"), v => { theme = v; });
+  $("theme").value = theme;
+  $("go").onclick = start;
+}
+function start(){
+  let pool = Lab.phrases(theme).filter(ok);
+  if(pool.length < 3) pool = Lab.phrases("").filter(ok);
+  list = pool.slice(0, N).map(motDe); k = 0; resultats = [];
+  carte();
+}
+function segments(){ $("segs").innerHTML = list.map((_, i) => `<i class="${i < k ? "vu" : i === k ? "ici" : ""}"></i>`).join(""); }
+function finSerie(){
+  segments(); $("cpt").textContent = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt="" onerror="this.src='/img/ui/evo.png'"><h2>${T.fin(list.length)}</h2>
+    <div class="liste">${list.map((p, i) => `<button data-i="${i}">${p.num ? `<span class="mini">${esc(p.num)}</span>` : illu(p, 40)}<span><b>${esc(p.fr)}</b><small>${esc(p.trad)}</small></span><span class="hp">${Lab.SPK}</span></button>`).join("")}</div>
+    <button class="btn" id="encore">${T.encore}</button></div>`;
+  verifierHd($("zone"));
+  $("zone").querySelectorAll(".liste button").forEach(b => b.onclick = () => Lab.play(list[+b.dataset.i]));
+  $("encore").onclick = start;
+}
+
+// ---------- Une carte ----------
+function carte(){
+  const p = list[k]; t0 = Date.now(); enAttente = null; tour++; essais = 0; fini = false; clearTimeout(hAide);
+  if(!PARCOURS || list.length > 1){ segments(); $("cpt").textContent = `${k + 1} / ${list.length}`; }
+  const c = choisir(p);
+  if(!c){ resultats.push({ id: idDe(p), resultat: "passe", essais: 0, duree_ms: 0 }); k++; return k < list.length ? carte() : (PARCOURS ? renvoyer() : finSerie()); }
+  const cases = c.morceaux.map((m, i) => `<span class="case${i ? "" : " ici"}" style="--w:${c.mode === "lettres" ? .72 : Math.max(1.4, m.length * .62)}em"><span class="l">&nbsp;</span></span>`).join(c.mode === "mots" ? " " : "");
+  const mot = esc(c.avant) + cases + esc(c.apres);
+  $("zone").innerHTML = `<p class="consigne" id="consigne">${c.mode === "mots" ? T.consigneMots : T.consigne}</p>
+    <div class="scene" id="scene"><div class="halo"></div>
+      <div class="carte" id="carte"><div class="reflet"></div>
+        <button class="son" id="son" aria-label="${T.ecouter}">${Lab.SPK}</button>
+        <div class="z-img">${illu(p, 116)}</div>
+        <p class="tr">${esc(p.trad)}</p>
+        <p class="mot ${taille(p.fr)}${c.mode === "mots" ? " mots" : ""}" id="mot">${mot}</p>
+      </div>
+    </div>
+    <div class="tuiles" id="tuiles">${c.tuiles.map(([t, i]) => `<button class="tuile" data-i="${i}">${esc(t)}</button>`).join("")}</div>
+    <div class="bas" id="bas"><button class="okb next" id="suivant">${T.suivant}</button></div>`;
+  place = 0;
+  verifierHd($("carte"));
+  $("son").onclick = () => prononcer(p);
+  $("suivant").onclick = suivant;
+  $("tuiles").querySelectorAll(".tuile").forEach(b => b.onclick = () => choix(p, c, b));
+  // le mot est prononcé dès le début : c'est une aide
+  setTimeout(() => { if(list[k] === p && !fini) prononcer(p); }, 60);   // tout de suite : c'est une aide
+  armerAide(c);
+}
+function armerAide(c){
+  clearTimeout(hAide);
+  hAide = setTimeout(() => { if(fini) return; const c2 = choisir(list[k]), b = [...$("tuiles").children].find(x => !x.classList.contains("partie") && x.textContent === c2.morceaux[place].toLowerCase()); b?.classList.add("aide"); }, AIDE_MS);
+}
+function choix(p, c, b){
+  if(fini || b.classList.contains("partie")) return;
+  essais++;
+  if(b.textContent !== c.morceaux[place].toLowerCase()){   // pas la bonne : elle frétille, on réessaie
+    b.classList.remove("non"); void b.offsetWidth; b.classList.add("non");
+    setTimeout(() => b.classList.remove("non"), 450);
+    $("consigne").textContent = T.oups; $("consigne").classList.add("oups");
+    prononcer(p); armerAide(c);
+    return;
+  }
+  $("tuiles").querySelectorAll(".tuile").forEach(x => x.classList.remove("aide"));
+  $("consigne").classList.remove("oups"); $("consigne").textContent = c.mode === "mots" ? T.consigneMots : T.consigne;
+  const cs = [...$("mot").querySelectorAll(".case")], cible = cs[place], texte = c.morceaux[place];
+  const a = b.getBoundingClientRect(), t = cible.getBoundingClientRect();
+  const v = document.createElement("span"); v.className = "vol"; v.textContent = b.textContent;
+  v.style.left = a.left + 16 + "px"; v.style.top = a.top + a.height / 2 - 17 + "px"; document.body.appendChild(v);
+  b.classList.add("partie");
+  requestAnimationFrame(() => { v.style.transform = `translate(${t.left + t.width / 2 - (a.left + a.width / 2)}px,${t.top - a.top - 2}px)`; });
+  const ici = place; place++;
+  const dernier = place === c.morceaux.length;
+  if(dernier){ fini = true; clearTimeout(hAide); } else { cs[place]?.classList.add("ici"); armerAide(c); }
+  setTimeout(() => {
+    v.remove();
+    cible.classList.remove("ici"); cible.classList.add("plein"); cible.querySelector(".l").textContent = texte;
+    if(dernier){ $("mot").classList.add("fini"); victoire(p); }
+  }, 380);
+}
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
+function victoire(p){
+  $("consigne").textContent = T.gagne;
+  $("carte").classList.add("gagne"); $("scene").classList.add("gagne");
+  const sc = $("scene"), W = sc.clientWidth, H = $("carte").offsetHeight;
+  for(let i = 0; i < 14; i++){
+    const e = document.createElement("span"); e.className = "etoile"; e.innerHTML = STAR;
+    const a = Math.random() * Math.PI * 2, bord = Math.random() < .5;
+    e.style.left = (bord ? (Math.random() < .5 ? 6 : W - 28) : Math.random() * (W - 22)) + "px";
+    e.style.top = (bord ? Math.random() * (H - 22) : (Math.random() < .5 ? 6 : H - 28)) + "px";
+    e.style.animationDelay = Math.random() * .35 + "s"; e.style.setProperty("--dx", Math.cos(a) * 34 + "px"); e.style.setProperty("--dy", Math.sin(a) * 34 + "px");
+    const t = 14 + Math.random() * 16; e.style.width = e.style.height = t + "px";
+    sc.appendChild(e); setTimeout(() => e.remove(), 1700);
+  }
+  setTimeout(() => prononcer(p), 450);
+  setTimeout(() => $("bas").classList.add("fini"), 700);
+}
+// Joue le mot ; sur iPhone, si l'audio est refusé, le bouton invite à toucher et le mot part au toucher suivant
+async function prononcer(p){
+  const b = $("son"); if(!b) return;
+  b.classList.remove("attend"); b.classList.add("joue");
+  const okA = await Lab.playToEnd(p);
+  if(!$("son")) return;
+  b.classList.remove("joue");
+  if(!okA){
+    b.classList.add("attend");
+    if(!enAttente){ enAttente = () => { retirerAttente(); setTimeout(() => prononcer(p), 0); };
+      document.addEventListener("touchend", enAttente, true); document.addEventListener("click", enAttente, true); }
+  }
+}
+function retirerAttente(){ if(enAttente){ document.removeEventListener("touchend", enAttente, true); document.removeEventListener("click", enAttente, true); enAttente = null; } }
+const erreurs = () => Math.max(0, essais - place);
+const idDe = p => p.id || (p.audio ? p.audio.join("#") : p.fr);
+function suivant(){
+  Lab.stop(); retirerAttente(); clearTimeout(hAide);
+  const p = list[k]; resultats.push({ id: idDe(p), resultat: erreurs() === 0 ? "reussi" : "rate", essais: erreurs() + 1, duree_ms: Date.now() - t0 });
+  k++;
+  if(k < list.length) return carte();
+  if(PARCOURS) return renvoyer();
+  finSerie();
+}
+
+// ---------- Mode parcours ----------
+// Reçoit {mot:{…}} ou {lot:[…]} (format commun du chantier C) ; renvoie {resultat:"vu", …} ou {resultats:[…]}.
+function renvoyer(){
+  const msg = resultats.length === 1
+    ? { source: "evolab", act: "letras", resultat: resultats[0].resultat, id: resultats[0].id, essais: resultats[0].essais, duree_ms: resultats[0].duree_ms }
+    : { source: "evolab", act: "letras", resultats: resultats.map(r => ({ id: r.id, resultat: r.resultat, essais: r.essais })), duree_ms: resultats.reduce((a, r) => a + r.duree_ms, 0) };
+  (window.parent !== window ? window.parent : window).postMessage(msg, "*");
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>✓</h2></div>`;
+  if(Q.get("demo")) console.log("[letras] résultat", JSON.stringify(msg));
+}
+function recevoir(data){
+  if(!data || typeof data !== "object" || data.source === "evolab") return;
+  const mots = data.lot?.length ? data.lot : data.mot ? [data.mot] : null; if(!mots) return;
+  list = mots.map(motDe); k = 0; resultats = []; carte();
+}
+if(PARCOURS){
+  document.body.classList.add("parcours");
+  window.addEventListener("message", e => recevoir(e.data));
+  (window.parent !== window ? window.parent : window).postMessage({ source: "evolab", act: "letras", pret: true }, "*");
+  // ?demo=1 : un mot au hasard · ?demo=num : un nombre · ?demo=lot : un lot de 3 · ?demo=long : une longue phrase
+  const demo = Q.get("demo");
+  if(demo) Lab.load().then(() => {
+    const tous = Lab.phrases("").filter(ok), pick = f => tous.filter(f).slice(0, 1).map(motDe);
+    if(demo === "lot") recevoir({ lot: tous.slice(0, 3).map(motDe) });
+    else recevoir({ mot: (demo === "num" ? pick(p => p.num) : demo === "long" ? pick(p => p.fr.length >= 36) : pick(() => true))[0] });
+  });
+} else Lab.load().then(accueil);
+</script>
+</body>
+</html>
