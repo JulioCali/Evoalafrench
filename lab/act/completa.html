@@ -207,7 +207,7 @@ function carte(){
   $("suivant").onclick = suivant;
   $("tuiles").querySelectorAll(".tuile").forEach(b => b.onclick = () => choix(p, c, b));
   // le mot est prononcé dès le début : c'est une aide
-  setTimeout(() => { if(list[k] === p && !fini) prononcer(p); }, 350);
+  setTimeout(() => { if(list[k] === p && !fini) prononcer(p); }, 60);   // tout de suite : c'est une aide
   armerAide(c);
 }
 function armerAide(c){
