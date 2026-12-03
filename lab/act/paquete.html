@@ -15,7 +15,7 @@
   /* la carte : tout son contenu est sous la couche à gratter, et apparaît d'un coup */
   .scene{position:relative;max-width:400px;margin:0 auto}
   .carte{position:relative;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(60,40,140,.12);display:flex;flex-direction:column;align-items:center;padding:26px 22px 26px;min-height:420px;justify-content:center;overflow:hidden;isolation:isolate}
-  .ill{width:180px;height:180px;border-radius:28px;background:#FFF6E8;display:grid;place-items:center;flex:none}
+  .ill{width:160px;height:160px;border-radius:28px;background:#FFF6E8;display:grid;place-items:center;flex:none}
   .ill .ic{border-radius:22px}
   .ill .chiffre{font-size:84px;font-weight:700;color:var(--violet-dark);line-height:1;letter-spacing:-.02em}
   .ill .chiffre.long{font-size:60px}
@@ -25,16 +25,16 @@
   .tr{margin:14px 0 0;padding:8px 18px;border-radius:14px;background:var(--lav2);font-size:18px;color:var(--gray);text-align:center;line-height:1.35}
   /* le paquet : un sachet brillant, la carte est dedans ; une bande en haut à déchirer le long d'une ligne */
   .scene.cache .carte > *{visibility:hidden}
-  .scene{touch-action:none;user-select:none;-webkit-user-select:none}
+  .scene{touch-action:none;user-select:none;-webkit-user-select:none;max-width:300px}   /* plus étroit : le geste commence loin du bord de l'écran (sinon Safari revient à la page précédente) */
   .scene.fini{touch-action:auto}
   .carte.dedans{position:absolute;left:0;right:0;z-index:1;transition:top .45s cubic-bezier(.3,1.3,.5,1)}
   .carte.dedans.tire{transition:top .9s cubic-bezier(.3,0,.3,1)}
-  .paquet{position:absolute;left:-6px;right:-6px;z-index:3;pointer-events:none;transition:transform .9s cubic-bezier(.45,0,.7,.35),opacity .3s .7s}
+  .paquet{position:absolute;left:0;right:0;z-index:3;pointer-events:none;transition:transform .9s cubic-bezier(.45,0,.7,.35),opacity .3s .7s}
   .sachet{position:absolute;inset:0;border-radius:4px 4px 6px 6px;background:#7B66D9}   /* flat : couleurs unies, pas de dégradé */
   .sachet::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:26px;background:#8D7AE6}
   .sachet::after{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:#5B47B8}   /* le bord de l'ouverture */
-  .sachet .etiquette{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:140px;height:140px;border-radius:50%;background:#FFC93C;display:grid;place-items:center;box-shadow:0 0 0 10px #6A55CC}
-  .sachet .etiquette b{font-size:80px;font-weight:700;color:#4A33B0;line-height:1}
+  .sachet .etiquette{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:124px;height:124px;border-radius:50%;background:#FFC93C;display:grid;place-items:center;box-shadow:0 0 0 10px #6A55CC}
+  .sachet .etiquette b{font-size:70px;font-weight:700;color:#4A33B0;line-height:1}
   .sachet .bas-dents{position:absolute;left:0;right:0;bottom:-10px;height:10px;background:conic-gradient(from 135deg at 50% 0,#7B66D9 90deg,transparent 0) 0 0/14px 10px repeat-x}
   .bande{position:absolute;left:0;right:0;top:0;z-index:4;pointer-events:none}
   .bande .morceau{position:absolute;inset:0;background:#6A55CC;transition:transform .08s linear}
@@ -42,7 +42,7 @@
   .bande .morceau::before{content:"";position:absolute;left:0;top:50%;width:0;height:0;margin-top:-7px;border:7px solid transparent;border-left-color:#F3F0FD}   /* l'encoche pour commencer à déchirer */
   .bande.part .arrache{transition:transform .6s cubic-bezier(.3,0,.6,1),opacity .6s;transform:translate(-40px,-120px) rotate(-28deg)!important;opacity:0}
   .bande.part .reste{transition:transform .6s cubic-bezier(.3,0,.6,1),opacity .6s;transform:translate(40px,-120px) rotate(18deg)!important;opacity:0}
-  .ligne{position:absolute;left:14px;right:14px;z-index:5;height:0;border-top:3px dashed rgba(255,255,255,.85);pointer-events:none}
+  .ligne{position:absolute;left:22px;right:22px;z-index:5;height:0;border-top:3px dashed rgba(255,255,255,.85);pointer-events:none}
   .ciseaux{display:none}
   .scene.fini .ligne,.scene.fini .doigt{opacity:0}
   .doigt{position:absolute;z-index:6;width:44px;height:44px;margin:-6px 0 0 -10px;pointer-events:none;opacity:0;transition:opacity .3s}
@@ -167,7 +167,7 @@ function carte(){
   $("zone").innerHTML = `<p class="consigne" id="consigne">${T.consigne}</p>
     <div class="scene cache" id="scene"><div class="halo"></div>
       <div class="carte dedans" id="carte"><div class="reflet"></div>
-        <div class="ill">${illu(p, 160)}</div>
+        <div class="ill">${illu(p, 140)}</div>
         <p class="fr ${taille(p.fr)}">${esc(p.fr)}</p>
         ${p.pr ? `<p class="pr">${esc(p.pr)}</p>` : ""}
         <p class="tr">${esc(p.trad)}</p>
@@ -200,7 +200,7 @@ function dechirer(p){
   pq.style.top = BANDE + "px"; pq.style.height = HP + "px";
   $("bande").style.height = BANDE + "px";
   li.style.top = BANDE + "px";
-  const x0 = 14, x1 = W - 14, L = x1 - x0;
+  const x0 = 22, x1 = W - 22, L = x1 - x0;
   dg.style.left = x0 + "px"; dg.style.top = BANDE + "px"; dg.style.setProperty("--long", (L - 20) + "px");
   let fait = 0, fini = false, actif = false, aideT = null, inactif = null;
   // la bande en deux morceaux : la partie déjà déchirée (à gauche) se soulève, le reste attend
