@@ -59,8 +59,8 @@
   .sol::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#9C8AF0 0 14px,#8D7AE6 14px 28px);background-position-x:var(--defile,0px)}
   .nuage{position:absolute;height:18px;border-radius:9px;background:#fff;opacity:.9}
   .nuage::before{content:"";position:absolute;left:30%;top:-9px;width:22px;height:22px;border-radius:50%;background:#fff}
-  .evo{position:absolute;left:22%;bottom:28px;width:54px;height:54px;margin-left:-27px;will-change:transform}
-  .evo img{width:100%;height:100%;display:block}
+  .evo{position:absolute;left:22%;bottom:28px;width:54px;height:63px;margin-left:-27px;will-change:transform}   /* proportions de l'image d'Evo (310 × 360) */
+  .evo img{width:100%;height:100%;display:block;object-fit:contain}
   .evo.marche img{animation:marche .36s ease-in-out infinite}
   @keyframes marche{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
   .cube{position:absolute;left:0;width:48px;height:48px;bottom:118px;border-radius:9px;background:#6C4FE0;box-shadow:inset 0 0 0 4px #8D7AE6,0 4px 0 #4A33B0;display:grid;place-items:center;will-change:transform}
@@ -121,7 +121,7 @@ const PARCOURS = Q.get("parcours") === "1";
 const EN = Q.get("langue") === "en";
 const T = EN ? { titre: "Jump and discover", sous: "Evo walks on his own: tap to make him jump and hit the 4 cubes.", ouvre: "Tap the screen to jump and hit the cube", saut: "Tap to jump!", gagne: "New word!", ecouter: "Listen again", suivant: "Next", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
                : { titre: "Salta y descubre", sous: "Evo camina solo: toca para que salte y golpee los 4 cubos.", ouvre: "Toca la pantalla para saltar y golpear el cubo", saut: "¡Toca para saltar!", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
-const N = 6, VITESSE = 130, G = 2200, SAUT = 92, HAUT_CUBE = 118, TAILLE_EVO = 54;   // px/s, gravité, hauteur du saut, hauteur du bas du cube (au-dessus du sol), taille d'Evo
+const N = 6, VITESSE = 130, G = 2200, SAUT = 92, HAUT_CUBE = 126, TAILLE_EVO = 54, HAUT_EVO = 63;   // px/s, gravité, hauteur du saut, hauteur du bas du cube (au-dessus du sol), taille d'Evo
 const ETAPES = ["mot", "img", "tr", "son"];
 const COULEURS = [["#7B66D9", "#5B47B8", "#FFC93C"], ["#3E9BD6", "#2C7AB0", "#FFE08A"], ["#D9659B", "#B4487B", "#FFFFFF"], ["#E0962A", "#B97716", "#7B66D9"]];   // boîte, ombre, ruban
 const $ = id => document.getElementById(id);
@@ -225,9 +225,9 @@ function courir(p){
       cx -= VITESSE * dt;
       if(cx < -60){ rates++; if(rates >= 2) aide.classList.remove("off"); attente = .3; prochainDepart = W + 30; cube.style.opacity = 0; }
       // le choc : Evo monte, sa tête touche le bas du cube, et ils se chevauchent
-      const tete = TAILLE_EVO - 4 + y, chevauche = ex + 8 < cx + 48 && ex + TAILLE_EVO - 8 > cx;
+      const tete = HAUT_EVO - 4 + y, chevauche = ex + 8 < cx + 48 && ex + TAILLE_EVO - 8 > cx;
       if(vy > 0 && chevauche && tete >= HAUT_CUBE){
-        y = HAUT_CUBE - TAILLE_EVO + 4; vy = -60;
+        y = HAUT_CUBE - HAUT_EVO + 4; vy = -60;
         cogner(p, cube, () => { attente = .35; prochainDepart = Math.min(W + 30, ex + 210); cube.style.opacity = 0; });
       }
     }
