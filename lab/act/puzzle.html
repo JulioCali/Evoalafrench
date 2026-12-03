@@ -259,9 +259,9 @@ function jouer(p){
       if(!tenu) return; tenu = false; pc.el.classList.remove("tient");
       const q = qc(pc.i), cx = ox + q.x, cy = oy + q.y;
       if(Math.hypot(pc.x - cx, pc.y - cy) <= ACCROCHE){
-        pc.pose = true; pc.el.classList.add("pose"); placer(pc, cx, cy, 1, 0);   // elle s'emboîte, et on entend le mot
+        pc.pose = true; pc.el.classList.add("pose"); placer(pc, cx, cy, 1, 0);   // elle s'emboîte (le mot ne s'entend qu'à la fin)
         traces[pc.i].classList.remove("aide");
-        poses++; Lab.play(p);
+        poses++;
         if(poses === NB){ fini = true; clearTimeout(aideT); setTimeout(() => victoire(p), 450); }
       } else placer(pc, pc.repos.x, pc.repos.y, BAC, pc.repos.r);   // trop loin : elle revient dans le bac
       relancerAide();

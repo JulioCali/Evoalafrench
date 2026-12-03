@@ -19,8 +19,7 @@ const ETAPES = [
 ];
 
 const ACTS = [
-  { href: "act/puzzle.html", etape: "decouverte", em: "🧩", title: "Puzzle exprés", desc: "La palabra y su imagen cortada en 4 piezas: las colocas en su lugar y cada pieza puesta te hace oír la palabra.", apercu: "puzzle", status: "proto" },
-  { href: "act/puzzle.html?piezas=6", etape: "decouverte", em: "🧩", title: "Puzzle exprés · 6 piezas", desc: "La misma actividad con 6 piezas (2 columnas × 3 filas).", apercu: "puzzle", status: "proto" },
+  { href: "act/puzzle.html", etape: "decouverte", em: "🧩", title: "Puzzle exprés", desc: "La tarjeta entera cortada en 4 piezas de puzzle: las colocas en su lugar y, al terminar, la tarjeta brilla y oyes la palabra.", apercu: "puzzle", status: "proto" },
   { href: "act/paquete.html", etape: "decouverte", em: "📦", title: "Abre el paquete", desc: "La tarjeta está en un sobre: lo rasgas deslizando el dedo por la línea de arriba y la tarjeta sale.", apercu: "paquete", status: "proto" },
   { href: "act/vasos.html", etape: "decouverte", em: "🥤", title: "Los vasos", desc: "La tarjeta se esconde bajo un vaso y los vasos se mezclan: sigue el vaso, tócalo y la tarjeta sale.", apercu: "vasos", status: "proto" },
   { href: "act/saltador.html", etape: "decouverte", em: "🦘", title: "Salta y descubre", desc: "Evo camina solo: toca la pantalla para que salte y golpee los 4 cubos; cada cubo da una parte de la tarjeta.", apercu: "saltador", status: "proto" },

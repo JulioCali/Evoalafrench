@@ -121,7 +121,7 @@ const PARCOURS = Q.get("parcours") === "1";
 const EN = Q.get("langue") === "en";
 const T = EN ? { titre: "Jump and discover", sous: "Evo walks on his own: tap to make him jump and hit the 4 cubes.", ouvre: "Tap the screen to jump and hit the cube", saut: "Tap to jump!", gagne: "New word!", ecouter: "Listen again", suivant: "Next", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
                : { titre: "Salta y descubre", sous: "Evo camina solo: toca para que salte y golpee los 4 cubos.", ouvre: "Toca la pantalla para saltar y golpear el cubo", saut: "¡Toca para saltar!", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
-const N = 6, VITESSE = 130, G = 2200, SAUT = 92, HAUT_CUBE = 126, TAILLE_EVO = 54, HAUT_EVO = 63;   // px/s, gravité, hauteur du saut, hauteur du bas du cube (au-dessus du sol), taille d'Evo
+const N = 6, VITESSE = 165, G = 2200, SAUT = 92, HAUT_CUBE = 126, TAILLE_EVO = 54, HAUT_EVO = 63;   // px/s, gravité, hauteur du saut, hauteur du bas du cube (au-dessus du sol), taille d'Evo
 const ETAPES = ["mot", "img", "tr", "son"];
 const COULEURS = [["#7B66D9", "#5B47B8", "#FFC93C"], ["#3E9BD6", "#2C7AB0", "#FFE08A"], ["#D9659B", "#B4487B", "#FFFFFF"], ["#E0962A", "#B97716", "#7B66D9"]];   // boîte, ombre, ruban
 const $ = id => document.getElementById(id);
@@ -228,7 +228,7 @@ function courir(p){
       const tete = HAUT_EVO - 4 + y, chevauche = ex + 8 < cx + 48 && ex + TAILLE_EVO - 8 > cx;
       if(vy > 0 && chevauche && tete >= HAUT_CUBE){
         y = HAUT_CUBE - HAUT_EVO + 4; vy = -60;
-        cogner(p, cube, () => { attente = .35; prochainDepart = Math.min(W + 30, ex + 210); cube.style.opacity = 0; });
+        cogner(p, cube, () => { attente = .1; prochainDepart = W + 30; cube.style.opacity = 0; });   // le cube suivant entre par le bord de l'écran
       }
     }
     defile -= VITESSE * dt;

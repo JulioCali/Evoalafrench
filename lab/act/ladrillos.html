@@ -108,8 +108,8 @@ const T = EN ? { titre: "Break the bricks", sous: "Move Evo with your finger: he
                : { titre: "Rompe los ladrillos", sous: "Mueve a Evo con el dedo: dispara a los ladrillos que esconden una palabra nueva.", consigne: "Toca a Evo y muévelo para disparar", aide: "Mantén el dedo", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", reveler: "Descubrir la tarjeta", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
 const N = 6;
 const COLS = 5, H_BRIQUE = 34;        // 5 briques par rangée (rangées décalées, comme un vrai mur)
-const CADENCE = 105, V_BALLE = 0.95;  // un tir toutes les 105 ms ; vitesse des balles (px/ms)
-const RESTE = 0.12;                   // quand il reste 12 % des briques, le reste tombe
+const CADENCE = 88, V_BALLE = 1.1;    // un tir toutes les 88 ms ; vitesse des balles (px/ms)
+const RESTE = 0.2;                    // quand il reste 20 % des briques, le reste tombe
 const AIDE_MS = 3000, LIEN_MS = 9000;
 const COULEURS = ["#7B66D9", "#3E9BD6", "#D9659B", "#E0962A", "#3DBE7E", "#9C8AF0"];
 const $ = id => document.getElementById(id);
