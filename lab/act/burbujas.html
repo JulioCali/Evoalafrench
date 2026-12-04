@@ -106,7 +106,7 @@
 <script>
 // Las burbujas (ex « Tape le rythme », Découverte) — une bulle par syllabe du mot en français (syllabes orales,
 // alignées sur la prononciation écrite pr, affichée en petit dessous), la syllabe accentuée en plus grosse bulle. On touche les bulles une par une, de gauche à droite : chacune éclate
-// avec un petit son de tambour (pas la voix) et montre sa syllabe (française + phonétique). Toutes éclatées : les bulles laissent place à la phrase
+// en faisant entendre SA syllabe (un morceau de l'enregistrement du mot, coupé dans les creux de volume ; tambour en repli) et montre sa syllabe (française + phonétique). Toutes éclatées : les bulles laissent place à la phrase
 // écrite normalement (sans tirets : c'est l'orthographe), la prononciation dessous, puis l'image et la traduction, la carte scintille, puis le mot est prononcé et les syllabes de la prononciation s'allument en même temps (karaoké).
 // Mauvaise bulle = elle frétille et la bonne sautille ; 3 s sans toucher, la bonne grossit : aucun échec, résultat « vu ».
 // Mode labo : choix du thème, série de 6 mots. Mode parcours (?parcours=1) : reçoit un mot (ou un lot) par postMessage.
@@ -121,7 +121,7 @@ const AIDE_MS = 3000;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const dort = ms => new Promise(r => setTimeout(r, ms));
-let theme = "", list = [], k = 0, t0 = 0, idx = 0, syls = [], fini = false, enAttente = null, resultats = [], minuteur = null, tour = 0;
+let tamp = null, coupes = null, theme = "", list = [], k = 0, t0 = 0, idx = 0, syls = [], fini = false, enAttente = null, resultats = [], minuteur = null, tour = 0;
 
 const motDe = p => ({ ...p, trad: p.trad ?? p.es });
 const taille = fr => fr.length <= 14 ? "" : fr.length <= 26 ? "m" : "l";
@@ -277,7 +277,30 @@ function verifierHd(el){
   });
 }
 
-// Petit son de tambour (synthétisé, pas la voix) : plus grave et plus fort pour la syllabe accentuée
+// ---------- Une syllabe = un morceau de l'enregistrement du mot ----------
+// On repère la partie parlée (au-dessus d'un seuil de volume), on la partage selon la longueur des syllabes de la
+// prononciation écrite, puis chaque coupure glisse vers le creux de volume le plus proche (entre deux syllabes).
+function decouperAudio(b, poids){
+  const d = b.getChannelData(0), sr = b.sampleRate, pas = Math.round(sr * .01), n = Math.floor(d.length / pas), env = new Float32Array(n);
+  for(let i = 0; i < n; i++){ let a = 0; for(let j = i * pas; j < (i + 1) * pas; j++) a += d[j] * d[j]; env[i] = Math.sqrt(a / pas); }
+  const lisse = env.map((v, i) => (env[i - 1] ?? v) * .25 + v * .5 + (env[i + 1] ?? v) * .25), max = Math.max(...lisse), seuil = max * .07;
+  let deb = lisse.findIndex(v => v > seuil), fin = n - 1; while(fin > deb && lisse[fin] <= seuil) fin--;
+  if(deb < 0) return null;
+  deb = Math.max(0, deb - 2); fin = Math.min(n - 1, fin + 4);
+  const tot = poids.reduce((a, x) => a + x, 0), span = (fin - deb) / poids.length, cuts = [deb];
+  let cum = 0;
+  for(let k = 0; k < poids.length - 1; k++){
+    cum += poids[k];
+    const cible = deb + (fin - deb) * cum / tot, r = Math.max(2, Math.round(span * .38));
+    let best = Math.round(cible), bv = Infinity;
+    for(let i = Math.max(cuts[cuts.length - 1] + 5, Math.round(cible - r)); i <= Math.min(fin - 5, Math.round(cible + r)); i++) if(lisse[i] < bv){ bv = lisse[i]; best = i; }
+    cuts.push(Math.max(cuts[cuts.length - 1] + 5, best));
+  }
+  cuts.push(fin);
+  return cuts.slice(0, -1).map((c, i) => [c * .01, cuts[i + 1] * .01]);
+}
+
+// Petit son de tambour (synthétisé, pas la voix) — repli si l'enregistrement n'est pas encore prêt : plus grave et plus fort pour la syllabe accentuée
 let actx = null;
 function tambour(acc){
   try{
@@ -339,6 +362,9 @@ function carte(){
     <div class="bas" id="bas"><button class="okb next" id="suivant">${T.suivant}</button></div>`;
   verifierHd($("carte"));
   syls = [...$("bulles").querySelectorAll(".syl")];
+  tamp = null; coupes = null;
+  const moi = tour, poids = B.map(x => ((x.pr || x.fr).replace(/[^\p{L}\d]/gu, "").length || 1) + 1);
+  Lab.tampon(p).then(b => { if(moi !== tour || !b) return; tamp = b; coupes = decouperAudio(b, poids); });
   syls.forEach(s => s.onclick = () => toucher(p, +s.dataset.i));
   syls[0].classList.add("prochain");
   $("ecoute").onclick = () => fini && prononcer(p);
@@ -358,7 +384,8 @@ function toucher(p, i){
   }
   const s = syls[i];
   s.classList.remove("prochain", "aide"); s.classList.add("eclate");
-  tambour(s.classList.contains("acc")); gouttes(s);
+  if(!(tamp && coupes?.[i] && Lab.morceau(tamp, coupes[i][0], coupes[i][1]))) tambour(s.classList.contains("acc"));   // on entend la syllabe
+  gouttes(s);
   idx++;
   if(idx < syls.length){ syls[idx].classList.add("prochain"); armerAide(); }
   else { Lab.ding?.(); clearTimeout(minuteur); fini = true; reveler(p); }

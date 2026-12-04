@@ -42,15 +42,18 @@
   /* la piste d'Evo, sous la carte */
   .piste{position:relative;height:96px}
   .piste::after{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:6px;border-radius:3px;background:#E4DEFA}
-  .evo{position:absolute;bottom:10px;left:0;width:48px;height:56px;object-fit:contain;margin-left:-24px;pointer-events:none;transition:transform .2s}
+  .evo{position:absolute;bottom:10px;left:0;width:48px;height:56px;object-fit:contain;margin-left:-24px;pointer-events:none;transition:transform .2s;z-index:2}
   .scene.tire .evo{animation:recul .11s linear infinite}
   @keyframes recul{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
   .balle{position:absolute;z-index:5;width:7px;height:16px;margin-left:-3.5px;border-radius:4px;background:#FFC93C;box-shadow:0 0 0 1.5px #E0962A;pointer-events:none}
-  .doigt{position:absolute;bottom:-4px;width:40px;height:40px;margin-left:-6px;pointer-events:none;opacity:0;transition:opacity .25s}
-  .doigt.on{opacity:1;animation:appuie 1.1s ease-in-out infinite}
-  .doigt svg{width:100%;height:100%}
-  @keyframes appuie{0%,100%{transform:translate(0,0)}35%{transform:translate(0,-6px)}50%,70%{transform:translate(18px,-6px)}85%{transform:translate(-18px,-6px)}}
-  .aide-txt{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:14px;font-weight:600;color:var(--violet);opacity:0;transition:opacity .25s;pointer-events:none}
+  /* l'aide : une main dont le doigt appuie SUR Evo (cercle qui pulse sous le doigt) ; Evo glisse avec elle */
+  .doigt{position:absolute;bottom:-22px;width:56px;height:56px;margin-left:-22px;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3}
+  .doigt.on{opacity:1}
+  .doigt svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(60,40,140,.25))}
+  .doigt::before{content:"";position:absolute;left:14px;top:-6px;width:16px;height:16px;border-radius:50%;background:rgba(108,79,224,.35);transform:scale(.6);opacity:0}
+  .doigt.on::before{animation:appui 1.2s ease-out infinite}
+  @keyframes appui{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+  .aide-txt{position:absolute;left:0;right:0;bottom:72px;text-align:center;font-size:14px;font-weight:600;color:var(--violet);opacity:0;transition:opacity .25s;pointer-events:none}
   .aide-txt.on{opacity:1}
   .scene.gagne .piste{opacity:0;transition:opacity .4s}
   .reveler{display:block;margin:0 auto;font-size:14px;color:var(--violet);text-decoration:underline;opacity:0;pointer-events:none;transition:opacity .3s}
@@ -104,8 +107,8 @@
 const Q = new URLSearchParams(location.search);
 const PARCOURS = Q.get("parcours") === "1";
 const EN = Q.get("langue") === "en";
-const T = EN ? { titre: "Break the bricks", sous: "Move Evo with your finger: he shoots the bricks that hide a new word.", consigne: "Hold Evo and move him to shoot", aide: "Hold your finger down", gagne: "New word!", ecouter: "Listen again", suivant: "Next", reveler: "Reveal the card", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
-               : { titre: "Rompe los ladrillos", sous: "Mueve a Evo con el dedo: dispara a los ladrillos que esconden una palabra nueva.", consigne: "Toca a Evo y muévelo para disparar", aide: "Mantén el dedo", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", reveler: "Descubrir la tarjeta", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
+const T = EN ? { titre: "Break the bricks", sous: "Move Evo with your finger: he shoots the bricks that hide a new word.", consigne: "Hold Evo and move him to shoot", aide: "Hold Evo down and move him", gagne: "New word!", ecouter: "Listen again", suivant: "Next", reveler: "Reveal the card", fin: n => `You discovered ${n} new words!`, encore: "Again", empezar: "Start", touche: "Tap to listen" }
+               : { titre: "Rompe los ladrillos", sous: "Mueve a Evo con el dedo: dispara a los ladrillos que esconden una palabra nueva.", consigne: "Toca a Evo y muévelo para disparar", aide: "Mantén el dedo sobre Evo y muévelo", gagne: "¡Palabra nueva!", ecouter: "Escuchar otra vez", suivant: "Siguiente", reveler: "Descubrir la tarjeta", fin: n => `¡Descubriste ${n} palabras nuevas!`, encore: "Otra vez", empezar: "Empezar", touche: "Toca para escuchar" };
 const N = 6;
 const COLS = 5, H_BRIQUE = 34;        // 5 briques par rangée (rangées décalées, comme un vrai mur)
 const CADENCE = 88, V_BALLE = 1.1;    // un tir toutes les 88 ms ; vitesse des balles (px/ms)
@@ -232,7 +235,7 @@ function monter(p){
   jeu.raf = requestAnimationFrame(boucle);
 }
 function placerEvo(){ $("evo").style.left = jeu.x + "px"; $("doigt").style.left = jeu.x + "px"; }
-function montrerAide(on){ $("doigt").classList.toggle("on", on); $("aide-txt").classList.toggle("on", on); }
+function montrerAide(on){ $("doigt").classList.toggle("on", on); $("aide-txt").classList.toggle("on", on); if(jeu) jeu.demo = on; }
 function armerAide(){
   clearTimeout(jeu.hAide);
   jeu.hAide = setTimeout(() => { if(!jeu.fini && !jeu.tient){ montrerAide(true); $("reveler").classList.add("on"); } }, AIDE_MS);
@@ -240,6 +243,7 @@ function armerAide(){
 function boucle(now){
   const g = jeu; if(!g || g.fini) return;
   const dt = Math.min(40, now - g.t); g.t = now;
+  if(g.demo && !g.tient) g.cible = g.W / 2 + Math.sin(now / 650) * Math.min(80, g.W / 2 - 40);   // aide : la main fait glisser Evo
   g.x += (g.cible - g.x) * Math.min(1, dt / 45);   // Evo rejoint le doigt vite, sans téléporter
   placerEvo();
   const sc = $("scene");

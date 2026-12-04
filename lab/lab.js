@@ -11,6 +11,8 @@
    - Lab.playToEnd(p)    : joue l'audio et attend qu'il soit fini (false s'il n'a pas pu être joué)
    - Lab.icon(p, size)   : HTML de l'illustration d'une phrase
    - Lab.duree()         : durée (s) de l'audio en cours, une fois qu'il joue (0 si inconnue)
+   - Lab.tampon(p)       : l'enregistrement du mot décodé (AudioBuffer, Web Audio), ou null
+   - Lab.morceau(b,t0,t1): joue un morceau de cet enregistrement (de t0 à t1 s), avec de petits fondus
    - Lab.ding()          : son de victoire commun (petit carillon do-mi-sol, choisi par Julien), à jouer quand la carte scintille */
 const Lab = (() => {
   let C = null;
@@ -118,6 +120,19 @@ const Lab = (() => {
   const DING_URL = (document.currentScript?.src || location.href).replace(/[^/]*(\?.*)?$/, "").replace(/\/act\/$/, "/") + "sons/victoire.mp3";
   const dingEl = new Audio(DING_URL); dingEl.preload = "auto";
   let dingBuf = null, dingCharge = null, dernierDing = 0;
+  // Morceaux d'un mot (ex. une syllabe dans Las burbujas) : l'enregistrement est décodé une fois, puis on en joue des parties
+  async function tampon(p){ try{ const u = await audioUrl(p); if(!u || !ctxOk()) return null; return await buffer(u); }catch(e){ return null; } }
+  function morceau(b, t0, t1){
+    const c = ctxOk(); if(!c || !b) return false;
+    if(c.state !== "running") c.resume().catch(() => {});
+    try{
+      const s0 = c.createBufferSource(), g = c.createGain(), now = c.currentTime, d = Math.max(.06, t1 - t0);
+      s0.buffer = b; s0.connect(g); g.connect(c.destination);
+      g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + .008);
+      g.gain.setValueAtTime(1, now + d - .025); g.gain.linearRampToValueAtTime(0, now + d);
+      s0.start(now, Math.max(0, t0), d + .01); return true;
+    }catch(e){ return false; }
+  }
   try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
   function chargerDing(c){
     if(dingBuf || dingCharge) return;
@@ -189,7 +204,7 @@ const Lab = (() => {
     const z = document.getElementById("zone") || document.querySelector(".wrap, .page");
     if(z) z.innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt=""><h2>✓</h2></div>`;
   }
-  return { load, themes, phrases, voisins, play, stop, duree, ding, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK,
+  return { load, themes, phrases, voisins, play, stop, duree, ding, tampon, morceau, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK,
     parcours, renvoyer, enParcours, idDe };
 })();
 window.Lab = Lab;   // visible depuis les activités du parcours (relais audio)
