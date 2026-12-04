@@ -182,6 +182,35 @@
   .cpt span.m{display:flex;align-items:center;gap:4px}
   .barre{position:relative}.barre i{position:absolute;left:0;top:0}.barre i.ap{background:rgba(255,255,255,.75)}
   a.saltar{text-decoration:none}
+  /* Mis estadísticas */
+  .stats-l{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:14px;padding:9px 12px;color:#fff;text-decoration:none;min-height:44px}
+  .stats-l svg{width:20px;height:20px;flex:none}.stats-l span{flex:1;display:grid;line-height:1.25}
+  .stats-l b{font-size:13px;font-weight:600}.stats-l small{font-size:11px;opacity:.9}
+  .st-bloc{margin:16px;background:#fff;border-radius:20px;padding:16px;box-shadow:0 2px 12px rgba(60,40,140,.07);display:grid;gap:12px}
+  .st-bloc h2{margin:0;font-size:17px;color:var(--violet-dark)}.st-bloc h2 small{font-weight:400;color:var(--gray);font-size:13px}
+  .st-bloc h3{margin:6px 0 0;font-size:13px;color:var(--violet-dark)}
+  .st-tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .st-tuile{background:var(--lav2);border-radius:14px;padding:10px 12px;display:grid}
+  .st-tuile b{font-size:24px;color:var(--violet-dark);line-height:1.1}.st-tuile b small{font-size:13px;color:var(--gray);font-weight:600}
+  .st-tuile span{font-size:12px;color:var(--gray)}.st-tuile.or{background:var(--gold-f)}.st-tuile.or b{color:#9A6A0C}
+  .st-med{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+  .st-med span{display:grid;justify-items:center;gap:2px}.st-med b{font-size:16px;color:var(--violet-dark)}.st-med small{font-size:10.5px;color:var(--gray)}
+  .st-rep{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#EAF5FC;color:#1F6FA8;text-decoration:none;min-height:44px}
+  .st-rep svg{width:20px;height:20px;flex:none}.st-rep span{flex:1;display:grid}.st-rep b{font-size:13px}.st-rep small{font-size:11px;color:#3C7BA6}
+  .st-cats{display:grid;gap:8px}
+  .st-cat{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-height:44px}
+  .st-cat img{width:36px;height:36px;border-radius:10px;object-fit:cover;background:var(--lav)}
+  .st-cn{flex:1;display:grid;gap:5px}.st-cn>span:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+  .st-cn em{font-style:normal;font-size:12px;color:var(--gray)}
+  .st-t{position:relative;height:8px;border-radius:99px;background:#ECE8FA;overflow:hidden;display:block}
+  .st-t i{position:absolute;left:0;top:0;height:100%;border-radius:99px;background:var(--gold)}.st-t i.ap{background:#B9A9F2}
+  .st-t.big{height:12px}.st-t.big i{background:var(--violet)}
+  .st-pct{display:flex;align-items:flex-end;justify-content:space-between}.st-pct span{display:grid;font-size:14px;font-weight:600}
+  .st-pct small{font-size:11px;font-weight:400;color:var(--gray)}.st-pct b{font-size:28px;color:var(--violet-dark)}
+  .st-bar{display:grid;gap:5px}.st-l{display:flex;align-items:center;gap:8px;font-size:13px}.st-l svg{width:18px;height:18px;color:var(--violet-dark)}
+  .st-l span{flex:1}.st-l em{font-style:normal;color:var(--gray);font-size:12px}.st-l em b{color:var(--ink,#1A1A1A)}
+  .st-bar.ph .st-t i{background:#3E9BD6}.st-bar.pp .st-t i{background:#E0962A}.st-bar.pv .st-t i{background:#7B66D9}
+  .st-note{margin:0;font-size:12px;color:var(--gray);background:var(--lav2);border-radius:12px;padding:10px 12px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -234,6 +263,11 @@ const SVG = {
   roca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
   fleche: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
   regadera: '<svg viewBox="0 0 70 56" fill="currentColor"><rect x="16" y="14" width="34" height="30" rx="8"/><path d="M16 22L2 12l3-4 14 8z"/><path d="M50 20c10 0 14 8 10 16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>',
+  stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  ecoute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  micro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  pages: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></svg>',
   repaso: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg>'
 };
 // Médaille : un ruban et un disque de la couleur du niveau (Maestro : étoile sur disque irisé)
@@ -283,12 +317,13 @@ function construire(C){
 // Par mot : c = étape atteinte dans la série (0-4), niv = niveau actuel (0-5), best = meilleur niveau (la carte),
 // due = jour du prochain repaso.
 let S;
-function charger(){ try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {} S ??= {}; S.mots ??= {}; S.faits ??= {}; S.vuelta ??= 1; S.nserie ??= 0; S.jours ??= 0; }
+function charger(){ try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {} S ??= {}; S.mots ??= {}; S.faits ??= {}; S.vuelta ??= 1; S.nserie ??= 0; S.jours ??= 0; S.nrepaso ??= 0; S.nact ??= 0; }
 function sauver(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 const etat = k => S.mots[k] || { c: 0, niv: 0, best: 0, due: 0 };
 const jour = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) + S.jours;
 const classeCarte = b => b >= 5 ? "mae" : b >= 4 ? "dom" : b >= 1 ? "vu" : "vide";
 const lotCourant = () => LOTS.find(l => !S.faits[l.id]);
+const medailles = keys => keys.filter(k => etat(k).best >= 2).length;
 const domine = keys => keys.filter(k => etat(k).best >= 4).length;
 const appris = keys => keys.filter(k => etat(k).best >= 1).length;
 const aRevoir = () => Object.keys(S.mots).filter(k => etat(k).niv >= 1 && etat(k).due <= jour())
@@ -330,7 +365,8 @@ function hub(){
       <span class="titre">Mi recorrido</span><span class="pill">Vuelta ${S.vuelta}</span>
       <a class="coll" href="#coleccion/${sec.i}">${SVG.libro}${appris(tousMots)} · ◆ ${domine(tousMots)}</a></div>
     <div class="sec-card"><img src="${sec.icon}" alt=""><div class="t"><div><b>${sec.i + 1} · ${esc(sec.name)}</b><span>${appris(sec.mots)} / ${sec.mots.length} · ◆ ${domine(sec.mots)}</span></div>
-      <div class="barre"><i class="ap" style="width:${Math.round(appris(sec.mots) / sec.mots.length * 100)}%"></i><i style="width:${Math.round(domine(sec.mots) / sec.mots.length * 100)}%"></i></div></div></div></header><div class="chemin">`;
+      <div class="barre"><i class="ap" style="width:${Math.round(appris(sec.mots) / sec.mots.length * 100)}%"></i><i style="width:${Math.round(domine(sec.mots) / sec.mots.length * 100)}%"></i></div></div></div>
+    <a class="stats-l" href="#stats">${SVG.stats}<span><b>Mis estadísticas</b><small>${appris(tousMots)} cartas · ${medailles(tousMots)} medallas · ${S.nserie} series · ${S.nrepaso} repasos</small></span>${SVG.chev}</a></header><div class="chemin">`;
   SECS.slice(0, sec.i).forEach(s => { h += `<div class="fini">${SVG.flor}${esc(s.name)} · jardín completo</div>`; });
   let n = 0;
   sec.tabs.forEach(t => {
@@ -613,7 +649,7 @@ function resultat(res){
     } else if(r === "rate") s.rate[k] = true;
   });
   if(s.type === "serie") s.faits[s.P.idx]++;
-  s.gotas++; s.i++; sauver();
+  s.gotas++; s.i++; S.nact++; sauver();
   ecranSerie();
 }
 function finSerie(){
@@ -631,7 +667,7 @@ function finRepaso(){
     else { e.niv = Math.min(5, e.niv + 1); e.best = Math.max(e.best, e.niv); e.due = jour() + NIV[e.niv].apres; }
     S.mots[k] = e;
   });
-  sauver();
+  S.nrepaso++; sauver();
   location.hash = "#repaso-fin";
 }
 
@@ -755,6 +791,53 @@ function coleccion(si){
   scrollTo(0, 0);
 }
 
+
+// ---------- Mis estadísticas : le parcours + la guide de l'appli ----------
+// La guide (app.evoala.net) garde ses chiffres sur l'appareil : « evoala-heard », « evoala-practiced », « evoala-seen »
+// (et dans le compte quand on est connecté). Ils ne sont lisibles ici que si l'Evolab est servi à la même adresse
+// que l'appli (adresse workers.dev) ; sur lab.evoala.net, il faudra passer par le compte.
+let GUIDE = null;
+function guideTotaux(C){
+  const fr = new Set(); let pages = 0;
+  C.sections.forEach(s => s.tabs.forEach(t => (t.subs || [t]).forEach(v => {
+    let n = 0; v.groups.forEach(g => g.phrases.forEach(p => { if(p.fr){ fr.add(p.fr); n++; } })); if(n) pages++;
+  })));
+  GUIDE = { fr, pages };
+}
+const lireListe = k => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch(e) { return []; } };
+function statsGuide(){
+  const h = new Set(lireListe("evoala-heard")), pr = new Set(lireListe("evoala-practiced")), vu = lireListe("evoala-seen");
+  const tot = GUIDE.fr.size || 1, nh = [...GUIDE.fr].filter(f => h.has(f)).length, np = [...GUIDE.fr].filter(f => pr.has(f)).length;
+  const raw = (nh + np) / (2 * tot) * 100;
+  return { nh, np, tot, pages: Math.min(vu.length, GUIDE.pages), totPages: GUIDE.pages, pct: raw > 0 ? Math.max(1, Math.round(raw)) : 0, raw, vide: !h.size && !pr.size && !vu.length };
+}
+const barreStat = (icone, label, n, tot, cls) => `<div class="st-bar ${cls}"><div class="st-l">${icone}<span>${label}</span><em><b>${n}</b> / ${tot}</em></div><div class="st-t"><i style="width:${n ? Math.max(3, n * 100 / tot) : 0}%"></i></div></div>`;
+function ecranStats(){
+  const tous = Object.keys(MOTS), dues = aRevoir().length, proch = prochainRepaso();
+  const nb = n => tous.filter(k => etat(k).best === n).length;
+  const g = statsGuide();
+  const tuile = (n, label, cls = "") => `<div class="st-tuile ${cls}"><b>${n}</b><span>${label}</span></div>`;
+  let h = `<header class="hdr"><div class="l1"><a class="rond" href="#" aria-label="Volver al camino">${SVG.back}</a><span class="titre">Mis estadísticas</span></div></header>
+  <section class="st-bloc"><h2>En el recorrido</h2>
+    <div class="st-tuiles">${tuile(`${appris(tous)}<small> / ${tous.length}</small>`, "cartas")}${tuile(domine(tous), "◆ dominadas", "or")}${tuile(S.nserie, "series hechas")}${tuile(S.nrepaso, "repasos hechos")}</div>
+    <div class="st-med">${[2, 3, 4, 5].map(n => `<span>${medaille(n, 28)}<b>${nb(n)}</b><small>${NIV[n].nom}</small></span>`).join("")}</div>
+    <a class="st-rep" href="${dues ? "#repaso" : "#"}">${SVG.repaso}<span>${dues ? `<b>${dues} palabra${dues > 1 ? "s" : ""} para repasar hoy</b>` : `<b>Nada que repasar hoy</b>`}<small>${S.nact} actividades hechas${proch != null && !dues ? ` · próximo repaso ${quand(proch)}` : ""}</small></span>${dues ? SVG.chev : ""}</a>
+    <h3>Por categoría</h3>
+    <div class="st-cats">${SECS.map(sc => `<a class="st-cat" href="#coleccion/${sc.i}"><img src="${sc.icon}" alt=""><span class="st-cn"><span><b>${esc(sc.name)}</b><em>${appris(sc.mots)} / ${sc.mots.length}${domine(sc.mots) ? ` · ◆ ${domine(sc.mots)}` : ""}</em></span>
+      <span class="st-t"><i class="ap" style="width:${appris(sc.mots) * 100 / sc.mots.length}%"></i><i style="width:${domine(sc.mots) * 100 / sc.mots.length}%"></i></span></span></a>`).join("")}</div>
+  </section>
+  <section class="st-bloc"><h2>En la guía <small>(app)</small></h2>
+    <div class="st-pct"><span>Tu progreso<small>mitad escucha, mitad práctica</small></span><b>${g.pct}%</b></div>
+    <div class="st-t big"><i style="width:${g.raw ? Math.max(2, g.raw) : 0}%"></i></div>
+    ${barreStat(SVG.ecoute, "Frases escuchadas", g.nh, g.tot, "ph")}
+    ${barreStat(SVG.micro, "Frases practicadas", g.np, g.tot, "pp")}
+    ${barreStat(SVG.pages, "Páginas visitadas", g.pages, g.totPages, "pv")}
+    ${g.vide ? `<p class="st-note">Sin datos de la guía en esta dirección. La guía (app.evoala.net) y el Evolab (lab.evoala.net) no comparten lo guardado en el teléfono: los datos se unirán con la cuenta.</p>` : ""}
+  </section><div style="height:40px"></div>`;
+  $("#app").innerHTML = h;
+  scrollTo(0, 0);
+}
+
 // ---------- Navigation ----------
 function route(){
   const h = location.hash, fini = !!(SER && SER.fini);
@@ -767,12 +850,13 @@ function route(){
   if(fini && SER.type === "serie" && h === "#riego") return ecranRiego();
   if(fini && SER.type === "repaso" && h === "#repaso-fin") return ecranRepasoFin();
   if(h.startsWith("#coleccion")) return coleccion(+h.split("/")[1] || 0);
+  if(h === "#stats") return ecranStats();
   if(fini) SER = null;
   hub();
 }
 addEventListener("hashchange", route);
 charger();
-Lab.load().then(C => { construire(C); route(); });
+Lab.load().then(C => { construire(C); guideTotaux(C); route(); });
 </script>
 </body>
 </html>
