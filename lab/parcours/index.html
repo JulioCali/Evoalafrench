@@ -27,7 +27,7 @@
   .barre i{display:block;height:100%;background:#FFD25E;border-radius:99px}
 
   /* le sentier */
-  .chemin{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 0 150px}
+  .chemin{display:flex;flex-direction:column;align-items:center;gap:30px;padding:48px 0 150px}
   .fini{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--green);background:#E3F5EF;padding:7px 12px;border-radius:999px}
   .fini svg{width:16px;height:16px;flex:none}
   .sep{width:100%;display:flex;align-items:center;gap:10px;padding:4px 22px}
@@ -211,6 +211,27 @@
   .st-l span{flex:1}.st-l em{font-style:normal;color:var(--gray);font-size:12px}.st-l em b{color:var(--ink,#1A1A1A)}
   .st-bar.ph .st-t i{background:#3E9BD6}.st-bar.pp .st-t i{background:#E0962A}.st-bar.pv .st-t i{background:#7B66D9}
   .st-note{margin:0;font-size:12px;color:var(--gray);background:var(--lav2);border-radius:12px;padding:10px 12px;line-height:1.4}
+  /* sentier en pointillés et arrosage sur le hub */
+  .chemin{position:relative}.chemin>*:not(svg){position:relative;z-index:1}
+  svg.trace{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
+  svg.trace circle.a{opacity:0;transform-box:fill-box;transform-origin:center;animation:pt .3s cubic-bezier(.3,.7,.4,1.6) forwards}
+  @keyframes pt{from{opacity:0;transform:scale(.1)}to{opacity:1;transform:scale(1)}}
+  .noeud.anim .b{width:76px;height:76px;background:var(--violet);color:#fff;box-shadow:0 5px 0 var(--violet-dark);transition:background .4s,box-shadow .4s,transform .4s}
+  .noeud.anim .b svg{width:32px;height:32px}
+  .noeud.anim.fleur .b{background:var(--green);box-shadow:0 5px 0 #166652,0 0 0 10px rgba(31,138,112,.15);transform:scale(1.08)}
+  .noeud.anim.fleur .b svg{width:46px;height:46px}
+  .noeud.anim .lbl{font-size:12px;font-weight:700;color:var(--violet-dark)}.noeud.anim.fleur .lbl{color:var(--green)}
+  .noeud.anim .reg{position:absolute;left:52px;top:-44px;width:64px;color:var(--blue);transform-origin:20% 80%;transition:transform .5s,opacity .4s;z-index:2}
+  .noeud.anim.go .reg{transform:rotate(-28deg)}.noeud.anim.fleur:not(.go) .reg{opacity:0}
+  .noeud.anim .gouttes{position:absolute;left:24px;top:-14px;display:flex;gap:9px;color:var(--blue);z-index:2}
+  .noeud.anim .gouttes svg{width:12px;height:16px;opacity:0}
+  .noeud.anim.go .gouttes svg{animation:tombe .7s ease-in infinite}
+  .noeud.anim.go .gouttes svg:nth-child(2){animation-delay:.25s}.noeud.anim.go .gouttes svg:nth-child(3){animation-delay:.45s}
+  .noeud .evo-a{position:absolute;left:-92px;top:4px;width:74px;pointer-events:none}
+  .noeud.cour.pop .anneau{animation:popn .55s cubic-bezier(.3,.7,.4,1.5)}
+  .noeud.cour.pop .evo{animation:hop .6s ease-out}
+  @keyframes popn{from{transform:scale(.4);opacity:.3}to{transform:none;opacity:1}}
+  @keyframes hop{0%{transform:translateY(-70px);opacity:0}60%{transform:translateY(6px);opacity:1}100%{transform:none}}
 </style>
 </head>
 <body>
@@ -359,6 +380,7 @@ function carteHtml(k, opts = {}){
 // ---------- Hub « El camino » ----------
 const DECAL = [-90, 30, 120, 10, -70, 60];
 function hub(){
+  const anim = ANIM; ANIM = null;
   const cour = lotCourant(), sec = SECS[cour ? cour.sec : SECS.length - 1];
   const tousMots = Object.keys(MOTS), dues = aRevoir(), proch = prochainRepaso();
   let h = `<header class="hdr"><div class="l1"><a class="rond" href="../" aria-label="Volver al laboratorio">${SVG.back}</a>
@@ -370,11 +392,14 @@ function hub(){
   SECS.slice(0, sec.i).forEach(s => { h += `<div class="fini">${SVG.flor}${esc(s.name)} · jardín completo</div>`; });
   let n = 0;
   sec.tabs.forEach(t => {
-    if(t.lots.every(l => S.faits[l.id])){ h += `<div class="fini">${SVG.flor}${esc(t.name)} · jardín completo · ◆ ${domine(t.mots)} / ${t.mots.length}</div>`; return; }
+    if(t.lots.every(l => S.faits[l.id]) && !t.lots.some(l => l.id === anim)){ h += `<div class="fini">${SVG.flor}${esc(t.name)} · jardín completo · ◆ ${domine(t.mots)} / ${t.mots.length}</div>`; return; }
     h += `<div class="sep"><span>${esc(t.name)} · ${appris(t.mots)} / ${t.mots.length}</span></div>`;
     t.lots.forEach(l => {
       const d = DECAL[n++ % DECAL.length], titre = esc(l.titre) + (l.nparts > 1 ? ` ${l.parte}/${l.nparts}` : "");
-      if(S.faits[l.id]) h += `<div class="noeud fait" style="margin-left:${d}px"><span class="b">${SVG.flor}</span><span class="lbl">${titre}</span></div>`;
+      if(l.id === anim) h += `<div class="noeud anim" id="arrose" style="margin-left:${Math.max(-40, Math.min(40, d))}px"><span class="reg">${SVG.regadera}</span><span class="gouttes">${SVG.drop}${SVG.drop}${SVG.drop}</span>
+          <span class="b">${SVG.play}</span><span class="lbl">Serie ${S.nserie}</span><img class="evo-a" id="evo-a" src="/img/ui/evo.png" alt="Evo"></div>`;
+      else if(l === cour && anim) h += `<div class="noeud futur" id="suiv-a" style="margin-left:${d}px"><span class="b">${SVG.brote}</span><span class="lbl">${titre}</span></div>`;
+      else if(S.faits[l.id]) h += `<div class="noeud fait" style="margin-left:${d}px"><span class="b">${SVG.flor}</span><span class="lbl">${titre}</span></div>`;
       else if(l === cour) h += `<div class="noeud cour" id="ici" style="margin-left:${Math.max(-40, Math.min(40, d))}px"><span class="anneau"><a class="b" href="#serie" aria-label="Empezar la serie">${SVG.play}</a></span>
           <span class="lbl">Serie ${S.nserie + 1}</span><img class="evo" src="/img/ui/evo.png" alt="Evo">
           <span class="bulle"><b>${esc(l.titre)}</b><span>${l.nparts > 1 ? `parte ${l.parte} de ${l.nparts}` : `${l.mots.length} palabras`}</span></span></div>`;
@@ -395,9 +420,55 @@ function hub(){
   $("#app").innerHTML = h;
   $(".chemin").style.paddingBottom = dues.length ? "230px" : "160px";
   $("#b-reset").onclick = () => { if(confirm("¿Borrar toda la progresión del test?")){ localStorage.removeItem(KEY); charger(); hub(); } };
-  $("#b-passer").onclick = () => { const l = lotCourant(); if(l){ l.mots.forEach(k => apprendre(k)); S.faits[l.id] = true; S.nserie++; sauver(); hub(); } };
+  $("#b-passer").onclick = () => { const l = lotCourant(); if(l){ l.mots.forEach(k => apprendre(k)); S.faits[l.id] = true; S.nserie++; sauver(); ANIM = l.id; hub(); } };
   $("#b-jour").onclick = () => { S.jours++; sauver(); Lab.toast(`Día +${S.jours}`); hub(); };
-  const ici = $("#ici"); if(ici) requestAnimationFrame(() => ici.scrollIntoView({ block: "center" }));
+  requestAnimationFrame(() => {
+    tracer(anim);
+    if(anim) return animerArrosage();
+    const ici = $("#ici"); if(ici){ ici.scrollIntoView({ block: "center" }); if(POP){ ici.classList.add("pop"); POP = false; } }
+  });
+}
+// ---------- Le sentier en pointillés ----------
+// Un point tous les 14 px sur une courbe en S d'un rond au suivant (en passant par les rochers).
+// Fait → fait / en cours : points verts ; vers l'avenir : points lavande. Le tronçon de la série qu'on vient
+// d'arroser apparaît point par point (classe « a »).
+let ANIM = null, POP = false;
+function tracer(anim){
+  const ch = $(".chemin"); if(!ch) return;
+  ch.querySelector("svg.trace")?.remove();
+  const box = ch.getBoundingClientRect();
+  const pts = [...ch.querySelectorAll(".noeud, .roca")].map(el => {
+    const c = el.querySelector(".anneau") || el.querySelector(".b") || el.querySelector(".r"), r = c.getBoundingClientRect();
+    return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, ry: r.height / 2,
+      vert: el.classList.contains("fait") || el.classList.contains("anim"), cour: el.classList.contains("cour"), anim: el.classList.contains("anim") };
+  });
+  let svg = `<svg class="trace" width="${box.width}" height="${ch.scrollHeight}" aria-hidden="true">`, nAnim = 0;
+  for(let i = 0; i + 1 < pts.length; i++){
+    const a = pts[i], b = pts[i + 1], dy = b.y - a.y;
+    const vert = a.vert && (b.vert || b.cour), anime = a.anim;
+    const P = t => { const u = 1 - t;   // courbe de Bézier en S
+      return [u*u*u*a.x + 3*u*u*t*a.x + 3*u*t*t*b.x + t*t*t*b.x, u*u*u*a.y + 3*u*u*t*(a.y + dy/2) + 3*u*t*t*(b.y - dy/2) + t*t*t*b.y]; };
+    let prev = P(0), long = 0, prochain = a.ry + 20;
+    for(let k = 1; k <= 120; k++){
+      const q = P(k / 120); long += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q;
+      if(long >= prochain && Math.hypot(q[0] - b.x, q[1] - b.y) > b.ry + 8){
+        svg += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="${vert || anime ? "#1F8A70" : "#C9C0F0"}"${anime ? ` class="a" style="animation-delay:${2000 + nAnim++ * 90}ms"` : ""}/>`;
+        prochain += 12;
+      }
+    }
+  }
+  ch.insertAdjacentHTML("afterbegin", svg + "</svg>");
+  ch._nAnim = nAnim;
+}
+// Fin de série : la regadera arrose le rond de la série, il fleurit, puis le chemin se dessine jusqu'à la suivante
+function animerArrosage(){
+  const n = $("#arrose"); if(!n) return;
+  n.scrollIntoView({ block: "center" });
+  const nAnim = $(".chemin")._nAnim || 0, fin = 2000 + nAnim * 90 + 350;
+  setTimeout(() => n.classList.add("go"), 400);
+  setTimeout(() => { n.classList.add("fleur"); n.querySelector(".b").innerHTML = SVG.flor; n.querySelector(".lbl").textContent = `Serie ${S.nserie} · florecida`; $("#evo-a").src = "/img/ui/evo-happy.png"; }, 1600);
+  setTimeout(() => { n.classList.remove("go"); const s = $("#suiv-a"); if(s) s.scrollIntoView({ behavior: "smooth", block: "center" }); }, 2100);
+  setTimeout(() => { if(location.hash === "" || location.hash === "#"){ POP = true; hub(); } }, fin);
 }
 // Fin de série : un mot nouveau passe au niveau 1 (« Aprendida ») et sera proposé en repaso le lendemain
 function apprendre(k){
@@ -656,6 +727,7 @@ function finSerie(){
   SER.fini = true;
   SER.lot.mots.forEach(apprendre);
   S.faits[SER.lot.id] = true; S.nserie++; sauver();
+  ANIM = SER.lot.id;
   location.hash = "#fin";
 }
 // Fin de repaso : tout réussi = un niveau de plus ; une erreur = un niveau de moins (jamais sous 1), retour demain
@@ -708,7 +780,7 @@ function ecranCartas(){
     <div class="astuce">${medaille(2, 30)}<span>Mañana, Evo te propondrá repasarlas: cada repaso logrado te da una medalla.</span></div>
     <div style="flex:1"></div>
     <div class="compte"><span>${appris(sec.mots)} / ${sec.mots.length} cartas en ${esc(sec.name)}</span></div>
-    <a class="gros" href="#riego" style="max-width:448px">Continuar</a></div>`;
+    <a class="gros" href="#" style="max-width:448px">Continuar</a></div>`;
   verifierHd($("#app"));
   $("#b-saltar").onclick = () => { location.hash = "#"; };
   $("#app").querySelectorAll(".carte[data-k]").forEach(c => c.onclick = () => Lab.play(MOTS[c.dataset.k]));
@@ -847,7 +919,6 @@ function route(){
   if(h === "#repaso"){ if(SER && fini) SER = null; scrollTo(0, 0); return ecranRepaso(); }
   if(fini && SER.type === "serie" && h === "#fin") return ecranSobre();
   if(fini && SER.type === "serie" && h === "#cartas") return ecranCartas();
-  if(fini && SER.type === "serie" && h === "#riego") return ecranRiego();
   if(fini && SER.type === "repaso" && h === "#repaso-fin") return ecranRepasoFin();
   if(h.startsWith("#coleccion")) return coleccion(+h.split("/")[1] || 0);
   if(h === "#stats") return ecranStats();
@@ -855,6 +926,10 @@ function route(){
   hub();
 }
 addEventListener("hashchange", route);
+// le sentier suit la mise en page (rotation, polices chargées), sauf pendant l'arrosage
+const retracer = () => { if((location.hash === "" || location.hash === "#") && !document.getElementById("arrose")) tracer(null); };
+addEventListener("resize", retracer);
+document.fonts?.ready.then(retracer);
 charger();
 Lab.load().then(C => { construire(C); guideTotaux(C); route(); });
 </script>
