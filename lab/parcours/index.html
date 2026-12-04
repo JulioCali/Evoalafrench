@@ -27,7 +27,7 @@
   .barre i{display:block;height:100%;background:#FFD25E;border-radius:99px}
 
   /* le sentier */
-  .chemin{display:flex;flex-direction:column;align-items:center;gap:30px;padding:48px 0 150px}
+  .chemin{display:flex;flex-direction:column;align-items:center;gap:58px;padding:48px 0 150px}
   .fini{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--green);background:#E3F5EF;padding:7px 12px;border-radius:999px}
   .fini svg{width:16px;height:16px;flex:none}
   .sep{width:100%;display:flex;align-items:center;gap:10px;padding:4px 22px}
@@ -214,8 +214,8 @@
   /* sentier en pointillés et arrosage sur le hub */
   .chemin{position:relative}.chemin>*:not(svg){position:relative;z-index:1}
   svg.trace{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
-  svg.trace circle.a{opacity:0;transform-box:fill-box;transform-origin:center;animation:pt .3s cubic-bezier(.3,.7,.4,1.6) forwards}
-  @keyframes pt{from{opacity:0;transform:scale(.1)}to{opacity:1;transform:scale(1)}}
+  svg.trace circle.a{opacity:0;transform-box:fill-box;transform-origin:center;animation:pt .5s ease-out forwards}
+  @keyframes pt{0%{opacity:0;transform:scale(.1)}55%{opacity:1;transform:scale(1.9)}100%{opacity:1;transform:scale(1)}}
   .noeud.anim .b{width:76px;height:76px;background:var(--violet);color:#fff;box-shadow:0 5px 0 var(--violet-dark);transition:background .4s,box-shadow .4s,transform .4s}
   .noeud.anim .b svg{width:32px;height:32px}
   .noeud.anim.fleur .b{background:var(--green);box-shadow:0 5px 0 #166652,0 0 0 10px rgba(31,138,112,.15);transform:scale(1.08)}
@@ -228,10 +228,10 @@
   .noeud.anim.go .gouttes svg{animation:tombe .7s ease-in infinite}
   .noeud.anim.go .gouttes svg:nth-child(2){animation-delay:.25s}.noeud.anim.go .gouttes svg:nth-child(3){animation-delay:.45s}
   .noeud .evo-a{position:absolute;left:-92px;top:4px;width:74px;pointer-events:none}
-  .noeud.cour.pop .anneau{animation:popn .55s cubic-bezier(.3,.7,.4,1.5)}
-  .noeud.cour.pop .evo{animation:hop .6s ease-out}
+  .noeud.cour.pop .anneau{animation:popn .8s cubic-bezier(.3,.7,.4,1.5)}
+  .noeud.cour.pop .evo{animation:hop 1s ease-out}
   @keyframes popn{from{transform:scale(.4);opacity:.3}to{transform:none;opacity:1}}
-  @keyframes hop{0%{transform:translateY(-70px);opacity:0}60%{transform:translateY(6px);opacity:1}100%{transform:none}}
+  @keyframes hop{0%{transform:translateY(-90px);opacity:0}55%{transform:translateY(8px);opacity:1}75%{transform:translateY(-10px)}100%{transform:none}}
 </style>
 </head>
 <body>
@@ -433,6 +433,8 @@ function hub(){
 // Fait → fait / en cours : points verts ; vers l'avenir : points lavande. Le tronçon de la série qu'on vient
 // d'arroser apparaît point par point (classe « a »).
 let ANIM = null, POP = false;
+// Rythme de l'animation de fin de série (Julien : « qu'on voie la victoire défiler sous nos yeux »)
+const DEBUT_PTS = 3200, PAS_PTS = 420;
 function tracer(anim){
   const ch = $(".chemin"); if(!ch) return;
   ch.querySelector("svg.trace")?.remove();
@@ -452,8 +454,8 @@ function tracer(anim){
     for(let k = 1; k <= 120; k++){
       const q = P(k / 120); long += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q;
       if(long >= prochain && Math.hypot(q[0] - b.x, q[1] - b.y) > b.ry + 8){
-        svg += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="${vert || anime ? "#1F8A70" : "#C9C0F0"}"${anime ? ` class="a" style="animation-delay:${2000 + nAnim++ * 90}ms"` : ""}/>`;
-        prochain += 12;
+        svg += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="${vert && !anime ? "#1F8A70" : "#C9C0F0"}"/>${anime ? `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="#1F8A70" class="a" style="animation-delay:${DEBUT_PTS + nAnim++ * PAS_PTS}ms"/>` : ""}`;
+        prochain += 11;
       }
     }
   }
@@ -464,10 +466,13 @@ function tracer(anim){
 function animerArrosage(){
   const n = $("#arrose"); if(!n) return;
   n.scrollIntoView({ block: "center" });
-  const nAnim = $(".chemin")._nAnim || 0, fin = 2000 + nAnim * 90 + 350;
-  setTimeout(() => n.classList.add("go"), 400);
-  setTimeout(() => { n.classList.add("fleur"); n.querySelector(".b").innerHTML = SVG.flor; n.querySelector(".lbl").textContent = `Serie ${S.nserie} · florecida`; $("#evo-a").src = "/img/ui/evo-happy.png"; }, 1600);
-  setTimeout(() => { n.classList.remove("go"); const s = $("#suiv-a"); if(s) s.scrollIntoView({ behavior: "smooth", block: "center" }); }, 2100);
+  const nAnim = $(".chemin")._nAnim || 0, fin = DEBUT_PTS + nAnim * PAS_PTS + 900;
+  setTimeout(() => n.classList.add("go"), 600);
+  setTimeout(() => { n.classList.add("fleur"); n.querySelector(".b").innerHTML = SVG.flor; n.querySelector(".lbl").textContent = `Serie ${S.nserie} · florecida`; $("#evo-a").src = "/img/ui/evo-happy.png"; }, 2200);
+  setTimeout(() => n.classList.remove("go"), 2700);
+  // la caméra se place entre les deux ronds pour qu'on voie tout le chemin se dessiner
+  setTimeout(() => { const s = $("#suiv-a"); if(!s) return; const a = n.getBoundingClientRect(), b = s.getBoundingClientRect();
+    scrollBy({ top: (a.top + b.bottom) / 2 - innerHeight / 2, behavior: "smooth" }); }, 2700);
   setTimeout(() => { if(location.hash === "" || location.hash === "#"){ POP = true; hub(); } }, fin);
 }
 // Fin de série : un mot nouveau passe au niveau 1 (« Aprendida ») et sera proposé en repaso le lendemain
