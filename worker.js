@@ -16,7 +16,7 @@
 
 // Protection du contenu : false = pause (tout le monde a le guide complet, comme avant la vente).
 // Remettre true pour réactiver les cadenas ; le reste de la configuration (pages gratuites, Hotmart) ne change pas.
-const LOCKS_ON = false;
+const LOCKS_ON = true;
 
 const PROJECT = "evoalafrench-db460";
 const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
@@ -203,7 +203,9 @@ export default {
     if(path === "/api/hotmart") return hotmart(req, env);
 
     if(path === "/content.json" || path === "/content-en.json" || path === "/content-es.json"){   // content-es.json : version « apprendre l'espagnol » (es.evoala.net)
-      const acc = await access(req);
+      // toujours complet : le labo (usage privé de Julien) et la version « apprendre l'espagnol » (es.evoala.net, gratuite)
+      const open = isLab || path === "/content-es.json";
+      const acc = open ? { user: !!tokenOf(req), verified: true, pro: true, open: true } : await access(req);
       const r = await asset(req, env, path);
       if(!r.ok) return r;
       const C = await r.json();
@@ -213,7 +215,7 @@ export default {
     }
     let m;
     if((m = path.match(/^\/snd\/(p\d+)\.json$/))){
-      if(!FREE_SND.has(m[1]) && !(await access(req)).pro) return json({ error: "locked" }, 403);
+      if(!isLab && !FREE_SND.has(m[1]) && !(await access(req)).pro) return json({ error: "locked" }, 403);
       const r = await asset(req, env, path);
       const h = new Headers(r.headers); h.set("cache-control", "private, no-cache");   // le téléphone revalide : un audio ajouté arrive tout de suite
       return new Response(r.body, { status: r.status, headers: h });
