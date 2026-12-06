@@ -82,13 +82,16 @@ const Lab = (() => {
   async function playWA(p, attendre){
     const u = await audioUrl(p); if(!u || !ctxOk()) return false;
     try{
-      if(ctx.state !== "running") await ctx.resume();
+      // Sur iPhone, juste après une reconnaissance vocale, resume() peut ne jamais répondre et « ended » ne jamais
+      // arriver : on n'attend jamais plus que nécessaire (sinon l'activité reste bloquée, ex. le tour d'Evo).
+      const delai = ms => new Promise(r => setTimeout(r, ms));
+      if(ctx.state !== "running") await Promise.race([ctx.resume().catch(() => {}), delai(900)]);
       const b = await buffer(u); stopWA();
       const s0 = ctx.createBufferSource(); s0.buffer = b; s0.connect(ctx.destination);
       const fin = new Promise(r => { s0.onended = () => { if(src === s0) src = null; r(); }; });
       src = s0; s0.start(0);
-      if(attendre) await fin;
-      return true;
+      if(attendre) await Promise.race([fin, delai(b.duration * 1000 + 700)]);
+      return ctx.state === "running";
     }catch(e){ return false; }
   }
   // Dans le parcours (?parcours=1, activité dans un cadre), les sons passent par le lecteur de la page du parcours :

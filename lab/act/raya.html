@@ -14,14 +14,34 @@
   .marque-sc .o{width:17px;height:17px}
   .marque-sc .x{color:var(--violet);font-size:17px}
   .consigne{margin:10px 0 8px;text-align:center;font-size:15px;font-weight:600;color:var(--violet-dark)}
+  /* Evo, l'adversaire : au-dessus du plateau, avec sa bulle ; il réagit aux coups */
+  .rival{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 10px;min-height:84px}
+  .rival .evo{position:relative;width:74px;height:86px;flex:none}
+  .rival .evo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%;animation:respire 2.6s ease-in-out infinite}
+  @keyframes respire{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.02)}}
+  .rival .evo.surpris img{animation:surpris .55s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes surpris{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-16px) scale(1.08,.94)}70%{transform:translateY(0) scale(.96,1.04)}100%{transform:none}}
+  .rival .evo.pense img{animation:pense 1.1s ease-in-out infinite}
+  @keyframes pense{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+  .rival .evo.content img{animation:content .6s ease-in-out infinite}
+  @keyframes content{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .rival .evo.triste img{animation:triste 1.4s ease-out forwards}
+  @keyframes triste{0%{transform:none}100%{transform:translateY(6px) rotate(-8deg) scale(.95);filter:saturate(.7)}}
+  .rival .excl{position:absolute;top:-6px;right:-4px;font-size:22px;font-weight:800;color:#D9659B;opacity:0}
+  .rival .evo.surpris .excl{animation:excl .7s ease-out}
+  @keyframes excl{0%{opacity:0;transform:translateY(6px) scale(.5)}30%{opacity:1;transform:translateY(-4px) scale(1.15)}100%{opacity:0;transform:translateY(-10px)}}
+  .rival .dit{position:relative;max-width:220px;padding:9px 14px;border-radius:18px;background:#FBE6F0;color:#B84E80;font-size:15px;font-weight:700;line-height:1.25}
+  .rival .dit:before{content:"";position:absolute;left:-6px;top:50%;margin-top:-7px;width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:2px}
+  .rival .dit.change{animation:dit .3s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes dit{0%{transform:scale(.8);opacity:.3}100%{transform:none;opacity:1}}
   /* le plateau */
   .plateau-z{flex:1;min-height:0;display:grid;place-items:center}
   /* la feuille de cahier : petits carreaux, et le morpion tracé à la main par-dessus */
-  .feuille{position:relative;width:min(100%,62dvh,400px);aspect-ratio:1;border-radius:22px;padding:14px;box-sizing:border-box;
+  .feuille{position:relative;width:min(100%,calc(100dvh - 380px),400px);aspect-ratio:1;border-radius:22px;padding:14px;box-sizing:border-box;
     background-color:#fff;background-image:linear-gradient(rgba(108,79,224,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(108,79,224,.07) 1px,transparent 1px);
     background-size:20px 20px;background-position:-1px -1px;box-shadow:0 10px 28px rgba(60,40,140,.10)}
   .traits,.barre{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);pointer-events:none;overflow:visible}
-  .traits path{fill:none;stroke:#4A4360;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320;animation:trace .5s ease-out forwards}
+  .traits path{fill:none;stroke:#7B61E8;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320;animation:trace .5s ease-out forwards}
   .traits path:nth-child(2){animation-delay:.12s}.traits path:nth-child(3){animation-delay:.24s}.traits path:nth-child(4){animation-delay:.36s}
   @keyframes trace{to{stroke-dashoffset:0}}
   .plateau{position:relative;width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
@@ -95,6 +115,7 @@
     <span class="marque-sc"><span class="x">✕</span><span id="sc-yo">0</span> · <span id="sc-evo">0</span><svg class="o" viewBox="0 0 24 24" fill="none" stroke="#D9659B" stroke-width="3.6"><circle cx="12" cy="12" r="7.5"/></svg></span>
     <a class="tag" href="../grille.html?act=Tres%20en%20raya" style="text-decoration:none">📋</a></div>
   <p class="consigne" id="consigne">Di la frase de una casilla para ponerle tu ✕</p>
+  <div class="rival"><div class="evo" id="evo"><img id="evo-img" src="/img/ui/evo.png" alt="Evo"><span class="excl">!</span></div><div class="dit" id="dit">¡Te reto!</div></div>
   <div class="plateau-z"><div class="feuille" id="feuille"><svg class="traits" id="traits" viewBox="0 0 300 300" preserveAspectRatio="none"></svg><div class="plateau" id="plateau"></div><svg class="barre" id="barre" viewBox="0 0 300 300" preserveAspectRatio="none"></svg></div></div>
   <div class="bas"><div class="bulle" id="bulle"><p id="b-t">TU TURNO</p><div id="b-x">Toca el micro y di una frase</div></div>
     <button class="mic" id="mic" data-etat="pret" aria-label="Micrófono"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></button></div>
@@ -106,7 +127,8 @@
 <script>
 // Tres en raya (Pratique) — idée de Julien du 6 décembre 2026 : un morpion contre l'ordinateur (Evo).
 // Sur chaque case, une phrase (9 phrases ou mots à travailler). Pour jouer une case, on DIT sa phrase à voix haute.
-// Evo joue ensuite une case (un ◯ rose) et prononce sa phrase (on entend le modèle). Toucher une case la fait entendre (aide).
+// Evo joue ensuite une case (un ◯ rose) et prononce sa phrase (on entend le modèle). Evo est visible au-dessus du plateau,
+// avec sa bulle : surpris quand on joue, il réfléchit à son tour, triste s'il perd, content s'il gagne. Toucher une case la fait entendre (aide).
 // Gagner ou perdre : on gagne quand même des points si on finit la partie (10 par phrase dite, + 20 si on gagne,
 // + 10 si match nul). ?nivel=1 (défaut) : la case montre la phrase et sa traduction · ?nivel=2 : seulement la
 // traduction (il faut retrouver la phrase en français).
@@ -185,6 +207,19 @@ function neuf(base){
   return Lab.shuffle(out);
 }
 
+// ---------- Evo, l'adversaire : son visage et ce qu'il dit ----------
+const VISAGE = { neutre: "evo", surpris: "evo-surpris", content: "evo-happy", triste: "evo-triste" };
+["evo-surpris", "evo-happy", "evo-triste"].forEach(n => { const i = new Image(); i.src = `/img/ui/${n}.png`; });   // préchargés
+const pioche = t => t[Math.floor(Math.random() * t.length)];
+let hEvo = 0;
+function evo(visage, anim, texte, ms){
+  const e = $("evo"), im = $("evo-img"), d = $("dit");
+  clearTimeout(hEvo);
+  im.src = `/img/ui/${VISAGE[visage]}.png`;
+  e.className = "evo"; void e.offsetWidth; if(anim) e.classList.add(anim);
+  if(texte != null){ d.textContent = texte; d.classList.remove("change"); void d.offsetWidth; d.classList.add("change"); }
+  if(ms) hEvo = setTimeout(() => evo("neutre", "", null), ms);
+}
 // ---------- Une partie ----------
 function plateau(){
   $("plateau").className = "plateau" + (NIV === 2 ? " n2" : "");
@@ -206,6 +241,7 @@ function partie(){
   $("ecran").style.display = "none";
   plateau(); maj();
   bulle("", "TU TURNO", "Toca el micro y di una frase");
+  evo("neutre", "", pioche(["¡Te reto!", "¡A jugar!", "¡Empiezas tú!"]));
   $("mic").disabled = false;
   if(!SR){ bulle("alerte", "SIN MICRÓFONO", "Este navegador no reconoce la voz"); $("sansmic").style.display = "block"; }
 }
@@ -232,6 +268,7 @@ function jouerYo(c){
   poser(c, "yo");
   bulle("ok", "¡BIEN DICHO!", "« " + c.p.fr + " »");
   if(apres()) return;
+  evo("surpris", "surpris", pioche(["¡Oh!", "¡Uy!", "¡Buena jugada!", "¡Vaya!", "Mmm…"]));
   tour = "evo"; bloque = true; $("mic").disabled = true;
   setTimeout(jouerEvo, 900);
 }
@@ -246,16 +283,21 @@ function choixEvo(){
 }
 async function jouerEvo(){
   if(finie) return;
+  evo("neutre", "pense", "Mmm…");
+  await new Promise(r => setTimeout(r, 650));
+  if(finie) return;
   const i = choixEvo(), c = cases[i], b = $("plateau").children[i];
   bulle("evo", "TURNO DE EVO", "« " + c.p.fr + " »");
+  evo("neutre", "", "« " + c.p.fr + " »");
   b.classList.add("vise");
-  await Lab.playToEnd(c.p);
+  // le son ne doit jamais bloquer la partie (iPhone après le micro) : 4,5 s au plus
+  await Promise.race([Lab.playToEnd(c.p).catch(() => {}), new Promise(r => setTimeout(r, 4500))]);
   if(finie) return;
   b.classList.remove("vise");
   poser(c, "evo");
   if(apres()) return;
   tour = "yo"; bloque = false; $("mic").disabled = false;
-  setTimeout(() => { if(!finie && tour === "yo") bulle("", "TU TURNO", "Toca el micro y di una frase"); }, 500);
+  setTimeout(() => { if(!finie && tour === "yo"){ bulle("", "TU TURNO", "Toca el micro y di una frase"); evo("neutre", "", pioche(["Te toca", "Tu turno", "¿Y ahora?"])); } }, 500);
 }
 function finir(issue, ligne){
   finie = true; bloque = true; $("mic").disabled = true; arreter();
@@ -263,6 +305,9 @@ function finir(issue, ligne){
   maj();
   if(ligne) victoire(issue, ligne);
   bulle(issue === "yo" ? "ok" : issue === "evo" ? "evo" : "", issue === "yo" ? "¡TRES EN RAYA!" : issue === "evo" ? "EVO GANÓ" : "EMPATE", "");
+  if(issue === "yo") evo("triste", "triste", pioche(["¡Oh no…!", "Me ganaste…", "¡Qué pena!"]));
+  else if(issue === "evo") evo("content", "content", pioche(["¡Gané!", "¡Tres en raya!", "¡Sí!"]));
+  else evo("neutre", "surpris", "¡Empate!");
   setTimeout(() => ecranFin(issue), ligne ? (issue === "yo" ? 2300 : 1700) : 1000);
 }
 // La ligne gagnante : cases teintées, trait qui barre les trois cases (dépasse un peu), et pour l'apprenant ondes et éclats verts
@@ -291,7 +336,7 @@ function ecranFin(issue){
   const { n, total } = points(issue), titre = issue === "yo" ? "¡Ganaste!" : issue === "evo" ? "Evo ganó esta vez" : "¡Empate!";
   const bonus = issue === "yo" ? ` + ${PTS.gagne} por ganar` : issue === "nul" ? ` + ${PTS.nul} por el empate` : "";
   $("ecran").style.display = "grid";
-  $("ecran").innerHTML = `<div class="card end"><img src="/img/ui/${issue === "evo" ? "evo" : "evo-happy"}.png" alt="" onerror="this.src='/img/ui/evo.png'"><h2>${titre}</h2>
+  $("ecran").innerHTML = `<div class="card end"><img src="/img/ui/${issue === "yo" ? "evo-triste" : issue === "evo" ? "evo-happy" : "evo"}.png" alt=""><h2>${titre}</h2>
     <span class="pts">+${total} puntos</span>
     <p class="detail">${n} frase${n > 1 ? "s" : ""} dicha${n > 1 ? "s" : ""} × ${PTS.phrase}${bonus}</p>
     <div class="liste">${cases.map((c, i) => `<button data-i="${i}"><span><b>${esc(c.p.fr)}</b><small>${esc(tradDe(c.p))}</small></span><span class="ok ${c.qui === "yo" ? "v" : "e"}">${c.qui === "yo" ? "✓" : "·"}</span></button>`).join("")}</div>
