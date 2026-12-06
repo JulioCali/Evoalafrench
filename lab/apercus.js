@@ -80,6 +80,10 @@ const Apercu = (() => {
     piedra: () => carte(14, 6, 38, 34) + carte(68, 6, 38, 34) + c(33, 23, 9, "#F9CFA6") + c(87, 23, 9, "#F9CFA6") + ligne(54, 22, 12, "#B3AACB", 3)
       + [8, 46, 84].map(x => carte(x, 50, 30, 30) + c(x + 15, 60, 6, "#F9CFA6") + ligne(x + 6, 72, 18)).join("") + c(100, 92, 0, V),
     piedra2: () => S.piedra(),
+    penaltis: () => r(0, 0, 120, 92, "#C7EDD2", 0) + r(0, 0, 120, 44, "#EEF0FF", 0) + `<path d="M12 50V8h96v42" fill="rgba(255,255,255,.6)" stroke="#fff" stroke-width="4"/>`
+      + ligne(18, 16, 22) + ligne(50, 16, 22) + ligne(82, 16, 22) + c(60, 40, 9, "#F6C9A0") + r(45, 30, 8, 9, "#B8F05A", 3) + r(67, 30, 8, 9, "#B8F05A", 3)
+      + `<circle cx="60" cy="78" r="6" fill="#fff" stroke="#2C2740" stroke-width="1.6"/>`,
+    penaltis2: () => S.penaltis(),
     traduccion: () => carte(24, 4, 72, 46) + img(48, 9, 24, 18) + ligne(34, 38, 52, "#3B3550", 5)
       + `<rect x="24" y="56" width="72" height="13" rx="4" fill="#fff" stroke="#C4BAF4" stroke-width="1.5" stroke-dasharray="3 2"/>` + ligne(38, 62.5, 44, T, 3.5)
       + r(24, 76, 34, 14, "#E8F6EC", 4) + r(62, 76, 34, 14, "#FBE6F0", 4) + ligne(36, 83, 10, "#2F8A4A", 4) + ligne(74, 83, 10, "#C24D82", 4),

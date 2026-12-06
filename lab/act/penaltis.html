@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lab Evoala"><meta name="theme-color" content="#6C4FE0">
+<title>Penaltis · Laboratorio Evoala</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+
+  html,body{height:100%}
+  body{overflow:hidden}
+  .page{height:100vh;height:100dvh;box-sizing:border-box;max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .entete{display:flex;align-items:center;gap:10px}
+  .entete h1{flex:1;margin:0;font-size:17px}
+  .marque-sc{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:99px;background:#fff;font-size:15px;font-weight:700;color:var(--violet-dark)}
+  .marque-sc .o{width:17px;height:17px}
+  .marque-sc .x{color:var(--violet);font-size:17px}
+  .consigne{margin:10px 0 8px;text-align:center;font-size:15px;font-weight:600;color:var(--violet-dark)}
+  /* Evo, l'adversaire : au-dessus du plateau, avec sa bulle ; il réagit aux coups */
+  .rival{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 10px;min-height:84px}
+  .rival .evo{position:relative;width:74px;height:86px;flex:none}
+  .rival .evo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%;animation:respire 2.6s ease-in-out infinite}
+  @keyframes respire{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.02)}}
+  .rival .evo.surpris img{animation:surpris .55s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes surpris{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-16px) scale(1.08,.94)}70%{transform:translateY(0) scale(.96,1.04)}100%{transform:none}}
+  .rival .evo.pense img{animation:pense 1.1s ease-in-out infinite}
+  @keyframes pense{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+  .rival .evo.content img{animation:content .6s ease-in-out infinite}
+  @keyframes content{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .rival .evo.triste img{animation:triste 1.4s ease-out forwards}
+  @keyframes triste{0%{transform:none}100%{transform:translateY(6px) rotate(-8deg) scale(.95);filter:saturate(.7)}}
+  .rival .excl{position:absolute;top:-6px;right:-4px;font-size:22px;font-weight:800;color:#D9659B;opacity:0}
+  .rival .evo.surpris .excl{animation:excl .7s ease-out}
+  @keyframes excl{0%{opacity:0;transform:translateY(6px) scale(.5)}30%{opacity:1;transform:translateY(-4px) scale(1.15)}100%{opacity:0;transform:translateY(-10px)}}
+  /* match nul : le ✕ et le ◯ glissent l'un vers l'autre et se retrouvent de part et d'autre d'un « = » */
+  .egalite{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+  .egalite:before{content:"";position:absolute;inset:0;border-radius:22px;background:rgba(246,243,255,.78);animation:voile .4s ease-out}
+  @keyframes voile{from{opacity:0}to{opacity:1}}
+  .eg-carte{position:relative;display:flex;align-items:center;gap:14px;padding:16px 24px;border-radius:26px;background:#fff;box-shadow:0 12px 30px rgba(60,40,140,.16);animation:eq .45s cubic-bezier(.2,1.6,.4,1) both}
+  .eg-carte svg{width:58px;height:58px}
+  .egalite .eg-x{animation:vient-g .6s cubic-bezier(.2,1.4,.4,1) .15s both}
+  .egalite .eg-o{animation:vient-d .6s cubic-bezier(.2,1.4,.4,1) .15s both}
+  .egalite .eg-eq{width:40px;height:40px;animation:eq .4s cubic-bezier(.2,1.8,.4,1) .6s both}
+  @keyframes vient-g{from{transform:translateX(-90px) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+  @keyframes vient-d{from{transform:translateX(90px) rotate(40deg);opacity:0}to{transform:none;opacity:1}}
+  @keyframes eq{from{transform:scale(0)}to{transform:scale(1)}}
+  .feuille.nul .case{animation:vague .5s ease-in-out both}
+  @keyframes vague{0%,100%{transform:none}50%{transform:translateY(-5px) rotate(-2deg)}}
+  .rival .evo.balance img{animation:balance .7s ease-in-out 3}
+  @keyframes balance{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+  .rival .dit{position:relative;max-width:220px;padding:9px 14px;border-radius:18px;background:#FBE6F0;color:#B84E80;font-size:15px;font-weight:700;line-height:1.25}
+  .rival .dit:before{content:"";position:absolute;left:-6px;top:50%;margin-top:-7px;width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:2px}
+  .rival .dit.change{animation:dit .3s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes dit{0%{transform:scale(.8);opacity:.3}100%{transform:none;opacity:1}}
+  /* le plateau */
+  .plateau-z{flex:1;min-height:0;display:grid;place-items:center}
+  /* la feuille de cahier : petits carreaux, et le morpion tracé à la main par-dessus */
+  .feuille{position:relative;width:min(100%,calc(100dvh - 380px),400px);aspect-ratio:1;border-radius:22px;padding:14px;box-sizing:border-box;
+    background-color:#fff;background-image:linear-gradient(rgba(108,79,224,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(108,79,224,.07) 1px,transparent 1px);
+    background-size:20px 20px;background-position:-1px -1px;box-shadow:0 10px 28px rgba(60,40,140,.10)}
+  .traits,.barre{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);pointer-events:none;overflow:visible}
+  .traits path{fill:none;stroke:#7B61E8;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320;animation:trace .5s ease-out forwards}
+  .traits path:nth-child(2){animation-delay:.12s}.traits path:nth-child(3){animation-delay:.24s}.traits path:nth-child(4){animation-delay:.36s}
+  @keyframes trace{to{stroke-dashoffset:0}}
+  .plateau{position:relative;width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+  .case{position:relative;border-radius:14px;margin:7px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;gap:3px;overflow:hidden;transition:background .35s,transform .15s;-webkit-tap-highlight-color:transparent}
+  .case:active{transform:scale(.96)}
+  .case b{font-size:14px;line-height:1.2;text-align:center;color:#2C2740;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .25s}
+  .case span{font-size:11px;line-height:1.2;text-align:center;color:var(--gray);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .25s}
+  .n2 .case b{font-size:15px;color:#3B3550;font-weight:600}
+  .case.joue{background:rgba(108,79,224,.08)}
+  .case .pion{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .case.yo,.case.evo{pointer-events:none}
+  .case.yo b,.case.yo span,.case.evo b,.case.evo span{opacity:.16}
+  .pion svg{width:62%;height:62%;overflow:visible}
+  /* les pions se dessinent au trait, comme au stylo */
+  .pion path,.pion circle{stroke-dasharray:60;stroke-dashoffset:60;animation:trace .32s ease-out forwards}
+  .pion path:nth-child(2){animation-delay:.2s}
+  .pion circle{stroke-dasharray:50;stroke-dashoffset:50;animation-duration:.45s}
+  /* victoire : cases teintées de vert transparent, trait vert qui barre la ligne, ondes vertes */
+  .case.ligne.yo{background:rgba(61,190,126,.20);animation:pouls 1s ease-in-out .35s 2}
+  .case.ligne.evo{background:rgba(217,101,155,.14)}
+  @keyframes pouls{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .barre line{stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:trace .55s cubic-bezier(.5,0,.3,1) forwards}
+  .barre .yo{stroke:rgba(61,190,126,.55);stroke-width:16}
+  .barre .evo{stroke:rgba(217,101,155,.5);stroke-width:12}
+  .feuille.gagne{animation:lueur 1.6s ease-out}
+  @keyframes lueur{0%{box-shadow:0 10px 28px rgba(60,40,140,.10),0 0 0 0 rgba(61,190,126,.45)}40%{box-shadow:0 10px 28px rgba(60,40,140,.10),0 0 0 18px rgba(61,190,126,.18)}100%{box-shadow:0 10px 28px rgba(60,40,140,.10),0 0 0 34px rgba(61,190,126,0)}}
+  .onde{position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;margin:-20% 0 0 -20%;border-radius:50%;background:radial-gradient(circle,rgba(61,190,126,.32) 0,rgba(61,190,126,.12) 55%,rgba(61,190,126,0) 70%);pointer-events:none;animation:onde-v 1.5s ease-out forwards;opacity:0}
+  @keyframes onde-v{0%{transform:scale(.3);opacity:0}20%{opacity:1}100%{transform:scale(3.2);opacity:0}}
+  .eclat{position:absolute;width:10px;height:10px;border-radius:3px;pointer-events:none;opacity:0;animation:eclat 1.3s ease-out forwards}
+  @keyframes eclat{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(1)}}
+  .case.vise{animation:vise .5s ease-in-out}
+  @keyframes vise{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}
+  /* le micro, en bas (comme dans Memory parlante) */
+  .bas{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .bulle{flex:1;min-height:52px;padding:8px 14px;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(60,40,140,.08);display:flex;flex-direction:column;justify-content:center}
+  .bulle p{margin:0;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--violet-dark)}
+  .bulle div{font-size:16px;font-weight:600;min-height:20px}
+  .bulle.alerte{background:#FFF1DE}.bulle.alerte p{color:#A8620A}
+  .bulle.ok{background:#E6F6EE}.bulle.ok p{color:#237A4F}
+  .bulle.evo{background:#FBE6F0}.bulle.evo p{color:#B84E80}
+  .mic{position:relative;isolation:isolate;width:68px;height:68px;flex:none;border-radius:50%;background:var(--violet);box-shadow:0 5px 0 var(--violet-dark);display:grid;place-items:center;transition:background .2s,opacity .2s}
+  .mic svg{width:30px;height:30px}
+  .mic:active{transform:translateY(3px);box-shadow:0 2px 0 var(--violet-dark)}
+  .mic:disabled{opacity:.35}
+  .mic[data-etat="prep"]{background:#B8AEF0;box-shadow:0 5px 0 #9C90E3}
+  .mic[data-etat="prep"]::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid transparent;border-top-color:var(--violet);animation:tourne .8s linear infinite}
+  .mic[data-etat="ecoute"],.mic[data-etat="voix"]{background:#E5484D;box-shadow:0 5px 0 #B8323A}
+  .mic[data-etat="ecoute"]::before,.mic[data-etat="voix"]::before{content:"";position:absolute;inset:0;border-radius:50%;background:#E5484D;animation:onde 1.4s ease-out infinite;z-index:-1}
+  @keyframes onde{from{transform:scale(1);opacity:.45}to{transform:scale(1.7);opacity:0}}
+  @keyframes tourne{to{transform:rotate(360deg)}}
+  .sansmic{margin:8px auto 0;font-size:13px;color:var(--gray);text-decoration:underline;background:none;border:0}
+  .diag{font:10px ui-monospace,Menlo,monospace;color:#C3BED3;text-align:center;min-height:12px}
+  /* écrans de début et de fin */
+  .ecran{position:fixed;inset:0;background:rgba(246,243,255,.97);display:grid;place-items:center;padding:20px;z-index:5;overflow:auto}
+  .ecran .card{max-width:380px;width:100%}
+  .pts{display:inline-block;margin:2px 0 10px;padding:8px 18px;border-radius:99px;background:#FFF4D6;color:#A8620A;font-size:20px;font-weight:700}
+  .detail{font-size:13px;color:var(--gray);margin:0 0 12px}
+  .liste{display:flex;flex-direction:column;gap:6px;margin:6px 0 16px;text-align:left;max-height:38dvh;overflow:auto}
+  .liste button{display:flex;align-items:center;gap:10px;background:var(--lav2);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--ink);text-align:left}
+  .liste small{display:block;color:var(--gray);font-size:12px}
+  .liste .ok{margin-left:auto;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700}
+  .liste .ok.v{background:#3DBE7E;color:#fff}.liste .ok.e{background:#F1EFF6;color:#B3AACB}
+  .deux{display:flex;gap:10px}.deux .btn{flex:1}
+  .btn.sec{background:#fff;color:var(--violet-dark);box-shadow:0 4px 0 #E4DEFA}
+  body.parcours .entete .back,body.parcours .entete .tag{display:none}
+
+  /* ---- Penaltis ---- */
+  .marcador{display:flex;flex-direction:column;gap:3px;padding:5px 10px;border-radius:14px;background:#fff}
+  .marcador div{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--gray)}
+  .marcador div b{width:26px}
+  .marcador i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#EEEAFB}
+  .marcador i.g{background:#3DBE7E}.marcador i.r{background:#E8A0BE}
+  .marcador i.x{width:6px;height:6px;margin:0 2px;background:#D9D2F7}
+  .marcador .n{margin-left:4px;color:var(--violet-dark);font-size:13px}
+  .comm{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 8px;min-height:40px}
+  .comm img{width:34px;height:40px;object-fit:contain}
+  .comm .dit{position:relative;padding:8px 14px;border-radius:16px;background:#FBE6F0;color:#B84E80;font-size:15px;font-weight:700;line-height:1.2}
+  .comm .dit:before{content:"";position:absolute;left:-5px;top:50%;margin-top:-6px;width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}
+  .comm .dit.change{animation:dit .3s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes dit{0%{transform:scale(.8);opacity:.3}100%{transform:none;opacity:1}}
+  /* le terrain */
+  .terrain{position:relative;width:100%;max-width:400px;height:min(56dvh,360px);margin:0 auto;border-radius:22px;overflow:hidden;
+    background:linear-gradient(#EEF0FF 0 48%,transparent 48%),repeating-linear-gradient(90deg,#C7EDD2 0 40px,#BCE8C8 40px 80px)}
+  .point{position:absolute;left:50%;bottom:30px;width:14px;height:6px;margin-left:-7px;border-radius:50%;background:#fff;opacity:.9}
+  .surface{position:absolute;left:10%;right:10%;top:48%;height:22%;border:3px solid rgba(255,255,255,.85);border-top:0}
+  .but{position:absolute;left:4%;right:4%;top:16px;height:54%;border:7px solid #fff;border-bottom:0;border-radius:8px 8px 0 0;box-shadow:0 3px 0 rgba(60,40,140,.08);
+    background-color:rgba(255,255,255,.55);background-image:repeating-linear-gradient(0deg,rgba(60,40,140,.12) 0 1.5px,transparent 1.5px 13px),repeating-linear-gradient(90deg,rgba(60,40,140,.12) 0 1.5px,transparent 1.5px 13px)}
+  .but.filet{animation:filet .5s ease-out}
+  @keyframes filet{0%,100%{transform:none}30%{transform:scale(1.025,1.04)}60%{transform:scale(.99)}}
+  .zones{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}
+  .zone{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 4px;gap:2px;transition:background .3s;-webkit-tap-highlight-color:transparent;background:none;border:0}
+  .zone + .zone{border-left:1.5px dashed rgba(108,79,224,.25)}
+  .zone b{font-size:12.5px;line-height:1.15;text-align:center;color:#2C2740;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:rgba(255,255,255,.85);border-radius:8px;padding:2px 5px}
+  .zone span{font-size:10.5px;line-height:1.15;text-align:center;color:var(--gray);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:rgba(255,255,255,.75);border-radius:6px;padding:1px 4px}
+  .n2 .zone b{font-weight:600;color:#3B3550}
+  .zone.joue{background:rgba(108,79,224,.10)}
+  .zone.vise{background:rgba(108,79,224,.14)}
+  .zone.goal{background:rgba(61,190,126,.26)}
+  .zone.goal-evo{background:rgba(217,101,155,.16)}
+  .zone.arret{background:rgba(61,190,126,.16)}
+  /* le gardien (Evo avec ses gants, ou moi avec mes gants violets) */
+  .gardien{position:absolute;left:50%;top:calc(16px + 54% - 100px);width:120px;height:104px;margin-left:-60px;transition:transform .42s cubic-bezier(.3,1.2,.5,1);z-index:2;pointer-events:none}
+  .gardien .corps{position:absolute;left:25px;top:16px;width:70px;height:82px;object-fit:contain}
+  .gardien .corps-yo{position:absolute;left:28px;top:22px;line-height:0}
+  .gardien .g{position:absolute;top:8px;left:0;transform:rotate(-18deg);line-height:0}
+  .gardien .d{position:absolute;top:8px;right:0;transform:rotate(18deg);line-height:0}
+  .gardien.pret .g{animation:gants .9s ease-in-out infinite}
+  .gardien.pret .d{animation:gants-d .9s ease-in-out infinite}
+  @keyframes gants{0%,100%{transform:rotate(-18deg) translateY(0)}50%{transform:rotate(-24deg) translateY(-4px)}}
+  @keyframes gants-d{0%,100%{transform:rotate(18deg) translateY(0)}50%{transform:rotate(24deg) translateY(-4px)}}
+  .gardien.content .corps{animation:content .6s ease-in-out infinite}
+  .gardien.triste .corps{filter:saturate(.75)}
+  @keyframes content{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  /* le tireur (Evo, quand c'est lui qui tire) */
+  .tireur{position:absolute;bottom:12px;left:calc(50% - 92px);width:58px;height:68px;object-fit:contain;transition:transform .35s ease-in,opacity .3s;opacity:0;z-index:3}
+  .tireur.on{opacity:1}
+  .tireur.elan{transform:translateX(34px) rotate(8deg)}
+  .ballon{position:absolute;left:50%;bottom:24px;width:34px;height:34px;margin-left:-17px;z-index:4;transition:transform .55s cubic-bezier(.25,.6,.3,1),opacity .3s}
+  .annonce{position:absolute;left:0;right:0;top:64%;text-align:center;font-size:34px;font-weight:800;letter-spacing:.02em;pointer-events:none;z-index:6;opacity:0}
+  .annonce.on{animation:annonce 1.3s cubic-bezier(.2,1.5,.4,1) forwards}
+  @keyframes annonce{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.1)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+  .annonce.vert{color:#2FA46A;text-shadow:0 3px 0 #fff,0 0 18px rgba(61,190,126,.5)}
+  .annonce.rose{color:#C24D82;text-shadow:0 3px 0 #fff}
+  .terrain.gagne{animation:lueur 1.6s ease-out}
+  @keyframes lueur{0%{box-shadow:0 0 0 0 rgba(61,190,126,.45)}40%{box-shadow:0 0 0 14px rgba(61,190,126,.18)}100%{box-shadow:0 0 0 28px rgba(61,190,126,0)}}
+  .role{text-align:center;font-size:13px;font-weight:700;color:var(--violet-dark);margin:8px 0 0;min-height:18px}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <div class="entete"><a class="back" href="../" aria-label="Volver">‹</a><h1>Penaltis</h1>
+    <div class="marcador"><div><b>Yo</b><span id="m-yo"></span><span class="n" id="sc-yo">0</span></div><div><b>Evo</b><span id="m-evo"></span><span class="n" id="sc-evo">0</span></div></div>
+    <a class="tag" href="../grille.html?act=Penaltis" style="text-decoration:none">📋</a></div>
+  <div class="comm"><img id="evo-img" src="/img/ui/evo.png" alt="Evo"><div class="dit" id="dit">¡Te paro todo!</div></div>
+  <div class="terrain" id="terrain">
+    <div class="surface"></div><div class="point"></div>
+    <div class="but" id="but"><div class="zones" id="zones"></div></div>
+    <div class="gardien pret" id="gardien"></div>
+    <img class="tireur" id="tireur" src="/img/ui/evo.png" alt="">
+    <div class="ballon" id="ballon"></div>
+    <div class="annonce" id="annonce"></div>
+  </div>
+  <p class="role" id="role"></p>
+  <div class="bas"><div class="bulle" id="bulle"><p id="b-t">TU TIRAS</p><div id="b-x">Toca el micro y di la frase de una zona</div></div>
+    <button class="mic" id="mic" data-etat="pret" aria-label="Micrófono"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></button></div>
+  <button class="sansmic" id="sansmic" style="display:none">No tengo micrófono</button>
+  <div class="diag" id="diag"></div>
+</div>
+<div class="ecran" id="ecran" style="display:none"></div>
+<script src="../lab.js"></script>
+<script src="../foot.js"></script>
+<script src="../personnages.js"></script>
+<script>
+// Penaltis (Pratique) — Julien, 6 décembre 2026 : troisième jeu « dire une phrase fait jouer », mêmes animations que
+// Tres en raya, et Evo gardien avec de beaux gants. La cage a 3 zones (gauche, centre, droite), chacune avec une phrase
+// (3 mots ou phrases à travailler). À tour de rôle : JE TIRE (je dis la phrase de la zone où je tire ; Evo plonge au
+// hasard) puis JE GARDE (je dis la phrase de la zone où je plonge ; Evo tire au hasard et dit la phrase de sa zone :
+// on entend le modèle). Séance classique : 5 tirs chacun (arrêt dès que c'est joué), puis mort subite si égalité.
+// Evo réagit, victoire en vert transparent, musiques de fin. Points : 10 par phrase dite, + 20 si on gagne.
+// ?nivel=1 (défaut) : phrase et traduction sur chaque zone · ?nivel=2 : seulement la traduction.
+// Résultat (parcours) : par mot, « reussi » s'il a été dit au moins une fois, sinon « vu » ; « passe » sans micro.
+Lab.webAudio();   // sur iPhone, le lecteur <audio> rend le micro sourd après une reconnaissance
+const Q = new URLSearchParams(location.search);
+const NIV = Q.get("nivel") === "2" ? 2 : 1;
+const ACT = NIV === 2 ? "penaltis2" : "penaltis";
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const tradDe = p => p.trad ?? p.es;
+const N_TIRS = 5;
+const PTS = { phrase: 10, gagne: 20 };
+let theme = "", mots = [], lotIds = new Set(), cartes = [], finie = true, bloque = false, t0 = 0, dites = new Map(), nDites = 0;
+let tirs = { yo: [], evo: [] }, phase = "tir";
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function ressemblance(a, b){
+  if(!a || !b) return 0; if(a === b) return 1;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++) for(let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return 1 - d[a.length][b.length] / Math.max(a.length, b.length);
+}
+const HOMO = [["et","est","ai","es","e"],["a","as","ah"],["la","las"],["son","sont"],["on","ont"],["mes","mais","mai","met","mets"],["ce","se"],["cest","ces","ses","sest","sait","sais"],["vert","verre","vers","ver"],["un","hein"]];
+const memeMot = (c, d) => c === d || HOMO.some(g => g.includes(c) && g.includes(d)) || (c.length >= 4 && ressemblance(c, d) >= 0.75);
+const NOMBRES = { zero:0, un:1, une:1, deux:2, trois:3, quatre:4, cinq:5, six:6, sept:7, huit:8, neuf:9, dix:10, onze:11, douze:12, treize:13, quatorze:14, quinze:15, seize:16, vingt:20, vingts:20, trente:30, quarante:40, cinquante:50, soixante:60 };
+function valeurNombre(fr){
+  const t = norm(fr.replace(/-/g, " ")).split(" ").filter(Boolean);
+  if(!t.length) return null;
+  let total = 0, dernier = 0;
+  for(const m of t){
+    if(m === "et") continue;
+    if(m === "cent" || m === "cents"){ total = (total - dernier) + (dernier || 1) * 100; dernier = 0; continue; }
+    if(!(m in NOMBRES)) return null;
+    if((m === "vingt" || m === "vingts") && dernier === 4){ total += 76; dernier = 80; continue; }
+    total += NOMBRES[m]; dernier = NOMBRES[m];
+  }
+  return total;
+}
+const chiffresDits = texte => (texte.match(/\d+/g) || []).map(Number);
+function correspond(texte, fr){
+  const v = valeurNombre(fr); if(v !== null && chiffresDits(texte).includes(v)) return true;
+  const cible = norm(fr).split(" ").filter(Boolean), dit = norm(texte).split(" ").filter(Boolean);
+  let j = 0;
+  for(const m of cible){
+    let t = dit.findIndex((d, i) => i >= j && memeMot(m, d)), pas = 1;
+    if(t < 0){ t = dit.findIndex((d, i) => i >= j && i + 1 < dit.length && memeMot(m, d + dit[i + 1])); pas = 2; }
+    if(t < 0) return false; j = t + pas;
+  }
+  return dit.length > 0;
+}
+
+// La zone dite : parmi les trois, celle qui correspond (la plus longue si plusieurs)
+function carteDite(texte){
+  const ok = cartes.filter(c => correspond(texte, c.p.fr));
+  return ok.sort((a, b) => norm(b.p.fr).length - norm(a.p.fr).length)[0] || null;
+}
+const ok = p => p && p.fr && tradDe(p) && p.audio && !/…|\.\.\./.test(p.fr) && p.who !== "staff"
+  && norm(p.fr).split(" ").length <= 4 && p.fr.length <= 24 && tradDe(p).length <= 26;
+function trois(base){
+  const vus = new Set(), out = [];
+  const ajoute = p => { const k = norm(p.fr); if(out.length < 3 && ok(p) && !vus.has(k)){ vus.add(k); out.push(p); } };
+  base.forEach(ajoute);
+  if(out.length < 3 && base[0]) Lab.voisins(base[0], 20, ok).forEach(ajoute);
+  if(out.length < 3) Lab.phrases("").forEach(ajoute);
+  return out;
+}
+// ---------- Evo : son visage (en haut, et sur le terrain) et ce qu'il dit ----------
+const VISAGE = { neutre: "evo", surpris: "evo-surpris", content: "evo-happy", triste: "evo-triste" };
+["evo-surpris", "evo-happy", "evo-triste"].forEach(n => { const i = new Image(); i.src = `/img/ui/${n}.png`; });
+const pioche = t => t[Math.floor(Math.random() * t.length)];
+function evo(visage, texte){
+  const src = `/img/ui/${VISAGE[visage]}.png`;
+  $("evo-img").src = src;
+  document.querySelectorAll("#gardien .corps, #tireur").forEach(i => { i.src = src; });
+  if(texte != null){ const d = $("dit"); d.textContent = texte; d.classList.remove("change"); void d.offsetWidth; d.classList.add("change"); }
+}
+// ---------- Le terrain ----------
+function bulle(type, titre, texte){ $("bulle").className = "bulle " + type; $("b-t").textContent = titre; $("b-x").textContent = texte; }
+const buts = q => tirs[q].filter(Boolean).length;
+function marcador(){
+  const n = Math.max(N_TIRS, tirs.yo.length, tirs.evo.length);
+  ["yo", "evo"].forEach(q => {
+    $("m-" + q).innerHTML = Array.from({ length: n }, (_, i) => i < tirs[q].length ? `<i class="${tirs[q][i] ? "g" : "r"}"></i>` : "<i></i>").join("");
+    $("sc-" + q).textContent = buts(q);
+  });
+}
+function gardien(qui){
+  const g = $("gardien");
+  g.innerHTML = qui === "evo"
+    ? `<span class="g">${Foot.gant(Foot.EVO, -1, 38)}</span><img class="corps" src="/img/ui/evo.png" alt="Evo"><span class="d">${Foot.gant(Foot.EVO, 1, 38)}</span>`
+    : `<span class="g">${Foot.gant(Foot.YO, -1, 38)}</span><span class="corps-yo">${Perso("yo", 64)}</span><span class="d">${Foot.gant(Foot.YO, 1, 38)}</span>`;
+  g.className = "gardien pret"; g.style.transform = "";
+}
+function remettre(){
+  const b = $("ballon"); b.style.transition = "none"; b.style.transform = ""; b.style.opacity = 1; void b.offsetWidth; b.style.transition = "";
+  $("tireur").className = "tireur";
+  $("but").classList.remove("filet");
+  $("zones").querySelectorAll(".zone").forEach(z => z.className = "zone");
+}
+function partie(){
+  cartes = Lab.shuffle(mots).map((p, i) => ({ p, z: i }));
+  tirs = { yo: [], evo: [] }; finie = false;
+  $("ecran").style.display = "none";
+  $("zones").parentElement.className = "but" + (NIV === 2 ? " n2" : "");
+  $("zones").innerHTML = cartes.map((c, i) => `<button class="zone" data-i="${i}">${NIV === 1 ? `<b>${esc(c.p.fr)}</b><span>${esc(tradDe(c.p))}</span>` : `<b>${esc(tradDe(c.p))}</b>`}</button>`).join("");
+  $("zones").querySelectorAll(".zone").forEach(b => b.onclick = () => ecouter(+b.dataset.i));
+  $("ballon").innerHTML = Foot.BALLON;
+  $("terrain").querySelectorAll(".onde,.eclat").forEach(e => e.remove()); $("terrain").classList.remove("gagne");
+  marcador();
+  evo("neutre", pioche(["¡Te paro todo!", "¡A ver si me marcas!", "¡Estoy listo!"]));
+  tour();
+  if(!SR){ bulle("alerte", "SIN MICRÓFONO", "Este navegador no reconoce la voz"); $("sansmic").style.display = "block"; }
+}
+// Qui tire maintenant ? (je tire en premier) ; la séance est-elle jouée ?
+function jouee(){
+  const a = tirs.yo.length, b = tirs.evo.length, ga = buts("yo"), gb = buts("evo");
+  if(a <= N_TIRS && b <= N_TIRS && !(a === N_TIRS && b === N_TIRS)){
+    if(ga + (N_TIRS - a) < gb) return "evo";
+    if(gb + (N_TIRS - b) < ga) return "yo";
+    return null;
+  }
+  if(a === b && ga !== gb) return ga > gb ? "yo" : "evo";   // fin des 5 tirs ou mort subite
+  return null;
+}
+function tour(){
+  remettre();
+  const fin = jouee(); if(fin) return finir(fin);
+  phase = tirs.yo.length === tirs.evo.length ? "tir" : "arret";
+  bloque = false; $("mic").disabled = false;
+  const subita = tirs.yo.length >= N_TIRS && tirs.evo.length >= N_TIRS;
+  if(phase === "tir"){
+    gardien("evo"); $("tireur").className = "tireur";
+    $("role").textContent = (subita ? "Muerte súbita · " : "") + "Tú tiras: di la frase de la zona donde tiras";
+    bulle("", "TU TIRAS", "Toca el micro y di la frase de una zona");
+    evo("neutre", pioche(["¡No pasará!", "¡Te paro todo!", "Mmm… ¿adónde tirarás?"]));
+  } else {
+    gardien("yo"); $("tireur").className = "tireur on";
+    $("role").textContent = (subita ? "Muerte súbita · " : "") + "Evo tira: di la frase de la zona donde te lanzas";
+    bulle("evo", "EVO TIRA", "Toca el micro y di la zona donde te lanzas");
+    evo("neutre", pioche(["¡Allá voy!", "¡Prepárate!", "¡Este va dentro!"]));
+  }
+}
+async function ecouter(i){
+  if(enCours && !fini) return;
+  const b = $("zones").children[i]; b.classList.add("joue");
+  await Lab.playToEnd(cartes[i].p); b.classList.remove("joue");
+}
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+// position du centre d'une zone (un peu au-dessus du milieu), par rapport au ballon et au gardien
+function cible(z){
+  const t = $("terrain").getBoundingClientRect(), zr = $("zones").children[z].getBoundingClientRect(), br = $("ballon").getBoundingClientRect(), gr = $("gardien").getBoundingClientRect();
+  const x = zr.left + zr.width / 2, y = zr.top + zr.height * .58;
+  return { bx: x - (br.left + br.width / 2), by: y - (br.top + br.height / 2), gx: (x - (gr.left + gr.width / 2)) * .82 };
+}
+function plonger(z){
+  const g = $("gardien"), c = cible(z); g.classList.remove("pret");
+  g.style.transform = z === 1 ? "translateY(-26px)" : `translateX(${c.gx}px) translateY(-6px) rotate(${z === 0 ? -28 : 28}deg)`;
+}
+function tirer(z, arrete){
+  const b = $("ballon"), c = cible(z);
+  b.style.transform = `translate(${c.bx}px, ${c.by}px) scale(.62) rotate(540deg)`;
+  if(arrete) setTimeout(() => {   // repoussé : le ballon ressort de la cage et tombe sur le côté
+    b.style.transition = "transform .6s ease-in, opacity .6s ease-in";
+    b.style.transform = `translate(${c.bx + (z === 2 ? 70 : -70)}px, ${c.by + 120}px) scale(.7) rotate(800deg)`; b.style.opacity = 0;
+  }, 560);
+}
+function annonce(txt, couleur){ const a = $("annonce"); a.textContent = txt; a.className = "annonce " + couleur; void a.offsetWidth; a.classList.add("on"); }
+function compter(c){ const id = Lab.idDe(c.p); dites.set(id, (dites.get(id) || 0) + 1); nDites++; }
+// Je dis une phrase : je tire, ou je plonge
+async function jouerYo(c){
+  compter(c); Lab.ding?.();
+  bloque = true; $("mic").disabled = true;
+  bulle("ok", "¡BIEN DICHO!", "« " + c.p.fr + " »");
+  const zs = $("zones").children;
+  if(phase === "tir"){
+    zs[c.z].classList.add("vise");
+    evo("surpris", pioche(["¡Uy!", "¡A ver…!", "¡Vamos!"]));
+    await attendre(300); if(finie) return;
+    const k = Math.floor(Math.random() * 3), arrete = k === c.z;
+    plonger(k); tirer(c.z, arrete);
+    await attendre(620); if(finie) return;
+    tirs.yo.push(!arrete); marcador();
+    if(arrete){ zs[c.z].className = "zone goal-evo"; annonce("¡PARADA!", "rose"); evo("content", pioche(["¡Paradón!", "¡Ja! ¡Te la paré!", "¡Mía!"])); $("gardien").classList.add("content"); }
+    else { zs[c.z].className = "zone goal"; $("but").classList.add("filet"); annonce("¡GOOOL!", "vert"); evo("triste", pioche(["¡Oh no…!", "¡Qué golazo!", "¡Uy, no llegué!"])); $("gardien").classList.add("triste"); }
+  } else {
+    plonger(c.z);
+    const k = Math.floor(Math.random() * 3), arrete = k === c.z;
+    $("tireur").classList.add("elan");
+    await attendre(260); if(finie) return;
+    tirer(k, arrete);
+    await attendre(620); if(finie) return;
+    tirs.evo.push(!arrete); marcador();
+    if(arrete){ zs[k].className = "zone arret"; annonce("¡PARADA!", "vert"); evo("surpris", pioche(["¡Nooo!", "¡Qué parada!", "¡Increíble!"])); }
+    else { zs[k].className = "zone goal-evo"; $("but").classList.add("filet"); annonce("¡GOL DE EVO!", "rose"); evo("content", pioche(["¡Gol!", "¡Golazo!", "¡Sí!"])); }
+    // Evo dit la phrase de la zone où il a tiré (on entend le modèle) ; jamais bloquant : 4,5 s au plus
+    await Promise.race([Lab.playToEnd(cartes[k].p).catch(() => {}), attendre(4500)]);
+    if(finie) return;
+  }
+  setTimeout(() => { if(!finie) tour(); }, 1300);
+}
+function finir(issue){
+  finie = true; bloque = true; $("mic").disabled = true; arreter();
+  $("role").textContent = "";
+  bulle(issue === "yo" ? "ok" : "evo", issue === "yo" ? "¡GANASTE LA TANDA!" : "EVO GANÓ LA TANDA", `${buts("yo")} a ${buts("evo")}`);
+  gardien("evo");
+  if(issue === "yo"){ evo("triste", pioche(["¡Oh no…!", "Me ganaste…", "¡Qué pena!"])); $("gardien").classList.add("triste"); victoire(); }
+  else { evo("content", pioche(["¡Gané!", "¡Soy el mejor portero!", "¡Sí!"])); $("gardien").classList.add("content"); }
+  setTimeout(() => Lab.musique?.(issue === "yo" ? "victoire" : "defaite"), issue === "yo" ? 300 : 150);
+  setTimeout(() => ecranFin(issue), 2500);
+}
+// Victoire : lueur verte autour du terrain, ondes vertes et éclats depuis la cage
+function victoire(){
+  const t = $("terrain"); t.classList.add("gagne"); annonce("¡CAMPEÓN!", "vert");
+  const tr = t.getBoundingClientRect(), br = $("but").getBoundingClientRect(), cx = br.left - tr.left + br.width / 2, cy = br.top - tr.top + br.height / 2;
+  [0, 380, 760].forEach(d => setTimeout(() => { const o = document.createElement("div"); o.className = "onde"; o.style.left = cx + "px"; o.style.top = cy + "px"; o.style.width = "140px"; o.style.margin = "-70px 0 0 -70px"; t.appendChild(o); setTimeout(() => o.remove(), 1600); }, 200 + d));
+  const COUL = ["rgba(61,190,126,.75)", "rgba(61,190,126,.45)", "rgba(140,220,170,.8)", "rgba(255,201,60,.8)"];
+  for(let k = 0; k < 28; k++){
+    const el = document.createElement("span"), an = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
+    el.className = "eclat"; el.style.background = COUL[k % COUL.length];
+    el.style.left = (cx - 5) + "px"; el.style.top = (cy - 5) + "px";
+    el.style.setProperty("--dx", Math.cos(an) * d + "px"); el.style.setProperty("--dy", Math.sin(an) * d + "px");
+    el.style.animationDelay = (.3 + Math.random() * .3) + "s"; el.style.zIndex = 5;
+    t.appendChild(el); setTimeout(() => el.remove(), 1900);
+  }
+}
+function points(issue){ return nDites * PTS.phrase + (issue === "yo" ? PTS.gagne : 0); }
+function ecranFin(issue){
+  const total = points(issue), titre = issue === "yo" ? "¡Ganaste la tanda!" : "Evo ganó esta vez";
+  $("ecran").style.display = "grid";
+  $("ecran").innerHTML = `<div class="card end"><img src="/img/ui/${issue === "yo" ? "evo-triste" : "evo-happy"}.png" alt=""><h2>${titre}</h2>
+    <p class="detail" style="margin:-4px 0 8px">${buts("yo")} a ${buts("evo")}</p>
+    <span class="pts">+${total} puntos</span>
+    <p class="detail">${nDites} frase${nDites > 1 ? "s" : ""} dicha${nDites > 1 ? "s" : ""} × ${PTS.phrase}${issue === "yo" ? ` + ${PTS.gagne} por ganar` : ""}</p>
+    <div class="liste">${cartes.map((c, i) => { const n = dites.get(Lab.idDe(c.p)) || 0; return `<button data-i="${i}"><span><b>${esc(c.p.fr)}</b><small>${esc(tradDe(c.p))}${n ? ` · ×${n}` : ""}</small></span><span class="ok ${n ? "v" : "e"}">${n ? "✓" : "·"}</span></button>`; }).join("")}</div>
+    ${Lab.enParcours ? `<button class="btn" id="fin">Siguiente</button>`
+      : `<div class="deux"><button class="btn sec" id="nouv">Otras frases</button><button class="btn" id="rejouer">Otra tanda</button></div>`}</div>`;
+  $("ecran").querySelectorAll(".liste button").forEach(b => b.onclick = () => Lab.play(cartes[+b.dataset.i].p));
+  if(Lab.enParcours) $("fin").onclick = () => renvoyer(issue, total);
+  else { $("rejouer").onclick = () => { dites = new Map(); nDites = 0; partie(); }; $("nouv").onclick = accueil; }
+}
+
+// ---------- Micro : même moteur que Memory parlante et Tres en raya ----------
+let R = null, actif = false, enCours = false, fini = true, entendu = "", alts = [], voix = false, tSil = null, tMax = null, tPrep = null, debut = 0, relance = 0, journal = [];
+const diag = m => { journal.push(m); $("diag").textContent = "🎤 " + journal.join(" · "); };
+const etat = e => { $("mic").dataset.etat = e; };
+function reco(){
+  if(R) return R;
+  R = new SR(); R.lang = "fr-FR"; R.continuous = false; R.interimResults = true; R.maxAlternatives = 3;
+  R.onstart = () => { actif = true; };
+  R.onaudiostart = () => { if(!enCours) return; diag("audio"); ecoute(); };
+  R.onspeechstart = () => { if(enCours){ voix = true; etat("voix"); } };
+  R.onresult = e => {
+    if(!enCours) return;
+    if(!voix){ voix = true; etat("voix"); }
+    entendu = [...e.results].map(r => r[0].transcript).join(" ").replace(/\s+/g, " ").trim();
+    const der = e.results[e.results.length - 1], avant = [...e.results].slice(0, -1).map(r => r[0].transcript).join(" ");
+    alts = [...der].map(x => (avant + " " + x.transcript).trim());
+    bulle("", "TE ESCUCHO…", "« " + entendu + " »");
+    const c = carteDite(entendu);
+    if(c && !cartes.some(x => x !== c && norm(x.p.fr).includes(norm(c.p.fr)))) return terminer();
+    clearTimeout(tSil); tSil = setTimeout(terminer, 1200);
+  };
+  R.onerror = e => {
+    if(!enCours) return; diag("error: " + e.error);
+    if(e.error === "no-speech" || e.error === "aborted") return;
+    fini = true; arreter();
+    bulle("alerte", "MICRÓFONO", e.error === "not-allowed" || e.error === "service-not-allowed" ? "Permite el micrófono y el dictado" : "No respondió, inténtalo otra vez");
+    $("sansmic").style.display = "block";
+  };
+  R.onend = () => {
+    actif = false; if(!enCours || fini) return;
+    if(!entendu && !voix && Date.now() - debut < 1500 && relance < 1){ relance++; return lancer(); }
+    terminer();
+  };
+  return R;
+}
+const ecoute = () => { clearTimeout(tPrep); if(!fini && !voix){ etat("ecoute"); bulle("", "¡HABLA AHORA!", phase === "tir" ? "Di la zona donde tiras" : "Di la zona donde te lanzas"); } };
+$("mic").onclick = () => {
+  if(enCours && !fini) return terminer();
+  if(bloque || finie) return;
+  if(!SR){ bulle("alerte", "SIN MICRÓFONO", "Este navegador no reconoce la voz"); $("sansmic").style.display = "block"; return; }
+  Lab.stop(); entendu = ""; alts = []; voix = false; relance = 0; journal = [];
+  lancer();
+};
+function lancer(){
+  const r = reco(); fini = false; enCours = true; debut = Date.now(); etat("prep"); bulle("", "UN MOMENTO…", ""); diag(relance ? "relance" : "start");
+  clearTimeout(tPrep); tPrep = setTimeout(ecoute, 1200);
+  clearTimeout(tMax); tMax = setTimeout(terminer, 8000);
+  try{ r.start(); }catch(e){ diag("ocupado"); try{ r.abort(); }catch(_){} setTimeout(() => { try{ r.start(); }catch(_){ fini = true; arreter(); bulle("alerte", "MICRÓFONO", "No respondió, inténtalo otra vez"); } }, 400); }
+}
+function terminer(){
+  if(fini) return; fini = true;
+  const cands = [entendu, ...alts].filter(Boolean);
+  arreter();
+  if(!cands.length){ bulle("alerte", "NO TE OÍ", "Toca el micro, espera el rojo y habla"); return; }
+  let c = null; for(const t of cands){ c = carteDite(t); if(c) break; }
+  if(c) return jouerYo(c);
+  bulle("alerte", "NO ENCONTRÉ ESA FRASE", "Dijiste « " + entendu + " » · toca una zona para oírla");
+}
+function arreter(){
+  clearTimeout(tSil); clearTimeout(tMax); clearTimeout(tPrep);
+  enCours = false; if(R && actif){ try{ R.stop(); }catch(e){} }
+  etat("pret");
+}
+
+
+// ---------- Mode labo ----------
+function accueil(){
+  $("ecran").style.display = "grid";
+  $("ecran").innerHTML = `<div class="card end"><div style="position:relative;width:150px;height:110px;margin:0 auto 6px"><span style="position:absolute;left:0;top:6px;transform:rotate(-18deg);line-height:0">${Foot.gant(Foot.EVO, -1, 42)}</span><img src="/img/ui/evo.png" alt="" style="position:absolute;left:36px;top:12px;width:78px;margin:0"><span style="position:absolute;right:0;top:6px;transform:rotate(18deg);line-height:0">${Foot.gant(Foot.EVO, 1, 42)}</span></div>
+    <h2>Penaltis${NIV === 2 ? " · 2" : ""}</h2>
+    <p class="muted">Una tanda de penaltis contra Evo. Cada zona de la portería tiene una frase. <b>Cuando tiras</b>, di la frase de la zona donde tiras. <b>Cuando paras</b>, di la frase de la zona donde te lanzas${NIV === 2 ? " (solo ves la traducción)" : ""}. 5 tiros cada uno.<br>¡Ganes o pierdas, sumas puntos!</p>
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">Empezar</button></div>`;
+  Lab.themeSelect($("theme"), v => { theme = v; }); $("theme").value = theme;
+  $("go").onclick = () => { mots = trois(Lab.shuffle(Lab.phrases(theme))); lotIds = new Set(); dites = new Map(); nDites = 0; t0 = Date.now(); partie(); };
+}
+
+// ---------- Mode parcours : reçoit {lot} (ou {mot}) et le complète jusqu'à 3 phrases du même thème ----------
+function renvoyer(issue, total){
+  const ids = lotIds.size ? [...lotIds] : mots.map(p => Lab.idDe(p));
+  Lab.renvoyer(ACT, ids.map(id => ({ id, resultat: dites.has(id) ? "reussi" : "vu" })));
+  (window.parent !== window ? window.parent : window).postMessage({ source: "evolab", act: ACT, issue, puntos: total, duree_ms: Date.now() - t0 }, "*");
+}
+$("sansmic").onclick = () => {
+  arreter();
+  if(Lab.enParcours){ const ids = lotIds.size ? [...lotIds] : mots.map(p => Lab.idDe(p)); return Lab.renvoyer(ACT, ids.map(id => ({ id, resultat: "passe" }))); }
+  accueil();
+};
+const PARC = Lab.parcours(ACT, d => {
+  const lot = (d.lot?.length ? d.lot : [d.mot]).filter(Boolean);
+  lotIds = new Set(lot.map(p => Lab.idDe(p)));
+  mots = trois(lot); dites = new Map(); nDites = 0; t0 = Date.now();
+  partie();
+});
+if(!PARC) Lab.load().then(accueil);
+</script>
+</body>
+</html>
