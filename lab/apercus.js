@@ -77,6 +77,9 @@ const Apercu = (() => {
         g += r(x, y, 19.5, 19.5, q === 1 ? L : q === 2 ? RF : W, 4) + (q === 1 ? `<path d="M${x + 6} ${y + 6}l7.5 7.5M${x + 13.5} ${y + 6}l-7.5 7.5" stroke="${V}" stroke-width="2.4" stroke-linecap="round"/>` : q === 2 ? `<circle cx="${x + 9.75}" cy="${y + 9.75}" r="5" fill="none" stroke="#D9659B" stroke-width="2.2"/>` : ligne(x + 4, y + 8, 11.5)); }
       return g + c(100, 80, 7, V); },
     raya2: () => S.raya(),
+    piedra: () => carte(14, 6, 38, 34) + carte(68, 6, 38, 34) + c(33, 23, 9, "#F9CFA6") + c(87, 23, 9, "#F9CFA6") + ligne(54, 22, 12, "#B3AACB", 3)
+      + [8, 46, 84].map(x => carte(x, 50, 30, 30) + c(x + 15, 60, 6, "#F9CFA6") + ligne(x + 6, 72, 18)).join("") + c(100, 92, 0, V),
+    piedra2: () => S.piedra(),
     traduccion: () => carte(24, 4, 72, 46) + img(48, 9, 24, 18) + ligne(34, 38, 52, "#3B3550", 5)
       + `<rect x="24" y="56" width="72" height="13" rx="4" fill="#fff" stroke="#C4BAF4" stroke-width="1.5" stroke-dasharray="3 2"/>` + ligne(38, 62.5, 44, T, 3.5)
       + r(24, 76, 34, 14, "#E8F6EC", 4) + r(62, 76, 34, 14, "#FBE6F0", 4) + ligne(36, 83, 10, "#2F8A4A", 4) + ligne(74, 83, 10, "#C24D82", 4),
