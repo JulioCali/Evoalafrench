@@ -167,7 +167,11 @@
   /* le gardien (Evo avec ses gants, ou moi avec mes gants violets) */
   .gardien{position:absolute;left:50%;top:calc(16px + 54% - 100px);width:120px;height:104px;margin-left:-60px;transition:transform .42s cubic-bezier(.3,1.2,.5,1);z-index:2;pointer-events:none}
   .gardien .corps{position:absolute;left:25px;top:16px;width:70px;height:82px;object-fit:contain}
-  .gardien .corps-yo{position:absolute;left:0;top:4px;line-height:0}
+  .gardien.yo{top:calc(16px + 54% - 122px);height:132px}
+  .gardien .corps-yo{position:absolute;left:50%;top:0;transform:translateX(-50%);line-height:0}
+  .gardien.yo.pret .corps-yo{animation:attente 1.2s ease-in-out infinite}
+  @keyframes attente{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(3px)}}
+  .gardien .vol{position:absolute;left:50%;top:50%;line-height:0}
   .gardien .g{position:absolute;top:8px;left:0;transform:rotate(-18deg);line-height:0}
   .gardien .d{position:absolute;top:8px;right:0;transform:rotate(18deg);line-height:0}
   .gardien.pret .g{animation:gants .9s ease-in-out infinite}
@@ -314,8 +318,8 @@ function gardien(qui){
   const g = $("gardien");
   g.innerHTML = qui === "evo"
     ? `<span class="g">${Foot.gant(Foot.EVO, -1, 38)}</span><img class="corps" src="/img/ui/evo.png" alt="Evo"><span class="d">${Foot.gant(Foot.EVO, 1, 38)}</span>`
-    : `<span class="corps-yo">${Foot.GARDIEN_YO(120)}</span>`;
-  g.className = "gardien pret"; g.style.transform = "";
+    : `<span class="corps-yo">${Foot.GK.pret(132)}</span>`;
+  g.className = "gardien pret" + (qui === "yo" ? " yo" : ""); g.dataset.qui = qui; g.style.transform = "";
 }
 function remettre(){
   const b = $("ballon"); b.style.transition = "none"; b.style.transform = ""; b.style.opacity = 1; void b.offsetWidth; b.style.transition = "";
@@ -386,6 +390,14 @@ function cible(z){
 // plongeon : en haut (bras tendus, en l'air) ou en bas (presque couché), à gauche ou à droite
 function plonger(z){
   const g = $("gardien"), c = cible(z), d = z % 2 ? 1 : -1; g.classList.remove("pret");
+  if(g.dataset.qui === "yo"){
+    // tout le corps plonge : pose « plongeon », tournée vers le côté choisi, inclinée vers le haut ou vers le bas
+    g.innerHTML = `<span class="vol" style="transform:translate(-50%,-50%) scaleX(${d}) rotate(${z < 2 ? -6 : 22}deg)">${Foot.GK.plonge(92)}</span>`;
+    // ce sont les gants (au bout du dessin) qui doivent arriver au coin : on décale le corps vers le centre
+    const dx = c.gx / .82 - d * (z < 2 ? 72 : 92);
+    g.style.transform = z < 2 ? `translateX(${dx}px) translateY(-44px)` : `translateX(${dx}px) translateY(18px)`;
+    return;
+  }
   g.style.transform = z < 2 ? `translateX(${c.gx}px) translateY(-34px) rotate(${d * 30}deg)` : `translateX(${c.gx}px) translateY(14px) rotate(${d * 72}deg)`;
 }
 function tirer(z, arrete){

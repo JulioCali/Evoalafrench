@@ -30,29 +30,41 @@ const Foot = (() => {
       <circle cx="20" cy="20" r="18" fill="#fff"/><g clip-path="url(#bal)">${bords}${lignes}<polygon points="${centre}" fill="#2C2740"/></g>
       <circle cx="20" cy="20" r="18" fill="none" stroke="#2C2740" stroke-width="2.2"/><ellipse cx="13" cy="11" rx="4" ry="2.4" fill="#fff" opacity=".5" transform="rotate(-30 13 11)"/></svg>`;
   })();
-  // Mon gardien (inspiré du modèle envoyé par Julien) : maillot bleu à col en V jaune, mains gantées levées, l'air concentré
-  const GARDIEN_YO = (taille = 120) => {
-    const peau = "#F6C9A0", ombre = "#E3A57A", gant = "#FFD66B", gantF = "#F5B547", maillot = "#3E9BD6", maillotF = "#2E86C1";
-    const main = (x, sens) => `<g transform="translate(${x} 58) scale(${sens} 1)">
-        <rect x="-15" y="-4" width="30" height="36" rx="11" fill="${gant}"/>
-        <rect x="-15" y="-4" width="9" height="36" rx="4.5" fill="${gantF}" opacity=".55"/>
-        <path d="M-7 -2v16M0 -3v17M7 -2v16" stroke="${gantF}" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M14 18 C22 14 26 18 24 22 L16 30" fill="${gant}" stroke="${gant}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="-13" y="28" width="26" height="9" rx="3" fill="${gantF}"/></g>`;
-    return `<svg viewBox="0 0 120 112" width="${taille}" height="${taille * 112 / 120}" aria-hidden="true">
-      <path d="M14 112 C14 84 34 74 60 74 C86 74 106 84 106 112Z" fill="${maillot}"/>
-      <path d="M14 112 C14 92 22 82 34 78 L40 112Z" fill="${maillotF}"/>
-      <path d="M50 62h20v14c-3 4-17 4-20 0z" fill="${ombre}"/>
-      <path d="M44 75 L60 92 L76 75 C70 73 50 73 44 75Z" fill="#FFD66B"/>
-      <path d="M49 76 L60 87 L71 76Z" fill="${peau}"/>
-      <ellipse cx="38" cy="42" rx="5" ry="7" fill="${ombre}"/><ellipse cx="82" cy="42" rx="5" ry="7" fill="${ombre}"/>
-      <rect x="39" y="14" width="42" height="54" rx="20" fill="${peau}"/>
-      <path d="M38 34 C36 16 46 8 60 8 C74 8 84 15 82 32 C78 24 72 21 66 22 L64 15 C58 22 48 24 38 34Z" fill="#4A3426"/>
-      <path d="M48 36l8 2M72 36l-8 2" stroke="#8A5434" stroke-width="3.2" stroke-linecap="round"/>
-      <rect x="47" y="41" width="8" height="5" rx="2.5" fill="#2C2740"/><rect x="65" y="41" width="8" height="5" rx="2.5" fill="#2C2740"/>
-      <path d="M53 56h14" stroke="#B5654A" stroke-width="3.4" stroke-linecap="round"/>
-      ${main(24, 1)}${main(96, -1)}
-    </svg>`;
-  };
-  return { gant, EVO, YO, BALLON, GARDIEN_YO };
+  // Mon gardien en pied (flat design adulte, 7 déc. : l'ancien buste faisait trop enfantin) : pose « prêt » et pose « plongeon »
+  const GK = (() => {
+  const C = { peau: "#E2A97E", peauF: "#C98B62", chev: "#2E2433", maillot: "#6C4FE0", maillotF: "#4E35C2", col: "#C4BAF4",
+              short: "#2C2740", chaus: "#6C4FE0", chausF: "#4E35C2", crampon: "#1E1A2B", gant: "#FFC93C", gantF: "#E8A91F" };
+  const membre = (d, coul, w) => `<path d="${d}" fill="none" stroke="${coul}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const gant = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-6.5" y="-8" width="13" height="15" rx="5.5" fill="${C.gant}"/><rect x="-6.5" y="3" width="13" height="5" rx="2" fill="${C.gantF}"/><rect x="5" y="-4" width="5" height="8" rx="2.5" fill="${C.gant}" transform="rotate(25 7 0)"/></g>`;
+  // Prêt : de face, jambes fléchies et écartées, bras ouverts, gants à hauteur des épaules
+  const pret = (h = 130) => `<svg viewBox="0 0 120 160" height="${h}" width="${h * 120 / 160}" aria-hidden="true">
+    ${membre("M52 104 L40 126 L42 143", C.peau, 10)}${membre("M68 104 L80 126 L78 143", C.peau, 10)}
+    ${membre("M40 128 L42 143", C.chaus, 10.5)}${membre("M80 128 L78 143", C.chaus, 10.5)}
+    <path d="M36 142 h11 a3 3 0 0 1 3 3 v4 a2 2 0 0 1 -2 2 h-18 a2 2 0 0 1 -2 -2 v-1 a5 5 0 0 1 5 -5 h3z" fill="${C.crampon}"/><path d="M73 142 h11 h3 a5 5 0 0 1 5 5 v1 a2 2 0 0 1 -2 2 h-18 a2 2 0 0 1 -2 -2 v-4 a3 3 0 0 1 3 -3z" fill="${C.crampon}"/>
+    <path d="M44 90 h32 l5 22 h-17 l-4-8 l-4 8 h-17z" fill="${C.short}"/>
+    ${membre("M44 48 L28 62 L20 46", C.maillotF, 9.5)}${membre("M76 48 L92 62 L100 46", C.maillotF, 9.5)}
+    ${gant(19, 40, -15)}${gant(101, 40, 15)}
+    <path d="M42 44 C46 40 74 40 78 44 L76 92 C70 95 50 95 44 92 Z" fill="${C.maillot}"/>
+    <path d="M42 44 C44 42 47 41 50 40 L48 92 C46 92 45 92 44 92 Z" fill="${C.maillotF}" opacity=".6"/>
+    <path d="M53 40 L60 48 L67 40" fill="none" stroke="${C.col}" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="55" y="31" width="10" height="10" rx="3" fill="${C.peauF}"/>
+    <ellipse cx="60" cy="22" rx="10.5" ry="12" fill="${C.peau}"/>
+    <path d="M49.5 21 C48 10 55 7 61 7 C68 7 72 12 70.5 21 C68 15 63 13 57 14 C54 15 51 17 49.5 21Z" fill="${C.chev}"/>
+  </svg>`;
+  // Plongeon : vers la droite, corps tendu, bras devant vers le ballon, jambes derrière
+  const plonge = (h = 110) => `<svg viewBox="0 0 200 110" height="${h}" width="${h * 200 / 110}" aria-hidden="true">
+    ${membre("M74 64 L46 66 L20 74", C.peau, 10)}${membre("M76 70 L52 82 L36 98", C.peau, 10)}
+    ${membre("M44 66 L22 73", C.chaus, 10.5)}${membre("M52 82 L38 96", C.chaus, 10.5)}
+    <path d="M10 70 l10 -2 l3 9 l-12 3 a3 3 0 0 1 -3 -3z" fill="${C.crampon}"/><path d="M28 98 l8 -7 l7 7 l-9 7 a3 3 0 0 1 -4 -1z" fill="${C.crampon}"/>
+    <path d="M70 58 l20 -4 l6 20 l-22 6 l-8 -10z" fill="${C.short}"/>
+    ${membre("M118 46 L146 34 L170 22", C.maillotF, 9.5)}${membre("M120 54 L150 50 L174 40", C.maillotF, 9.5)}
+    ${gant(173, 20, 62)}${gant(177, 38, 70)}
+    ${membre("M92 62 L119 48", C.maillot, 27)}
+    <rect x="124" y="35" width="10" height="9" rx="3" fill="${C.peauF}" transform="rotate(-20 129 40)"/>
+    <ellipse cx="139" cy="30" rx="11" ry="10" fill="${C.peau}" transform="rotate(-20 139 30)"/>
+    <path d="M129 32 C126 22 133 17 140 17 C147 17 151 22 150 27 C145 24 140 24 135 26 C132 27 130 29 129 32Z" fill="${C.chev}"/>
+  </svg>`;
+  return { pret, plonge };
+  })();
+  return { gant, EVO, YO, BALLON, GK };
 })();
