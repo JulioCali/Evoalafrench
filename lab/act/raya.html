@@ -11,7 +11,7 @@
   .entete{display:flex;align-items:center;gap:10px}
   .entete h1{flex:1;margin:0;font-size:17px}
   .marque-sc{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:99px;background:#fff;font-size:15px;font-weight:700;color:var(--violet-dark)}
-  .marque-sc img{width:22px;height:22px;object-fit:contain}
+  .marque-sc .o{width:17px;height:17px}
   .marque-sc .x{color:var(--violet);font-size:17px}
   .consigne{margin:10px 0 8px;text-align:center;font-size:15px;font-weight:600;color:var(--violet-dark)}
   /* le plateau */
@@ -29,7 +29,6 @@
   .case.yo b,.case.yo span,.case.evo b,.case.evo span{opacity:.22}
   .case.yo .pion,.case.evo .pion{opacity:1;transform:scale(1);transition:transform .35s cubic-bezier(.2,1.7,.4,1),opacity .2s}
   .pion svg{width:58%;height:58%}
-  .pion img{width:62%;height:62%;object-fit:contain}
   .case.ligne{animation:ligne 1s ease-in-out 2}
   .case.ligne.yo{box-shadow:0 0 0 3px var(--violet)}
   .case.ligne.evo{box-shadow:0 0 0 3px #D9659B}
@@ -74,7 +73,7 @@
 <body>
 <div class="page" id="page">
   <div class="entete"><a class="back" href="../" aria-label="Volver">‹</a><h1>Tres en raya</h1>
-    <span class="marque-sc"><span class="x">✕</span><span id="sc-yo">0</span> · <span id="sc-evo">0</span><img src="/img/ui/evo.png" alt="Evo"></span>
+    <span class="marque-sc"><span class="x">✕</span><span id="sc-yo">0</span> · <span id="sc-evo">0</span><svg class="o" viewBox="0 0 24 24" fill="none" stroke="#D9659B" stroke-width="3.6"><circle cx="12" cy="12" r="7.5"/></svg></span>
     <a class="tag" href="../grille.html?act=Tres%20en%20raya" style="text-decoration:none">📋</a></div>
   <p class="consigne" id="consigne">Di la frase de una casilla para ponerle tu ✕</p>
   <div class="plateau-z"><div class="plateau" id="plateau"></div></div>
@@ -88,7 +87,7 @@
 <script>
 // Tres en raya (Pratique) — idée de Julien du 6 décembre 2026 : un morpion contre l'ordinateur (Evo).
 // Sur chaque case, une phrase (9 phrases ou mots à travailler). Pour jouer une case, on DIT sa phrase à voix haute.
-// Evo joue ensuite une case et prononce sa phrase (on entend le modèle). Toucher une case la fait entendre (aide).
+// Evo joue ensuite une case (un ◯ rose) et prononce sa phrase (on entend le modèle). Toucher une case la fait entendre (aide).
 // Gagner ou perdre : on gagne quand même des points si on finit la partie (10 par phrase dite, + 20 si on gagne,
 // + 10 si match nul). ?nivel=1 (défaut) : la case montre la phrase et sa traduction · ?nivel=2 : seulement la
 // traduction (il faut retrouver la phrase en français).
@@ -103,6 +102,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const tradDe = p => p.trad ?? p.es;
 const LIGNES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const O = '<svg viewBox="0 0 24 24" fill="none" stroke="#D9659B" stroke-width="3.4"><circle cx="12" cy="12" r="7.5"/></svg>';
 const X = '<svg viewBox="0 0 24 24" fill="none" stroke="#6C4FE0" stroke-width="3.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 const PTS = { phrase: 10, gagne: 20, nul: 10 };
 let theme = "", mots = [], lotIds = new Set(), cases = [], tour = "yo", finie = true, scYo = 0, scEvo = 0, t0 = 0, dites = new Set(), bloque = false;
@@ -190,7 +190,7 @@ function bulle(type, titre, texte){ $("bulle").className = "bulle " + type; $("b
 function poser(c, qui){
   c.qui = qui;
   const i = cases.indexOf(c), b = $("plateau").children[i];
-  b.querySelector(".pion").innerHTML = qui === "yo" ? X : `<img src="/img/ui/evo.png" alt="">`;
+  b.querySelector(".pion").innerHTML = qui === "yo" ? X : O;
   b.classList.add(qui);
 }
 const gagnant = () => { for(const l of LIGNES){ const q = cases[l[0]].qui; if(q && l.every(i => cases[i].qui === q)) return { qui: q, l }; } return null; };
@@ -329,7 +329,7 @@ function arreter(){
 function accueil(){
   $("ecran").style.display = "grid";
   $("ecran").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>Tres en raya${NIV === 2 ? " · 2" : ""}</h2>
-    <p class="muted">Juegas contra Evo. En cada casilla hay una frase: para poner tu ✕, <b>di la frase en voz alta</b>${NIV === 2 ? " (solo ves la traducción)" : ""}. Toca una casilla para oírla.<br>¡Ganes o pierdas, sumas puntos!</p>
+    <p class="muted">Juegas contra Evo: tú pones ✕, él pone ◯. En cada casilla hay una frase: para poner tu ✕, <b>di la frase en voz alta</b>${NIV === 2 ? " (solo ves la traducción)" : ""}. Toca una casilla para oírla.<br>¡Ganes o pierdas, sumas puntos!</p>
     <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">Empezar</button></div>`;
   Lab.themeSelect($("theme"), v => { theme = v; }); $("theme").value = theme;
   $("go").onclick = () => { mots = neuf(Lab.phrases(theme)); lotIds = new Set(); dites = new Set(); scYo = scEvo = 0; t0 = Date.now(); partie(); };

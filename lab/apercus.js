@@ -74,7 +74,7 @@ const Apercu = (() => {
     quien: () => carte(26, 6, 68, 30) + hp(60, 15, .9) + ligne(36, 26, 48, "#3B3550", 4) + carte(16, 46, 40, 38) + c(36, 61, 9, "#E4F2FB") + ligne(26, 75, 20) + carte(64, 46, 40, 38) + c(84, 61, 9, "#FBE6F0") + ligne(74, 75, 20),
     quien2: () => carte(26, 6, 68, 30) + c(60, 21, 10, L) + hp(60, 21, 1.1) + carte(16, 46, 40, 38) + c(36, 61, 9, "#E4F2FB") + ligne(26, 75, 20) + carte(64, 46, 40, 38) + c(84, 61, 9, "#FBE6F0") + ligne(74, 75, 20),
     raya: () => { let g = r(24, 4, 72, 72, M, 8); for(let i = 0; i < 9; i++){ const x = 28 + (i % 3) * 22.7, y = 8 + Math.floor(i / 3) * 22.7, q = [0, 4, 8].includes(i) ? 1 : [2, 6].includes(i) ? 2 : 0;
-        g += r(x, y, 19.5, 19.5, q === 1 ? L : q === 2 ? RF : W, 4) + (q === 1 ? `<path d="M${x + 6} ${y + 6}l7.5 7.5M${x + 13.5} ${y + 6}l-7.5 7.5" stroke="${V}" stroke-width="2.4" stroke-linecap="round"/>` : q === 2 ? c(x + 9.75, y + 9.75, 4.5, "#F4A259") : ligne(x + 4, y + 8, 11.5)); }
+        g += r(x, y, 19.5, 19.5, q === 1 ? L : q === 2 ? RF : W, 4) + (q === 1 ? `<path d="M${x + 6} ${y + 6}l7.5 7.5M${x + 13.5} ${y + 6}l-7.5 7.5" stroke="${V}" stroke-width="2.4" stroke-linecap="round"/>` : q === 2 ? `<circle cx="${x + 9.75}" cy="${y + 9.75}" r="5" fill="none" stroke="#D9659B" stroke-width="2.2"/>` : ligne(x + 4, y + 8, 11.5)); }
       return g + c(100, 80, 7, V); },
     raya2: () => S.raya(),
     traduccion: () => carte(24, 4, 72, 46) + img(48, 9, 24, 18) + ligne(34, 38, 52, "#3B3550", 5)
