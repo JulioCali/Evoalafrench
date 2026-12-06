@@ -30,5 +30,29 @@ const Foot = (() => {
       <circle cx="20" cy="20" r="18" fill="#fff"/><g clip-path="url(#bal)">${bords}${lignes}<polygon points="${centre}" fill="#2C2740"/></g>
       <circle cx="20" cy="20" r="18" fill="none" stroke="#2C2740" stroke-width="2.2"/><ellipse cx="13" cy="11" rx="4" ry="2.4" fill="#fff" opacity=".5" transform="rotate(-30 13 11)"/></svg>`;
   })();
-  return { gant, EVO, YO, BALLON };
+  // Mon gardien (inspiré du modèle envoyé par Julien) : maillot bleu à col en V jaune, mains gantées levées, l'air concentré
+  const GARDIEN_YO = (taille = 120) => {
+    const peau = "#F6C9A0", ombre = "#E3A57A", gant = "#FFD66B", gantF = "#F5B547", maillot = "#3E9BD6", maillotF = "#2E86C1";
+    const main = (x, sens) => `<g transform="translate(${x} 58) scale(${sens} 1)">
+        <rect x="-15" y="-4" width="30" height="36" rx="11" fill="${gant}"/>
+        <rect x="-15" y="-4" width="9" height="36" rx="4.5" fill="${gantF}" opacity=".55"/>
+        <path d="M-7 -2v16M0 -3v17M7 -2v16" stroke="${gantF}" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M14 18 C22 14 26 18 24 22 L16 30" fill="${gant}" stroke="${gant}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="-13" y="28" width="26" height="9" rx="3" fill="${gantF}"/></g>`;
+    return `<svg viewBox="0 0 120 112" width="${taille}" height="${taille * 112 / 120}" aria-hidden="true">
+      <path d="M14 112 C14 84 34 74 60 74 C86 74 106 84 106 112Z" fill="${maillot}"/>
+      <path d="M14 112 C14 92 22 82 34 78 L40 112Z" fill="${maillotF}"/>
+      <path d="M50 62h20v14c-3 4-17 4-20 0z" fill="${ombre}"/>
+      <path d="M44 75 L60 92 L76 75 C70 73 50 73 44 75Z" fill="#FFD66B"/>
+      <path d="M49 76 L60 87 L71 76Z" fill="${peau}"/>
+      <ellipse cx="38" cy="42" rx="5" ry="7" fill="${ombre}"/><ellipse cx="82" cy="42" rx="5" ry="7" fill="${ombre}"/>
+      <rect x="39" y="14" width="42" height="54" rx="20" fill="${peau}"/>
+      <path d="M38 34 C36 16 46 8 60 8 C74 8 84 15 82 32 C78 24 72 21 66 22 L64 15 C58 22 48 24 38 34Z" fill="#4A3426"/>
+      <path d="M48 36l8 2M72 36l-8 2" stroke="#8A5434" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="47" y="41" width="8" height="5" rx="2.5" fill="#2C2740"/><rect x="65" y="41" width="8" height="5" rx="2.5" fill="#2C2740"/>
+      <path d="M53 56h14" stroke="#B5654A" stroke-width="3.4" stroke-linecap="round"/>
+      ${main(24, 1)}${main(96, -1)}
+    </svg>`;
+  };
+  return { gant, EVO, YO, BALLON, GARDIEN_YO };
 })();

@@ -148,11 +148,16 @@
     background-color:rgba(255,255,255,.55);background-image:repeating-linear-gradient(0deg,rgba(60,40,140,.12) 0 1.5px,transparent 1.5px 13px),repeating-linear-gradient(90deg,rgba(60,40,140,.12) 0 1.5px,transparent 1.5px 13px)}
   .but.filet{animation:filet .5s ease-out}
   @keyframes filet{0%,100%{transform:none}30%{transform:scale(1.025,1.04)}60%{transform:scale(.99)}}
-  .zones{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}
-  .zone{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 4px;gap:2px;transition:background .3s;-webkit-tap-highlight-color:transparent;background:none;border:0}
-  .zone + .zone{border-left:1.5px dashed rgba(108,79,224,.25)}
-  .zone b{font-size:12.5px;line-height:1.15;text-align:center;color:#2C2740;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:rgba(255,255,255,.85);border-radius:8px;padding:2px 5px}
-  .zone span{font-size:10.5px;line-height:1.15;text-align:center;color:var(--gray);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:rgba(255,255,255,.75);border-radius:6px;padding:1px 4px}
+  .zones{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr)}
+  .zone{position:relative;display:flex;flex-direction:column;padding:6px;gap:3px;transition:background .3s;-webkit-tap-highlight-color:transparent;background:none;border:0}
+  .zone[data-i="0"],.zone[data-i="2"]{align-items:flex-start;border-right:1.5px dashed rgba(108,79,224,.25)}
+  .zone[data-i="1"],.zone[data-i="3"]{align-items:flex-end}
+  .zone[data-i="0"],.zone[data-i="1"]{justify-content:flex-start;border-bottom:1.5px dashed rgba(108,79,224,.25)}
+  .zone[data-i="2"],.zone[data-i="3"]{justify-content:flex-end}
+  .zone .tr{opacity:0;transform:translateY(-3px);transition:opacity .25s,transform .25s;pointer-events:none}
+  .zone.trad .tr{opacity:1;transform:none}
+  .zone b{max-width:68%;font-size:13px;line-height:1.15;text-align:center;color:#2C2740;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:rgba(255,255,255,.9);border-radius:9px;padding:3px 7px;box-shadow:0 2px 6px rgba(60,40,140,.08)}
+  .zone span{max-width:68%;font-size:11.5px;line-height:1.15;text-align:center;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:var(--violet);border-radius:8px;padding:2px 6px}
   .n2 .zone b{font-weight:600;color:#3B3550}
   .zone.joue{background:rgba(108,79,224,.10)}
   .zone.vise{background:rgba(108,79,224,.14)}
@@ -162,7 +167,7 @@
   /* le gardien (Evo avec ses gants, ou moi avec mes gants violets) */
   .gardien{position:absolute;left:50%;top:calc(16px + 54% - 100px);width:120px;height:104px;margin-left:-60px;transition:transform .42s cubic-bezier(.3,1.2,.5,1);z-index:2;pointer-events:none}
   .gardien .corps{position:absolute;left:25px;top:16px;width:70px;height:82px;object-fit:contain}
-  .gardien .corps-yo{position:absolute;left:28px;top:22px;line-height:0}
+  .gardien .corps-yo{position:absolute;left:0;top:4px;line-height:0}
   .gardien .g{position:absolute;top:8px;left:0;transform:rotate(-18deg);line-height:0}
   .gardien .d{position:absolute;top:8px;right:0;transform:rotate(18deg);line-height:0}
   .gardien.pret .g{animation:gants .9s ease-in-out infinite}
@@ -202,7 +207,7 @@
     <div class="annonce" id="annonce"></div>
   </div>
   <p class="role" id="role"></p>
-  <div class="bas"><div class="bulle" id="bulle"><p id="b-t">TU TIRAS</p><div id="b-x">Toca el micro y di la frase de una zona</div></div>
+  <div class="bas"><div class="bulle" id="bulle"><p id="b-t">TU TIRAS</p><div id="b-x">Toca el micro y di la frase de una esquina</div></div>
     <button class="mic" id="mic" data-etat="pret" aria-label="Micrófono"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></button></div>
   <button class="sansmic" id="sansmic" style="display:none">No tengo micrófono</button>
   <div class="diag" id="diag"></div>
@@ -210,15 +215,15 @@
 <div class="ecran" id="ecran" style="display:none"></div>
 <script src="../lab.js"></script>
 <script src="../foot.js"></script>
-<script src="../personnages.js"></script>
 <script>
 // Penaltis (Pratique) — Julien, 6 décembre 2026 : troisième jeu « dire une phrase fait jouer », mêmes animations que
-// Tres en raya, et Evo gardien avec de beaux gants. La cage a 3 zones (gauche, centre, droite), chacune avec une phrase
-// (3 mots ou phrases à travailler). À tour de rôle : JE TIRE (je dis la phrase de la zone où je tire ; Evo plonge au
+// Tres en raya, et Evo gardien avec de beaux gants. La cage a 4 coins (haut et bas, à gauche et à droite), chacun avec une phrase
+// (4 mots ou phrases à travailler : la taille d'un lot). À tour de rôle : JE TIRE (je dis la phrase de la zone où je tire ; Evo plonge au
 // hasard) puis JE GARDE (je dis la phrase de la zone où je plonge ; Evo tire au hasard et dit la phrase de sa zone :
 // on entend le modèle). Séance classique : 5 tirs chacun (arrêt dès que c'est joué), puis mort subite si égalité.
 // Evo réagit, victoire en vert transparent, musiques de fin. Points : 10 par phrase dite, + 20 si on gagne.
-// ?nivel=1 (défaut) : phrase et traduction sur chaque zone · ?nivel=2 : seulement la traduction.
+// ?nivel=1 (défaut) : la phrase seule sur chaque coin ; la toucher la fait entendre et montre sa traduction 3 s.
+// ?nivel=2 : seulement la traduction (la toucher fait entendre la phrase).
 // Résultat (parcours) : par mot, « reussi » s'il a été dit au moins une fois, sinon « vu » ; « passe » sans micro.
 Lab.webAudio();   // sur iPhone, le lecteur <audio> rend le micro sourd après une reconnaissance
 const Q = new URLSearchParams(location.search);
@@ -270,19 +275,19 @@ function correspond(texte, fr){
   return dit.length > 0;
 }
 
-// La zone dite : parmi les trois, celle qui correspond (la plus longue si plusieurs)
+// La zone dite : parmi les quatre, celle qui correspond (la plus longue si plusieurs)
 function carteDite(texte){
   const ok = cartes.filter(c => correspond(texte, c.p.fr));
   return ok.sort((a, b) => norm(b.p.fr).length - norm(a.p.fr).length)[0] || null;
 }
 const ok = p => p && p.fr && tradDe(p) && p.audio && !/…|\.\.\./.test(p.fr) && p.who !== "staff"
   && norm(p.fr).split(" ").length <= 4 && p.fr.length <= 24 && tradDe(p).length <= 26;
-function trois(base){
+function quatre(base){
   const vus = new Set(), out = [];
-  const ajoute = p => { const k = norm(p.fr); if(out.length < 3 && ok(p) && !vus.has(k)){ vus.add(k); out.push(p); } };
+  const ajoute = p => { const k = norm(p.fr); if(out.length < 4 && ok(p) && !vus.has(k)){ vus.add(k); out.push(p); } };
   base.forEach(ajoute);
-  if(out.length < 3 && base[0]) Lab.voisins(base[0], 20, ok).forEach(ajoute);
-  if(out.length < 3) Lab.phrases("").forEach(ajoute);
+  if(out.length < 4 && base[0]) Lab.voisins(base[0], 20, ok).forEach(ajoute);
+  if(out.length < 4) Lab.phrases("").forEach(ajoute);
   return out;
 }
 // ---------- Evo : son visage (en haut, et sur le terrain) et ce qu'il dit ----------
@@ -309,7 +314,7 @@ function gardien(qui){
   const g = $("gardien");
   g.innerHTML = qui === "evo"
     ? `<span class="g">${Foot.gant(Foot.EVO, -1, 38)}</span><img class="corps" src="/img/ui/evo.png" alt="Evo"><span class="d">${Foot.gant(Foot.EVO, 1, 38)}</span>`
-    : `<span class="g">${Foot.gant(Foot.YO, -1, 38)}</span><span class="corps-yo">${Perso("yo", 64)}</span><span class="d">${Foot.gant(Foot.YO, 1, 38)}</span>`;
+    : `<span class="corps-yo">${Foot.GARDIEN_YO(120)}</span>`;
   g.className = "gardien pret"; g.style.transform = "";
 }
 function remettre(){
@@ -323,7 +328,9 @@ function partie(){
   tirs = { yo: [], evo: [] }; finie = false;
   $("ecran").style.display = "none";
   $("zones").parentElement.className = "but" + (NIV === 2 ? " n2" : "");
-  $("zones").innerHTML = cartes.map((c, i) => `<button class="zone" data-i="${i}">${NIV === 1 ? `<b>${esc(c.p.fr)}</b><span>${esc(tradDe(c.p))}</span>` : `<b>${esc(tradDe(c.p))}</b>`}</button>`).join("");
+  // coins du bas : la traduction s'affiche au-dessus de la phrase ; coins du haut : en dessous
+  $("zones").innerHTML = cartes.map((c, i) => { const fr = `<b>${esc(NIV === 1 ? c.p.fr : tradDe(c.p))}</b>`, tr = NIV === 1 ? `<span class="tr">${esc(tradDe(c.p))}</span>` : "";
+    return `<button class="zone" data-i="${i}">${i < 2 ? fr + tr : tr + fr}</button>`; }).join("");
   $("zones").querySelectorAll(".zone").forEach(b => b.onclick = () => ecouter(+b.dataset.i));
   $("ballon").innerHTML = Foot.BALLON;
   $("terrain").querySelectorAll(".onde,.eclat").forEach(e => e.remove()); $("terrain").classList.remove("gagne");
@@ -351,38 +358,42 @@ function tour(){
   const subita = tirs.yo.length >= N_TIRS && tirs.evo.length >= N_TIRS;
   if(phase === "tir"){
     gardien("evo"); $("tireur").className = "tireur";
-    $("role").textContent = (subita ? "Muerte súbita · " : "") + "Tú tiras: di la frase de la zona donde tiras";
-    bulle("", "TU TIRAS", "Toca el micro y di la frase de una zona");
+    $("role").textContent = (subita ? "Muerte súbita · " : "") + "Tú tiras: di la frase de la esquina donde tiras";
+    bulle("", "TU TIRAS", "Toca el micro y di la frase de una esquina");
     evo("neutre", pioche(["¡No pasará!", "¡Te paro todo!", "Mmm… ¿adónde tirarás?"]));
   } else {
     gardien("yo"); $("tireur").className = "tireur on";
-    $("role").textContent = (subita ? "Muerte súbita · " : "") + "Evo tira: di la frase de la zona donde te lanzas";
-    bulle("evo", "EVO TIRA", "Toca el micro y di la zona donde te lanzas");
+    $("role").textContent = (subita ? "Muerte súbita · " : "") + "Evo tira: di la frase de la esquina donde te lanzas";
+    bulle("evo", "EVO TIRA", "Toca el micro y di la esquina donde te lanzas");
     evo("neutre", pioche(["¡Allá voy!", "¡Prepárate!", "¡Este va dentro!"]));
   }
 }
+// Toucher un coin : on entend sa phrase et sa traduction apparaît quelques secondes
+let hTrad = {};
 async function ecouter(i){
   if(enCours && !fini) return;
-  const b = $("zones").children[i]; b.classList.add("joue");
+  const b = $("zones").children[i]; b.classList.add("joue", "trad");
+  clearTimeout(hTrad[i]); hTrad[i] = setTimeout(() => b.classList.remove("trad"), 3200);
   await Lab.playToEnd(cartes[i].p); b.classList.remove("joue");
 }
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 // position du centre d'une zone (un peu au-dessus du milieu), par rapport au ballon et au gardien
 function cible(z){
   const t = $("terrain").getBoundingClientRect(), zr = $("zones").children[z].getBoundingClientRect(), br = $("ballon").getBoundingClientRect(), gr = $("gardien").getBoundingClientRect();
-  const x = zr.left + zr.width / 2, y = zr.top + zr.height * .58;
+  const x = zr.left + zr.width * (z % 2 ? .66 : .34), y = zr.top + zr.height * (z < 2 ? .5 : .55);
   return { bx: x - (br.left + br.width / 2), by: y - (br.top + br.height / 2), gx: (x - (gr.left + gr.width / 2)) * .82 };
 }
+// plongeon : en haut (bras tendus, en l'air) ou en bas (presque couché), à gauche ou à droite
 function plonger(z){
-  const g = $("gardien"), c = cible(z); g.classList.remove("pret");
-  g.style.transform = z === 1 ? "translateY(-26px)" : `translateX(${c.gx}px) translateY(-6px) rotate(${z === 0 ? -28 : 28}deg)`;
+  const g = $("gardien"), c = cible(z), d = z % 2 ? 1 : -1; g.classList.remove("pret");
+  g.style.transform = z < 2 ? `translateX(${c.gx}px) translateY(-34px) rotate(${d * 30}deg)` : `translateX(${c.gx}px) translateY(14px) rotate(${d * 72}deg)`;
 }
 function tirer(z, arrete){
   const b = $("ballon"), c = cible(z);
   b.style.transform = `translate(${c.bx}px, ${c.by}px) scale(.62) rotate(540deg)`;
   if(arrete) setTimeout(() => {   // repoussé : le ballon ressort de la cage et tombe sur le côté
     b.style.transition = "transform .6s ease-in, opacity .6s ease-in";
-    b.style.transform = `translate(${c.bx + (z === 2 ? 70 : -70)}px, ${c.by + 120}px) scale(.7) rotate(800deg)`; b.style.opacity = 0;
+    b.style.transform = `translate(${c.bx + (z % 2 ? 70 : -70)}px, ${c.by + 120}px) scale(.7) rotate(800deg)`; b.style.opacity = 0;
   }, 560);
 }
 function annonce(txt, couleur){ const a = $("annonce"); a.textContent = txt; a.className = "annonce " + couleur; void a.offsetWidth; a.classList.add("on"); }
@@ -397,7 +408,7 @@ async function jouerYo(c){
     zs[c.z].classList.add("vise");
     evo("surpris", pioche(["¡Uy!", "¡A ver…!", "¡Vamos!"]));
     await attendre(300); if(finie) return;
-    const k = Math.floor(Math.random() * 3), arrete = k === c.z;
+    const k = Math.floor(Math.random() * 4), arrete = k === c.z;
     plonger(k); tirer(c.z, arrete);
     await attendre(620); if(finie) return;
     tirs.yo.push(!arrete); marcador();
@@ -405,7 +416,7 @@ async function jouerYo(c){
     else { zs[c.z].className = "zone goal"; $("but").classList.add("filet"); annonce("¡GOOOL!", "vert"); evo("triste", pioche(["¡Oh no…!", "¡Qué golazo!", "¡Uy, no llegué!"])); $("gardien").classList.add("triste"); }
   } else {
     plonger(c.z);
-    const k = Math.floor(Math.random() * 3), arrete = k === c.z;
+    const k = Math.floor(Math.random() * 4), arrete = k === c.z;
     $("tireur").classList.add("elan");
     await attendre(260); if(finie) return;
     tirer(k, arrete);
@@ -495,7 +506,7 @@ function reco(){
   };
   return R;
 }
-const ecoute = () => { clearTimeout(tPrep); if(!fini && !voix){ etat("ecoute"); bulle("", "¡HABLA AHORA!", phase === "tir" ? "Di la zona donde tiras" : "Di la zona donde te lanzas"); } };
+const ecoute = () => { clearTimeout(tPrep); if(!fini && !voix){ etat("ecoute"); bulle("", "¡HABLA AHORA!", phase === "tir" ? "Di la esquina donde tiras" : "Di la esquina donde te lanzas"); } };
 $("mic").onclick = () => {
   if(enCours && !fini) return terminer();
   if(bloque || finie) return;
@@ -516,7 +527,7 @@ function terminer(){
   if(!cands.length){ bulle("alerte", "NO TE OÍ", "Toca el micro, espera el rojo y habla"); return; }
   let c = null; for(const t of cands){ c = carteDite(t); if(c) break; }
   if(c) return jouerYo(c);
-  bulle("alerte", "NO ENCONTRÉ ESA FRASE", "Dijiste « " + entendu + " » · toca una zona para oírla");
+  bulle("alerte", "NO ENCONTRÉ ESA FRASE", "Dijiste « " + entendu + " » · toca una esquina para oírla");
 }
 function arreter(){
   clearTimeout(tSil); clearTimeout(tMax); clearTimeout(tPrep);
@@ -530,10 +541,10 @@ function accueil(){
   $("ecran").style.display = "grid";
   $("ecran").innerHTML = `<div class="card end"><div style="position:relative;width:150px;height:110px;margin:0 auto 6px"><span style="position:absolute;left:0;top:6px;transform:rotate(-18deg);line-height:0">${Foot.gant(Foot.EVO, -1, 42)}</span><img src="/img/ui/evo.png" alt="" style="position:absolute;left:36px;top:12px;width:78px;margin:0"><span style="position:absolute;right:0;top:6px;transform:rotate(18deg);line-height:0">${Foot.gant(Foot.EVO, 1, 42)}</span></div>
     <h2>Penaltis${NIV === 2 ? " · 2" : ""}</h2>
-    <p class="muted">Una tanda de penaltis contra Evo. Cada zona de la portería tiene una frase. <b>Cuando tiras</b>, di la frase de la zona donde tiras. <b>Cuando paras</b>, di la frase de la zona donde te lanzas${NIV === 2 ? " (solo ves la traducción)" : ""}. 5 tiros cada uno.<br>¡Ganes o pierdas, sumas puntos!</p>
+    <p class="muted">Una tanda de penaltis contra Evo. Cada esquina de la portería tiene una frase${NIV === 2 ? " (solo ves la traducción)" : " (tócala para oírla y ver su traducción)"}. <b>Cuando tiras</b>, di la frase de la esquina donde tiras. <b>Cuando paras</b>, di la frase de la esquina donde te lanzas. 5 tiros cada uno.<br>¡Ganes o pierdas, sumas puntos!</p>
     <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">Empezar</button></div>`;
   Lab.themeSelect($("theme"), v => { theme = v; }); $("theme").value = theme;
-  $("go").onclick = () => { mots = trois(Lab.shuffle(Lab.phrases(theme))); lotIds = new Set(); dites = new Map(); nDites = 0; t0 = Date.now(); partie(); };
+  $("go").onclick = () => { mots = quatre(Lab.shuffle(Lab.phrases(theme))); lotIds = new Set(); dites = new Map(); nDites = 0; t0 = Date.now(); partie(); };
 }
 
 // ---------- Mode parcours : reçoit {lot} (ou {mot}) et le complète jusqu'à 3 phrases du même thème ----------
@@ -550,7 +561,7 @@ $("sansmic").onclick = () => {
 const PARC = Lab.parcours(ACT, d => {
   const lot = (d.lot?.length ? d.lot : [d.mot]).filter(Boolean);
   lotIds = new Set(lot.map(p => Lab.idDe(p)));
-  mots = trois(lot); dites = new Map(); nDites = 0; t0 = Date.now();
+  mots = quatre(lot); dites = new Map(); nDites = 0; t0 = Date.now();
   partie();
 });
 if(!PARC) Lab.load().then(accueil);
