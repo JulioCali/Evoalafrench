@@ -30,6 +30,22 @@
   .rival .excl{position:absolute;top:-6px;right:-4px;font-size:22px;font-weight:800;color:#D9659B;opacity:0}
   .rival .evo.surpris .excl{animation:excl .7s ease-out}
   @keyframes excl{0%{opacity:0;transform:translateY(6px) scale(.5)}30%{opacity:1;transform:translateY(-4px) scale(1.15)}100%{opacity:0;transform:translateY(-10px)}}
+  /* match nul : le ✕ et le ◯ glissent l'un vers l'autre et se retrouvent de part et d'autre d'un « = » */
+  .egalite{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+  .egalite:before{content:"";position:absolute;inset:0;border-radius:22px;background:rgba(246,243,255,.78);animation:voile .4s ease-out}
+  @keyframes voile{from{opacity:0}to{opacity:1}}
+  .eg-carte{position:relative;display:flex;align-items:center;gap:14px;padding:16px 24px;border-radius:26px;background:#fff;box-shadow:0 12px 30px rgba(60,40,140,.16);animation:eq .45s cubic-bezier(.2,1.6,.4,1) both}
+  .eg-carte svg{width:58px;height:58px}
+  .egalite .eg-x{animation:vient-g .6s cubic-bezier(.2,1.4,.4,1) .15s both}
+  .egalite .eg-o{animation:vient-d .6s cubic-bezier(.2,1.4,.4,1) .15s both}
+  .egalite .eg-eq{width:40px;height:40px;animation:eq .4s cubic-bezier(.2,1.8,.4,1) .6s both}
+  @keyframes vient-g{from{transform:translateX(-90px) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+  @keyframes vient-d{from{transform:translateX(90px) rotate(40deg);opacity:0}to{transform:none;opacity:1}}
+  @keyframes eq{from{transform:scale(0)}to{transform:scale(1)}}
+  .feuille.nul .case{animation:vague .5s ease-in-out both}
+  @keyframes vague{0%,100%{transform:none}50%{transform:translateY(-5px) rotate(-2deg)}}
+  .rival .evo.balance img{animation:balance .7s ease-in-out 3}
+  @keyframes balance{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
   .rival .dit{position:relative;max-width:220px;padding:9px 14px;border-radius:18px;background:#FBE6F0;color:#B84E80;font-size:15px;font-weight:700;line-height:1.25}
   .rival .dit:before{content:"";position:absolute;left:-6px;top:50%;margin-top:-7px;width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:2px}
   .rival .dit.change{animation:dit .3s cubic-bezier(.2,1.6,.4,1)}
@@ -224,7 +240,7 @@ function evo(visage, anim, texte, ms){
 function plateau(){
   $("plateau").className = "plateau" + (NIV === 2 ? " n2" : "");
   $("traits").innerHTML = TRAITS; $("barre").innerHTML = ""; $("feuille").classList.remove("gagne");
-  $("feuille").querySelectorAll(".onde,.eclat").forEach(e => e.remove());
+  $("feuille").querySelectorAll(".onde,.eclat,.egalite").forEach(e => e.remove()); $("feuille").classList.remove("nul");
   $("plateau").innerHTML = cases.map((c, i) => `<button class="case" data-i="${i}">
       ${NIV === 1 ? `<b>${esc(c.p.fr)}</b><span>${esc(tradDe(c.p))}</span>` : `<b>${esc(tradDe(c.p))}</b>`}
       <i class="pion"></i></button>`).join("");
@@ -303,12 +319,24 @@ function finir(issue, ligne){
   finie = true; bloque = true; $("mic").disabled = true; arreter();
   if(issue === "yo") scYo++; else if(issue === "evo") scEvo++;
   maj();
-  if(ligne) victoire(issue, ligne);
+  if(ligne) victoire(issue, ligne); else if(issue === "nul") egalite();
+  // la musique de fin (après le carillon du dernier coup)
+  setTimeout(() => Lab.musique?.(issue === "yo" ? "victoire" : issue === "evo" ? "defaite" : "nul"), issue === "yo" ? 380 : 150);
   bulle(issue === "yo" ? "ok" : issue === "evo" ? "evo" : "", issue === "yo" ? "¡TRES EN RAYA!" : issue === "evo" ? "EVO GANÓ" : "EMPATE", "");
   if(issue === "yo") evo("triste", "triste", pioche(["¡Oh no…!", "Me ganaste…", "¡Qué pena!"]));
   else if(issue === "evo") evo("content", "content", pioche(["¡Gané!", "¡Tres en raya!", "¡Sí!"]));
-  else evo("neutre", "surpris", "¡Empate!");
-  setTimeout(() => ecranFin(issue), ligne ? (issue === "yo" ? 2300 : 1700) : 1000);
+  else evo("surpris", "balance", pioche(["¡Empate!", "¡Igualados!", "¡Nadie gana!"]));
+  setTimeout(() => ecranFin(issue), issue === "yo" ? 2300 : issue === "evo" ? 2200 : 2400);
+}
+// Match nul : les cases font une petite vague, puis ✕ = ◯ au milieu de la feuille
+function egalite(){
+  const f = $("feuille"); f.classList.add("nul");
+  [...$("plateau").children].forEach((b, i) => { b.style.animationDelay = (i % 3 + Math.floor(i / 3)) * .07 + "s"; });
+  const e = document.createElement("div"); e.className = "egalite";
+  e.innerHTML = `<div class="eg-carte">${X.replace("<svg", '<svg class="eg-x"')}
+    <svg class="eg-eq" viewBox="0 0 24 24" stroke="#4A33B0" stroke-width="3.2" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>
+    ${O.replace("<svg", '<svg class="eg-o"')}</div>`;
+  setTimeout(() => f.appendChild(e), 450);
 }
 // La ligne gagnante : cases teintées, trait qui barre les trois cases (dépasse un peu), et pour l'apprenant ondes et éclats verts
 function victoire(issue, ligne){

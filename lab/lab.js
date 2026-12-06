@@ -11,6 +11,7 @@
    - Lab.playToEnd(p)    : joue l'audio et attend qu'il soit fini (false s'il n'a pas pu être joué)
    - Lab.icon(p, size)   : HTML de l'illustration d'une phrase
    - Lab.duree()         : durée (s) de l'audio en cours, une fois qu'il joue (0 si inconnue)
+   - Lab.musique(nom)    : petite musique de fin de jeu synthétisée : "victoire", "defaite" ou "nul"
    - Lab.tampon(p)       : l'enregistrement du mot décodé (AudioBuffer, Web Audio), ou null
    - Lab.morceau(b,t0,t1): joue un morceau de cet enregistrement (de t0 à t1 s), avec de petits fondus
    - Lab.ding()          : son de victoire commun (petit carillon do-mi-sol, choisi par Julien), à jouer quand la carte scintille */
@@ -161,6 +162,49 @@ const Lab = (() => {
     }
     try{ dingEl.currentTime = 0; dingEl.play()?.catch?.(() => {}); }catch(e){}
   }
+  // Petites musiques de fin de jeu (synthétisées, aucun fichier) : « victoire » (fanfare qui monte), « defaite » (wah-wah
+  // doux, un peu comique, jamais méchant), « nul » (petit air en balancier). Même contexte Web Audio que le carillon
+  // (débloqué au premier toucher, mode « lecture »). Renvoie la durée en secondes (0 si le son n'a pas pu partir).
+  function musique(nom){
+    const c = ctxOk(); if(!c) return 0;
+    if(c.state !== "running") c.resume().catch(() => {});
+    const t0 = c.currentTime + .05, sortie = c.createGain(), filtre = c.createBiquadFilter();
+    filtre.type = "lowpass"; filtre.frequency.value = 3800; sortie.gain.value = .32;
+    sortie.connect(filtre); filtre.connect(c.destination);
+    const f = n => 440 * Math.pow(2, (n - 69) / 12);   // numéro MIDI → fréquence
+    // une note : deux oscillateurs (timbre doux), attaque courte, extinction ; glisse = vers une autre note
+    function note(n, t, d, o = {}){
+      const g = c.createGain(), v = o.vol ?? .5, a = t0 + t;
+      g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(v, a + .015);
+      g.gain.setValueAtTime(v * .8, a + d * .6); g.gain.exponentialRampToValueAtTime(.001, a + d);
+      g.connect(sortie);
+      [[o.type || "triangle", 1, 1], ["sine", 2, .25]].forEach(([type, mul, amp]) => {
+        const os = c.createOscillator(), ga = c.createGain(); os.type = type; ga.gain.value = amp;
+        os.frequency.setValueAtTime(f(n) * mul, a);
+        if(o.glisse != null) os.frequency.linearRampToValueAtTime(f(o.glisse) * mul, a + d * .9);
+        if(o.vibrato){ const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 6; lg.gain.value = f(n) * mul * .02; l.connect(lg); lg.connect(os.frequency); l.start(a + d * .3); l.stop(a + d); }
+        os.connect(ga); ga.connect(g); os.start(a); os.stop(a + d + .05);
+      });
+    }
+    let duree = 0;
+    if(nom === "victoire"){
+      [72, 76, 79, 84].forEach((n, i) => note(n, i * .1, .32, { vol: .45 }));        // do mi sol do, qui montent
+      [72, 76, 79, 84].forEach(n => note(n, .46, 1.3, { vol: .28 }));                // l'accord tenu
+      [88, 91, 96].forEach((n, i) => note(n, .55 + i * .12, .5, { type: "sine", vol: .18 }));   // étincelles
+      note(48, .46, 1.1, { type: "sine", vol: .4 });                                 // la basse
+      duree = 1.9;
+    } else if(nom === "defaite"){
+      [[67, .0, .38], [66, .42, .38], [65, .84, .38]].forEach(([n, t, d]) => note(n, t, d, { type: "sawtooth", vol: .22 }));
+      note(64, 1.26, 1.0, { type: "sawtooth", vol: .22, vibrato: true, glisse: 63 }); // le « wah » final qui tremble
+      duree = 2.3;
+    } else {   // nul
+      [[76, 0], [72, .2], [76, .4], [72, .6]].forEach(([n, t]) => note(n, t, .22, { vol: .38 }));   // balancier
+      [72, 77, 81].forEach(n => note(n, .86, .9, { vol: .24 }));                     // accord suspendu, pas résolu
+      note(53, .86, .8, { type: "sine", vol: .3 });
+      duree = 1.8;
+    }
+    return c.state === "running" ? duree : 0;
+  }
   const isUnlocked = () => relais() ? relais().unlocked() : WA ? !!ctx && ctx.state === "running" : unlocked;
   const duree = () => { const R = relais(); if(R) return R.duree(); const d = WA ? src?.buffer?.duration : player.duration; return isFinite(d) ? d : 0; };
   const stop = () => { const R = relais(); if(R) R.stop(); stopWA(); try{ player.pause(); }catch(e){} };
@@ -207,7 +251,7 @@ const Lab = (() => {
     const z = document.getElementById("zone") || document.querySelector(".wrap, .page");
     if(z) z.innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt=""><h2>✓</h2></div>`;
   }
-  return { load, themes, phrases, voisins, play, stop, duree, ding, tampon, morceau, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK,
+  return { load, themes, phrases, voisins, play, stop, duree, ding, musique, tampon, morceau, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK,
     parcours, renvoyer, enParcours, idDe };
 })();
 window.Lab = Lab;   // visible depuis les activités du parcours (relais audio)
