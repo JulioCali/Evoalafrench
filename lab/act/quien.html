@@ -35,9 +35,8 @@
   .gens{display:flex;gap:16px;max-width:320px;margin:30px auto 0}
   .pers{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px 14px;border-radius:24px;background:#fff;border:2px solid #EEEAFB;transition:transform .15s,opacity .25s,border-color .2s,background .2s;-webkit-tap-highlight-color:transparent}
   .pers:active{transform:scale(.97)}
-  .pers .av{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:44px;line-height:1}
-  .pers[data-i="0"] .av{background:#E4F2FB}
-  .pers[data-i="1"] .av{background:#FBE6F0}
+  .pers .av{width:86px;height:86px;border-radius:50%;display:block;line-height:0}
+  .pers .av svg{display:block}
   .pers b{font-size:18px;color:#3B3550;line-height:1.2;text-align:center}
   .pers.non{animation:non .4s ease-in-out}
   .pers.eteinte{opacity:.3;pointer-events:none}
@@ -60,7 +59,7 @@
   /* fin de série */
   .liste{display:flex;flex-direction:column;gap:8px;margin:12px 0 18px;text-align:left}
   .liste button{display:flex;align-items:center;gap:12px;background:var(--lav2);border-radius:14px;padding:10px 12px;font-size:15px;color:var(--ink);text-align:left}
-  .liste .qui{font-size:24px;flex:none}
+  .liste .qui{flex:none;line-height:0}
   .liste small{display:block;color:var(--gray);font-size:13px}
   .liste .hp{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;flex:none}
   .liste .hp svg{width:16px;height:16px;fill:#4A33B0}
@@ -74,11 +73,12 @@
   <div id="zone"></div>
 </div>
 <script src="../lab.js"></script>
+<script src="../personnages.js"></script>
 <script>
 // ¿Quién lo dice? (Compréhension) — idée validée par Julien le 6 décembre 2026 (« excellent »).
 // Seulement les phrases des cartes à deux personnes : les groupes du guide qui mélangent des phrases du personnel
 // (who: "staff") et des phrases du voyageur (35 groupes, 158 phrases). On entend la phrase (niveau 1 : on la lit aussi ;
-// niveau 2 : son seul) et on touche qui la dit : « Tú » ou la personne du lieu (le camarero, el taxista…).
+// niveau 2 : son seul) et on touche qui la dit : « Yo » (l'apprenant) ou la personne du lieu (le camarero, el taxista…).
 // Bonne réponse : la pointe de la bulle va vers la personne, la traduction apparaît, la bulle scintille, la phrase est
 // prononcée. Erreur : la personne frétille et s'éteint, « Casi… », la phrase est réécoutée ; on réessaie.
 // Résultat : « reussi » sans erreur, sinon « rate », avec le nombre d'essais ; « passe » si la phrase n'est pas sur une
@@ -87,11 +87,11 @@ const Q = new URLSearchParams(location.search);
 const NIV = Q.get("nivel") === "2" ? 2 : 1;
 const ACT = NIV === 2 ? "quien2" : "quien";
 const EN = Q.get("langue") === "en";
-const T = EN ? { titre: "Who says it?", sous: NIV === 2 ? "Listen to the sentence: is it you or the person in front of you (the waiter, the taxi driver…)?" : "A sentence in French: is it you or the person in front of you (the waiter, the taxi driver…)?",
-                 consigne: "Who says it?", tu: "You", oups: "Almost… listen again!", gagne: "Well done!",
+const T = EN ? { titre: "Who says it?", sous: NIV === 2 ? "Listen to the sentence: do I say it, or the person in front of me (the waiter, the taxi driver…)?" : "A sentence in French: do I say it, or the person in front of me (the waiter, the taxi driver…)?",
+                 consigne: "Who says it?", tu: "Me", oups: "Almost… listen again!", gagne: "Well done!",
                  ecouter: "Listen", suivant: "Next", fin: n => `You understood ${n} sentences!`, encore: "Again", empezar: "Start", aucun: "No sentence with two people in this theme: here is a mix." }
-               : { titre: "¿Quién lo dice?", sous: NIV === 2 ? "Escucha la frase: ¿la dices tú o la persona que tienes enfrente (el camarero, el taxista…)?" : "Una frase en francés: ¿la dices tú o la persona que tienes enfrente (el camarero, el taxista…)?",
-                 consigne: "¿Quién lo dice?", tu: "Tú", oups: "Casi… ¡escucha otra vez!", gagne: "¡Muy bien!",
+               : { titre: "¿Quién lo dice?", sous: NIV === 2 ? "Escucha la frase: ¿la digo yo o la persona que tengo enfrente (el camarero, el taxista…)?" : "Una frase en francés: ¿la digo yo o la persona que tengo enfrente (el camarero, el taxista…)?",
+                 consigne: "¿Quién lo dice?", tu: "Yo", oups: "Casi… ¡escucha otra vez!", gagne: "¡Muy bien!",
                  ecouter: "Escuchar", suivant: "Siguiente", fin: n => `¡Entendiste ${n} frases!`, encore: "Otra vez", empezar: "Empezar", aucun: "Este tema no tiene frases con dos personas: aquí tienes una mezcla." };
 const N = 6;
 const AIDE_MS = 6000;
@@ -102,18 +102,17 @@ const tailleFr = s => s.length <= 18 ? "" : s.length <= 34 ? "m" : "l";
 const cle = p => p.audio ? p.audio[1] : p.fr;
 
 // ---------- La personne du lieu, selon l'onglet du guide (et parfois le groupe) ----------
-const R = (es, en, em) => ({ es, en, em });
+const R = (es, en, id) => ({ es, en, id });
 const ROLES = {
-  "Ropa": R("El vendedor", "The shop assistant", "🛍️"), "Recuerdos": R("El vendedor", "The shop assistant", "🛍️"),
-  "En el avión": R("El agente", "The officer", "🛂"), "En el taxi": R("El taxista", "The taxi driver", "🚕"),
-  "En el tren": R("El empleado", "The clerk", "🎫"), "Salidas": R("El empleado", "The clerk", "🎟️"),
-  "El restaurante": R("El camarero", "The waiter", "🍽️"), "El café": R("El camarero", "The waiter", "☕"),
-  "La panadería": R("La panadera", "The baker", "🥖"), "En el hotel": R("El recepcionista", "The receptionist", "🛎️"),
-  "En el Airbnb": R("El anfitrión", "The host", "🏠"), "En la farmacia": R("El farmacéutico", "The pharmacist", "💊"),
-  "Con el doctor": R("El médico", "The doctor", "🩺")
+  "Ropa": R("El vendedor", "The shop assistant", "vendedor"), "Recuerdos": R("El vendedor", "The shop assistant", "vendedor"),
+  "En el avión": R("El agente", "The officer", "agente"), "En el taxi": R("El taxista", "The taxi driver", "taxista"),
+  "En el tren": R("El empleado", "The clerk", "empleado"), "Salidas": R("El empleado", "The clerk", "empleado"),
+  "El restaurante": R("El camarero", "The waiter", "camarero"), "El café": R("El camarero", "The waiter", "camarero"),
+  "La panadería": R("La panadera", "The baker", "panadera"), "En el hotel": R("La recepcionista", "The receptionist", "recepcionista"),
+  "En el Airbnb": R("El anfitrión", "The host", "anfitrion"), "En la farmacia": R("La farmacéutica", "The pharmacist", "farmaceutico"),
+  "Con el doctor": R("El médico", "The doctor", "medico")
 };
-const ROLE_DEFAUT = R("La otra persona", "The other person", "🧑");
-const TU = { em: "🙋" };
+const ROLE_DEFAUT = R("La otra persona", "The other person", "autre");
 // clé de la phrase → { staff, role, lieu, theme } ; seulement les groupes qui mélangent personnel et voyageur
 let DUO = null;
 function construireDuo(C){
@@ -152,7 +151,7 @@ function nomRole(r){ return EN ? r.en : r.es; }
 function finSerie(){
   segments(); $("cpt").textContent = "";
   $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt="" onerror="this.src='/img/ui/evo.png'"><h2>${T.fin(list.length)}</h2>
-    <div class="liste">${list.map((p, i) => { const d = DUO.get(cle(p)); return `<button data-i="${i}"><span class="qui">${d.staff ? d.role.em : TU.em}</span><span><b>${esc(p.fr)}</b><small>${esc(d.staff ? nomRole(d.role) : T.tu)} · ${esc(tradDe(p))}</small></span><span class="hp">${Lab.SPK}</span></button>`; }).join("")}</div>
+    <div class="liste">${list.map((p, i) => { const d = DUO.get(cle(p)); return `<button data-i="${i}"><span class="qui">${Perso(d.staff ? d.role.id : "yo", 40)}</span><span><b>${esc(p.fr)}</b><small>${esc(d.staff ? nomRole(d.role) : T.tu)} · ${esc(tradDe(p))}</small></span><span class="hp">${Lab.SPK}</span></button>`; }).join("")}</div>
     <button class="btn" id="encore">${T.encore}</button></div>`;
   $("zone").querySelectorAll(".liste button").forEach(b => b.onclick = () => Lab.play(list[+b.dataset.i]));
   $("encore").onclick = start;
@@ -171,8 +170,8 @@ function carte(){
         <p class="tr" id="tr">${esc(tradDe(p))}</p></div>
     </div>
     <div class="gens" id="gens">
-      <button class="pers" data-i="0"><span class="av">${TU.em}</span><b>${T.tu}</b></button>
-      <button class="pers" data-i="1"><span class="av">${info.role.em}</span><b>${esc(nomRole(info.role))}</b></button>
+      <button class="pers" data-i="0"><span class="av">${Perso("yo", 86)}</span><b>${T.tu}</b></button>
+      <button class="pers" data-i="1"><span class="av">${Perso(info.role.id, 86)}</span><b>${esc(nomRole(info.role))}</b></button>
     </div>
     <div class="bas" id="bas"><button class="okb next" id="suivant">${T.suivant}</button></div>`;
   $("son").onclick = () => prononcer(p);
