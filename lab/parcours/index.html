@@ -313,6 +313,9 @@ function construire(C){
       if(/^N[úu]meros$/i.test(nomT)) return;        // les nombres sortent du parcours linéaire (chantier B)
       const tab = { name: nomT, lots: [], mots: [] };
       (t.subs || [t]).forEach((v, u) => v.groups.forEach((g, gi) => {
+        // carte à deux personnes (phrases du personnel et du voyageur mélangées) : pour ¿Quién lo dice?
+        const qui = g.phrases.map(p => p.who === "staff");
+        if(qui.some(Boolean) && !qui.every(Boolean)) g.phrases.forEach(p => { p.duo = true; });
         const ph = g.phrases.filter(p => p.fr && p.es && p.audio && !/…|\.\.\./.test(p.fr));
         const vus = new Set(), uniq = ph.filter(p => { const k = cle(p); if(vus.has(k) || MOTS[k]) return false; vus.add(k); return true; });
         if(!uniq.length) return;
@@ -526,6 +529,8 @@ const ACTIVITES = {
     { id: "imagen", url: "imagen.html", ok: aImage, nom: "Elige la imagen correcta" },
     { id: "correcta", url: "correcta.html", fam: "correcta", ok: deuxLangues, nom: "¿Es la traducción correcta?" },
     { id: "correcta2", url: "correcta.html?nivel=2", fam: "correcta", ok: deuxLangues, nom: "¿Es la traducción correcta? · Solo audio" },
+    { id: "quien", url: "quien.html", fam: "quien", ok: p => okBase(p) && !!p.duo, nom: "¿Quién lo dice?" },
+    { id: "quien2", url: "quien.html?nivel=2", fam: "quien", ok: p => okBase(p) && !!p.duo, nom: "¿Quién lo dice? · Solo audio" },
     { id: "memory", url: "memory.html", fam: "paires", groupe: true, ok: deuxLangues, nom: "Memory" }
   ],
   M: [
