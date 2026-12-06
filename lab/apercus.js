@@ -67,6 +67,12 @@ const Apercu = (() => {
       + r(22, 50, 76, 44, "#EDE9FB", 6) + r(28, 56, 28, 11, W, 3) + ligne(33, 61.5, 18, "#3B3550", 3.5) + r(64, 70, 28, 11, W, 3) + ligne(69, 75.5, 18, V, 3.5)
       + `<path d="M42 72v8m-3-3l3 3 3-3M78 85v6m-3-3l3 3 3-3" stroke="#B3AACB" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
     // une carte avec le mot, une traduction proposée en pointillés, deux boutons Sí (vert) / No (rose)
+    camarero: () => r(10, 6, 76, 18, W, 6, `stroke="#E6E2F0" stroke-width="1.2"`) + ligne(16, 13, 44, "#3B3550", 4) + hp(78, 15, .8)
+      + `<ellipse cx="50" cy="44" rx="30" ry="10" fill="${W}" stroke="#E6E2F0" stroke-width="3"/>` + ligne(36, 42, 28) + r(18, 54, 66, 4, M, 2) + c(96, 52, 9, V)
+      + r(10, 66, 50, 12, OKF, 4) + r(64, 66, 50, 12, RF, 4),
+    camarero2: () => r(10, 6, 76, 18, W, 6, `stroke="#E6E2F0" stroke-width="1.2"`) + hp(20, 15, 1) + ligne(32, 13, 30)
+      + `<ellipse cx="50" cy="44" rx="30" ry="10" fill="${W}" stroke="#E6E2F0" stroke-width="3"/>` + ligne(36, 42, 28) + r(18, 54, 66, 4, M, 2) + c(96, 52, 9, V)
+      + r(10, 66, 50, 12, OKF, 4) + r(64, 66, 50, 12, RF, 4),
     traduccion: () => carte(24, 4, 72, 46) + img(48, 9, 24, 18) + ligne(34, 38, 52, "#3B3550", 5)
       + `<rect x="24" y="56" width="72" height="13" rx="4" fill="#fff" stroke="#C4BAF4" stroke-width="1.5" stroke-dasharray="3 2"/>` + ligne(38, 62.5, 44, T, 3.5)
       + r(24, 76, 34, 14, "#E8F6EC", 4) + r(62, 76, 34, 14, "#FBE6F0", 4) + ligne(36, 83, 10, "#2F8A4A", 4) + ligne(74, 83, 10, "#C24D82", 4),
