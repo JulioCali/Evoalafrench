@@ -16,23 +16,42 @@
   .consigne{margin:10px 0 8px;text-align:center;font-size:15px;font-weight:600;color:var(--violet-dark)}
   /* le plateau */
   .plateau-z{flex:1;min-height:0;display:grid;place-items:center}
-  .plateau{position:relative;width:min(100%,62dvh,400px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;padding:8px;border-radius:24px;background:#E4DEFA}
-  .case{position:relative;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px;gap:3px;overflow:hidden;transition:background .25s,transform .15s;-webkit-tap-highlight-color:transparent}
-  .case:active{transform:scale(.97)}
+  /* la feuille de cahier : petits carreaux, et le morpion tracé à la main par-dessus */
+  .feuille{position:relative;width:min(100%,62dvh,400px);aspect-ratio:1;border-radius:22px;padding:14px;box-sizing:border-box;
+    background-color:#fff;background-image:linear-gradient(rgba(108,79,224,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(108,79,224,.07) 1px,transparent 1px);
+    background-size:20px 20px;background-position:-1px -1px;box-shadow:0 10px 28px rgba(60,40,140,.10)}
+  .traits,.barre{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);pointer-events:none;overflow:visible}
+  .traits path{fill:none;stroke:#4A4360;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320;animation:trace .5s ease-out forwards}
+  .traits path:nth-child(2){animation-delay:.12s}.traits path:nth-child(3){animation-delay:.24s}.traits path:nth-child(4){animation-delay:.36s}
+  @keyframes trace{to{stroke-dashoffset:0}}
+  .plateau{position:relative;width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+  .case{position:relative;border-radius:14px;margin:7px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;gap:3px;overflow:hidden;transition:background .35s,transform .15s;-webkit-tap-highlight-color:transparent}
+  .case:active{transform:scale(.96)}
   .case b{font-size:14px;line-height:1.2;text-align:center;color:#2C2740;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .25s}
   .case span{font-size:11px;line-height:1.2;text-align:center;color:var(--gray);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .25s}
   .n2 .case b{font-size:15px;color:#3B3550;font-weight:600}
-  .case.joue{background:#F4F1FF}
-  .case .pion{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transform:scale(.3)}
+  .case.joue{background:rgba(108,79,224,.08)}
+  .case .pion{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
   .case.yo,.case.evo{pointer-events:none}
-  .case.yo{background:#ECE8FC}.case.evo{background:#FBE6F0}
-  .case.yo b,.case.yo span,.case.evo b,.case.evo span{opacity:.22}
-  .case.yo .pion,.case.evo .pion{opacity:1;transform:scale(1);transition:transform .35s cubic-bezier(.2,1.7,.4,1),opacity .2s}
-  .pion svg{width:58%;height:58%}
-  .case.ligne{animation:ligne 1s ease-in-out 2}
-  .case.ligne.yo{box-shadow:0 0 0 3px var(--violet)}
-  .case.ligne.evo{box-shadow:0 0 0 3px #D9659B}
-  @keyframes ligne{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .case.yo b,.case.yo span,.case.evo b,.case.evo span{opacity:.16}
+  .pion svg{width:62%;height:62%;overflow:visible}
+  /* les pions se dessinent au trait, comme au stylo */
+  .pion path,.pion circle{stroke-dasharray:60;stroke-dashoffset:60;animation:trace .32s ease-out forwards}
+  .pion path:nth-child(2){animation-delay:.2s}
+  .pion circle{stroke-dasharray:50;stroke-dashoffset:50;animation-duration:.45s}
+  /* victoire : cases teintées de vert transparent, trait vert qui barre la ligne, ondes vertes */
+  .case.ligne.yo{background:rgba(61,190,126,.20);animation:pouls 1s ease-in-out .35s 2}
+  .case.ligne.evo{background:rgba(217,101,155,.14)}
+  @keyframes pouls{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .barre line{stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:trace .55s cubic-bezier(.5,0,.3,1) forwards}
+  .barre .yo{stroke:rgba(61,190,126,.55);stroke-width:16}
+  .barre .evo{stroke:rgba(217,101,155,.5);stroke-width:12}
+  .feuille.gagne{animation:lueur 1.6s ease-out}
+  @keyframes lueur{0%{box-shadow:0 10px 28px rgba(60,40,140,.10),0 0 0 0 rgba(61,190,126,.45)}40%{box-shadow:0 10px 28px rgba(60,40,140,.10),0 0 0 18px rgba(61,190,126,.18)}100%{box-shadow:0 10px 28px rgba(60,40,140,.10),0 0 0 34px rgba(61,190,126,0)}}
+  .onde{position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;margin:-20% 0 0 -20%;border-radius:50%;background:radial-gradient(circle,rgba(61,190,126,.32) 0,rgba(61,190,126,.12) 55%,rgba(61,190,126,0) 70%);pointer-events:none;animation:onde-v 1.5s ease-out forwards;opacity:0}
+  @keyframes onde-v{0%{transform:scale(.3);opacity:0}20%{opacity:1}100%{transform:scale(3.2);opacity:0}}
+  .eclat{position:absolute;width:10px;height:10px;border-radius:3px;pointer-events:none;opacity:0;animation:eclat 1.3s ease-out forwards}
+  @keyframes eclat{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(1)}}
   .case.vise{animation:vise .5s ease-in-out}
   @keyframes vise{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}
   /* le micro, en bas (comme dans Memory parlante) */
@@ -76,7 +95,7 @@
     <span class="marque-sc"><span class="x">✕</span><span id="sc-yo">0</span> · <span id="sc-evo">0</span><svg class="o" viewBox="0 0 24 24" fill="none" stroke="#D9659B" stroke-width="3.6"><circle cx="12" cy="12" r="7.5"/></svg></span>
     <a class="tag" href="../grille.html?act=Tres%20en%20raya" style="text-decoration:none">📋</a></div>
   <p class="consigne" id="consigne">Di la frase de una casilla para ponerle tu ✕</p>
-  <div class="plateau-z"><div class="plateau" id="plateau"></div></div>
+  <div class="plateau-z"><div class="feuille" id="feuille"><svg class="traits" id="traits" viewBox="0 0 300 300" preserveAspectRatio="none"></svg><div class="plateau" id="plateau"></div><svg class="barre" id="barre" viewBox="0 0 300 300" preserveAspectRatio="none"></svg></div></div>
   <div class="bas"><div class="bulle" id="bulle"><p id="b-t">TU TURNO</p><div id="b-x">Toca el micro y di una frase</div></div>
     <button class="mic" id="mic" data-etat="pret" aria-label="Micrófono"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></button></div>
   <button class="sansmic" id="sansmic" style="display:none">No tengo micrófono</button>
@@ -102,8 +121,11 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const tradDe = p => p.trad ?? p.es;
 const LIGNES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-const O = '<svg viewBox="0 0 24 24" fill="none" stroke="#D9659B" stroke-width="3.4"><circle cx="12" cy="12" r="7.5"/></svg>';
-const X = '<svg viewBox="0 0 24 24" fill="none" stroke="#6C4FE0" stroke-width="3.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const O = '<svg viewBox="0 0 24 24" fill="none" stroke="#D9659B" stroke-width="2.8" stroke-linecap="round"><circle cx="12" cy="12" r="7.5" transform="rotate(-80 12 12)"/></svg>';
+const X = '<svg viewBox="0 0 24 24" fill="none" stroke="#6C4FE0" stroke-width="3" stroke-linecap="round"><path d="M5.5 5.2C9 8.6 15 15 18.6 18.8"/><path d="M18.4 5.4C14.6 9 9.2 14.6 5.4 18.6"/></svg>';
+// Les quatre traits du morpion, légèrement irréguliers (tracés à la main)
+const TRAITS = '<path d="M101 6C99 80 102 200 99 294"/><path d="M200 8C202 90 198 210 201 293"/><path d="M6 99C90 102 210 97 294 101"/><path d="M7 201C100 198 200 203 293 199"/>';
+const CENTRE = i => [50 + (i % 3) * 100, 50 + Math.floor(i / 3) * 100];
 const PTS = { phrase: 10, gagne: 20, nul: 10 };
 let theme = "", mots = [], lotIds = new Set(), cases = [], tour = "yo", finie = true, scYo = 0, scEvo = 0, t0 = 0, dites = new Set(), bloque = false;
 
@@ -166,6 +188,8 @@ function neuf(base){
 // ---------- Une partie ----------
 function plateau(){
   $("plateau").className = "plateau" + (NIV === 2 ? " n2" : "");
+  $("traits").innerHTML = TRAITS; $("barre").innerHTML = ""; $("feuille").classList.remove("gagne");
+  $("feuille").querySelectorAll(".onde,.eclat").forEach(e => e.remove());
   $("plateau").innerHTML = cases.map((c, i) => `<button class="case" data-i="${i}">
       ${NIV === 1 ? `<b>${esc(c.p.fr)}</b><span>${esc(tradDe(c.p))}</span>` : `<b>${esc(tradDe(c.p))}</b>`}
       <i class="pion"></i></button>`).join("");
@@ -237,9 +261,27 @@ function finir(issue, ligne){
   finie = true; bloque = true; $("mic").disabled = true; arreter();
   if(issue === "yo") scYo++; else if(issue === "evo") scEvo++;
   maj();
-  if(ligne) ligne.forEach(i => $("plateau").children[i].classList.add("ligne"));
+  if(ligne) victoire(issue, ligne);
   bulle(issue === "yo" ? "ok" : issue === "evo" ? "evo" : "", issue === "yo" ? "¡TRES EN RAYA!" : issue === "evo" ? "EVO GANÓ" : "EMPATE", "");
-  setTimeout(() => ecranFin(issue), ligne ? 1600 : 900);
+  setTimeout(() => ecranFin(issue), ligne ? (issue === "yo" ? 2300 : 1700) : 1000);
+}
+// La ligne gagnante : cases teintées, trait qui barre les trois cases (dépasse un peu), et pour l'apprenant ondes et éclats verts
+function victoire(issue, ligne){
+  ligne.forEach(i => $("plateau").children[i].classList.add("ligne"));
+  const [a, b] = [CENTRE(ligne[0]), CENTRE(ligne[2])], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), e = 34 / L;
+  $("barre").innerHTML = `<line class="${issue}" x1="${a[0] - dx * e}" y1="${a[1] - dy * e}" x2="${b[0] + dx * e}" y2="${b[1] + dy * e}"/>`;
+  if(issue !== "yo") return;
+  const f = $("feuille"); f.classList.add("gagne");
+  [0, 380, 760].forEach(t => setTimeout(() => { const o = document.createElement("div"), m = CENTRE(ligne[1]); o.className = "onde"; o.style.left = `calc(14px + (100% - 28px) * ${m[0] / 300})`; o.style.top = `calc(14px + (100% - 28px) * ${m[1] / 300})`; f.appendChild(o); setTimeout(() => o.remove(), 1600); }, 250 + t));
+  const COUL = ["rgba(61,190,126,.75)", "rgba(61,190,126,.45)", "rgba(140,220,170,.8)", "rgba(255,201,60,.8)"];
+  for(let k = 0; k < 26; k++){
+    const el = document.createElement("span"), c = CENTRE(ligne[k % 3]), an = Math.random() * Math.PI * 2, d = 50 + Math.random() * 90;
+    el.className = "eclat"; el.style.background = COUL[k % COUL.length];
+    el.style.left = `calc(14px + (100% - 28px) * ${c[0] / 300} - 5px)`; el.style.top = `calc(14px + (100% - 28px) * ${c[1] / 300} - 5px)`;
+    el.style.setProperty("--dx", Math.cos(an) * d + "px"); el.style.setProperty("--dy", Math.sin(an) * d + "px");
+    el.style.animationDelay = (.35 + Math.random() * .3) + "s";
+    f.appendChild(el); setTimeout(() => el.remove(), 1900);
+  }
 }
 function points(issue){
   const n = cases.filter(c => c.qui === "yo").length;
