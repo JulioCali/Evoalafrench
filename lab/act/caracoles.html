@@ -380,14 +380,14 @@ function ecranFin(issue){
 // ---------- Micro toujours allumé : reconnaissance continue, relancée toute seule ----------
 // On ne lit que ce qui a été dit APRÈS la dernière phrase reconnue (repère « coupe ») et seulement les derniers mots
 // (une fenêtre courte évite qu'un long bavardage finisse par « contenir » une phrase par hasard).
-let R = null, coupe = { i: 0, len: 0 }, relances = 0, journal = [];
+let R = null, coupe = { i: 0, len: 0 }, relances = 0, journal = [], echecs = 0, debutSession = 0;
 const diag = m => { journal.push(m); if(journal.length > 6) journal.shift(); $("diag").textContent = "🎤 " + journal.join(" · "); };
 const etat = e => { $("mic").dataset.etat = e; };
 function demarrerEcoute(){
   if(!SR) return;
   if(!R){
     R = new SR(); R.lang = "fr-FR"; R.continuous = true; R.interimResults = true; R.maxAlternatives = 1;
-    R.onstart = () => { coupe = { i: 0, len: 0 }; etat("ecoute"); diag("on"); if(!finie) bulle("", "MICRÓFONO ABIERTO", "Di la frase para que tu caracol avance"); };
+    R.onstart = () => { debutSession = Date.now(); coupe = { i: 0, len: 0 }; etat("ecoute"); diag("on"); if(!finie) bulle("", "MICRÓFONO ABIERTO", "Di la frase para que tu caracol avance"); };
     R.onspeechstart = () => etat("voix");
     R.onresult = e => {
       const res = e.results, morceaux = [];
@@ -405,10 +405,19 @@ function demarrerEcoute(){
     R.onerror = e => {
       diag("err " + e.error);
       if(e.error === "not-allowed" || e.error === "service-not-allowed"){ pause("Permite el micrófono y el dictado"); }
+      // le micro est pris ailleurs (une autre page, un autre onglet, un appel…) : on le dit, au lieu de faire semblant d'écouter
+      if(e.error === "audio-capture"){ pause("El micrófono está ocupado. Cierra las otras pestañas o apps que lo usan y toca para seguir"); }
     };
-    R.onend = () => { diag("fin"); etat("pret"); if(!finie && !enPause) relancer(); };
+    R.onend = () => {
+      diag("fin"); etat("pret");
+      if(finie || enPause) return;
+      // des fins à répétition, très rapides et sans rien entendre = le micro ne marche plus : pause plutôt qu'une boucle
+      const t = Date.now(); echecs = (t - debutSession < 1200) ? echecs + 1 : 0;
+      if(echecs >= 3) return pause("El micrófono no responde. Toca para seguir (o vuelve a cargar la página)");
+      relancer();
+    };
   }
-  enPause = false;
+  enPause = false; echecs = 0;
   try{ R.start(); }catch(e){ diag("deja"); }
 }
 // la reconnaissance s'est arrêtée toute seule (silence, limite du téléphone) : on la relance aussitôt
@@ -420,6 +429,7 @@ function arreterEcoute(){ enPause = true; try{ R && R.stop(); }catch(e){} etat("
 // pause : la course s'arrête, on attend un toucher pour rouvrir le micro (un geste est parfois exigé par l'iPhone)
 function pause(msg){
   if(finie) return;
+  if(enPause && $("pause")){ $("b-x").textContent = msg; return; }   // déjà en pause : on met juste le message à jour
   enPause = true;
   bulle("alerte", "EN PAUSA", msg);
   const d = document.createElement("div"); d.className = "pause"; d.id = "pause";
@@ -450,6 +460,7 @@ $("sansmic").onclick = () => {
   if(Lab.enParcours){ const ids = lotIds.size ? [...lotIds] : mots.map(p => Lab.idDe(p)); return Lab.renvoyer(ACT, ids.map(id => ({ id, resultat: "passe" }))); }
   accueil();
 };
+addEventListener("pageshow", e => { if(e.persisted && !finie && !enPause) pause("Pausa"); });
 const PARC = Lab.parcours(ACT, d => {
   const lot = (d.lot?.length ? d.lot : [d.mot]).filter(Boolean);
   lotIds = new Set(lot.map(p => Lab.idDe(p)));

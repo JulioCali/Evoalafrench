@@ -15,6 +15,22 @@
    - Lab.tampon(p)       : l'enregistrement du mot décodé (AudioBuffer, Web Audio), ou null
    - Lab.morceau(b,t0,t1): joue un morceau de cet enregistrement (de t0 à t1 s), avec de petits fondus
    - Lab.ding()          : son de victoire commun (petit carillon do-mi-sol, choisi par Julien), à jouer quand la carte scintille */
+// Micro : chaque reconnaissance vocale créée par une activité est suivie, et coupée net quand on quitte la page ou
+// qu'elle passe en arrière-plan. Sinon Safari (iPhone) garde la page quittée en mémoire AVEC le micro ouvert, et la
+// page suivante reçoit l'erreur « audio-capture » : plus aucun micro après quelques activités (bug vu par Julien, 7 déc.).
+(() => {
+  const SR0 = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR0) return;
+  const toutes = new Set();
+  function SRSuivie(){ const r = new SR0(); toutes.add(r); return r; }
+  SRSuivie.prototype = SR0.prototype;
+  window.SpeechRecognition = window.webkitSpeechRecognition = SRSuivie;
+  const couper = () => toutes.forEach(r => { try{ r.onend = null; r.onerror = null; r.abort(); }catch(e){} });
+  window.__couperMicros = couper;
+  addEventListener("pagehide", couper);
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") couper(); });
+})();
+
 const Lab = (() => {
   let C = null;
   const bundles = {}, urls = {};
@@ -72,7 +88,9 @@ const Lab = (() => {
   // vocale rend le micro sourd jusqu'au rechargement de la page. Web Audio ne touche pas au micro.
   let WA = false, ctx = null, src = null; const bufs = {};
   function webAudio(){ WA = true; }
-  function ctxOk(){ if(!ctx){ const C = window.AudioContext || window.webkitAudioContext; if(C) ctx = new C(); } return ctx; }
+  function ctxOk(){ if(!ctx || ctx.state === "closed"){ const C = window.AudioContext || window.webkitAudioContext; if(C) ctx = new C(); } return ctx; }
+  // en quittant la page : on rend le son au téléphone (sinon les contextes s'accumulent dans les pages gardées en mémoire)
+  addEventListener("pagehide", () => { try{ player.pause(); player.removeAttribute("src"); }catch(e){} try{ ctx && ctx.close(); }catch(e){} ctx = null; for(const k in bufs) delete bufs[k]; });
   function unlockWA(){ const c = ctxOk(); if(!c) return; if(c.state !== "running") c.resume().catch(() => {});
     try{ const b = c.createBuffer(1, 1, 22050), s0 = c.createBufferSource(); s0.buffer = b; s0.connect(c.destination); s0.start(0); }catch(e){} }
   ["touchend", "click"].forEach(ev => document.addEventListener(ev, () => { if(WA) unlockWA(); }, true));

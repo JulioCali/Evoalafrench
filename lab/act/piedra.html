@@ -418,7 +418,7 @@ function reco(){
     if(!enCours) return; diag("error: " + e.error);
     if(e.error === "no-speech" || e.error === "aborted") return;
     fini = true; arreter();
-    bulle("alerte", "MICRÓFONO", e.error === "not-allowed" || e.error === "service-not-allowed" ? "Permite el micrófono y el dictado" : "No respondió, inténtalo otra vez");
+    bulle("alerte", "MICRÓFONO", e.error === "not-allowed" || e.error === "service-not-allowed" ? "Permite el micrófono y el dictado" : e.error === "audio-capture" ? "El micrófono está ocupado: cierra las otras pestañas o vuelve a cargar la página" : "No respondió, inténtalo otra vez");
     $("sansmic").style.display = "block";
   };
   R.onend = () => {
