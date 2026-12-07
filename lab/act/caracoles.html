@@ -418,7 +418,7 @@ function demarrerEcoute(){
     };
   }
   enPause = false; echecs = 0;
-  try{ R.start(); }catch(e){ diag("deja"); }
+  try{ R.start(); }catch(e){ diag("deja " + e.name); if(e.name !== "InvalidStateError") pause("El micrófono no se pudo abrir"); }
 }
 // la reconnaissance s'est arrêtée toute seule (silence, limite du téléphone) : on la relance aussitôt
 function relancer(){
@@ -431,14 +431,25 @@ function pause(msg){
   if(finie) return;
   if(enPause && $("pause")){ $("b-x").textContent = msg; return; }   // déjà en pause : on met juste le message à jour
   enPause = true;
-  bulle("alerte", "EN PAUSA", msg);
+  // on coupe vraiment la reconnaissance (sinon la reprise tombait sur un micro à moitié arrêté et restait muette)
+  if(R){ const r = R; R = null; try{ r.onend = null; r.onerror = null; r.onresult = null; r.abort(); }catch(e){} }
+  etat("pret");
+  bulle("alerte", "EN PAUSA", msg + " · toca el micro para seguir");
   const d = document.createElement("div"); d.className = "pause"; d.id = "pause";
   d.innerHTML = `<button class="btn">🎤 Toca para seguir</button>`;
   $("piste").appendChild(d);
-  d.querySelector("button").onclick = () => { d.remove(); demarrerEcoute(); };
+  d.querySelector("button").onclick = reprendre;
 }
 
-$("mic").onclick = () => { if(finie) return; if(enPause){ $("pause")?.remove(); demarrerEcoute(); } else pause("Pausa"); };
+// Reprise (bouton « Toca para seguir » ou micro) : nouvelle reconnaissance, affichage remis à jour, le jeu repart
+function reprendre(){
+  if(finie) return;
+  $("pause")?.remove();
+  bulle("", "MICRÓFONO ABIERTO", "Di la frase para que tu caracol avance");
+  demarrerEcoute();
+  
+}
+$("mic").onclick = () => { if(finie) return; if(enPause) reprendre(); else pause("Pausa"); };
 
 // ---------- Mode labo ----------
 function accueil(){

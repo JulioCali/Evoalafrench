@@ -421,7 +421,7 @@ function demarrerEcoute(){
     };
   }
   enPause = false; echecs = 0;
-  try{ R.start(); }catch(e){ diag("deja"); }
+  try{ R.start(); }catch(e){ diag("deja " + e.name); if(e.name !== "InvalidStateError") pause("El micrófono no se pudo abrir"); }
 }
 // la reconnaissance s'est arrêtée toute seule (silence, limite du téléphone) : on la relance aussitôt
 function relancer(){
@@ -436,13 +436,24 @@ function pause(msg){
   enPause = true; clearTimeout(hProchaine);
   // les taupes visibles rentrent sans compter : elles ressortiront à la reprise
   trous.forEach(t => { if(t.p){ clearTimeout(t.h); t.el.classList.remove("haut"); rattrapage.push(t.p); t.p = null; } });
-  bulle("alerte", "EN PAUSA", msg);
+  // on coupe vraiment la reconnaissance (sinon la reprise tombait sur un micro à moitié arrêté et restait muette)
+  if(R){ const r = R; R = null; try{ r.onend = null; r.onerror = null; r.onresult = null; r.abort(); }catch(e){} }
+  etat("pret");
+  bulle("alerte", "EN PAUSA", msg + " · toca el micro para seguir");
   const d = document.createElement("div"); d.className = "pause"; d.id = "pause";
   d.innerHTML = `<button class="btn">🎤 Toca para seguir</button>`;
   $("pre").appendChild(d);
-  d.querySelector("button").onclick = () => { d.remove(); demarrerEcoute(); prochaine(); };
+  d.querySelector("button").onclick = reprendre;
 }
-$("mic").onclick = () => { if(finie) return; if(enPause){ $("pause")?.remove(); demarrerEcoute(); prochaine(); } else pause("Pausa"); };
+// Reprise (bouton « Toca para seguir » ou micro) : nouvelle reconnaissance, affichage remis à jour, le jeu repart
+function reprendre(){
+  if(finie) return;
+  $("pause")?.remove();
+  bulle("", "MICRÓFONO ABIERTO", "Di la frase de un topo para darle");
+  demarrerEcoute();
+  prochaine();
+}
+$("mic").onclick = () => { if(finie) return; if(enPause) reprendre(); else pause("Pausa"); };
 
 // ---------- Mode labo ----------
 function accueil(){
