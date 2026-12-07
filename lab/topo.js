@@ -22,9 +22,12 @@ const Topo = (() => {
   const bord = () => `<svg viewBox="0 0 100 40" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
     <path d="M2 20 A48 17 0 0 0 98 20 L98 22 A48 17 0 0 1 2 22Z" fill="#7A5A44"/>
     <path d="M10 22 A40 12 0 0 0 90 22 A48 17 0 0 1 98 20 A48 17 0 0 1 2 20 A48 17 0 0 1 10 22Z" fill="#8C6A52"/></svg>`;
-  // le maillet (en bois, tête violette)
-  const maillet = () => `<svg viewBox="0 0 80 80" width="100%" height="100%" aria-hidden="true">
-    <rect x="36" y="30" width="8" height="46" rx="4" fill="#C9965F" transform="rotate(35 40 40)"/>
-    <g transform="rotate(35 40 40)"><rect x="18" y="12" width="44" height="22" rx="8" fill="#6C4FE0"/><rect x="18" y="12" width="9" height="22" rx="4" fill="#4E35C2"/><rect x="53" y="12" width="9" height="22" rx="4" fill="#4E35C2"/></g></svg>`;
+  // le maillet, dessiné droit : la poignée en bas (c'est là qu'on le tient, et le pivot du coup), la tête en haut
+  const maillet = () => `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+    <rect x="46" y="34" width="8" height="62" rx="4" fill="#C9965F"/>
+    <rect x="45" y="76" width="10" height="20" rx="4" fill="#9C6B3C"/>
+    <rect x="18" y="12" width="64" height="28" rx="9" fill="#6C4FE0"/>
+    <rect x="18" y="12" width="11" height="28" rx="5" fill="#4E35C2"/><rect x="71" y="12" width="11" height="28" rx="5" fill="#4E35C2"/>
+    <rect x="31" y="16" width="38" height="5" rx="2.5" fill="#fff" opacity=".25"/></svg>`;
   return { taupe, trou, bord, maillet };
 })();
