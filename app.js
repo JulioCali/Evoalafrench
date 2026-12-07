@@ -114,7 +114,7 @@ let C, UI, player;
 const CHECKOUT = "";
 const LK = {
   es:{title:"Desbloquea la guía completa",page:n => `Esta página tiene <b>${n} frases</b> con audio y pronunciación.`,
-      all:n => `Con la guía completa: <b>${n} frases</b> en las 8 categorías, el Bonus y la Guía de Paris.`,
+      all:n => `Con la guía completa: <b>${n} frases</b> en las 8 categorías y el Bonus.`,
       buy:"Comprar la guía",soon:"La compra estará disponible muy pronto.",have:"¿Ya la compraste?",login:"Inicia sesión con el correo de tu compra",
       orFree:"o crea tu cuenta gratis",same:e => `Paga con el mismo correo (<b>${e}</b>): tu cuenta se desbloquea sola.`,
       done:"Ya compré",check:"Verificando…",notYet:"Todavía no vemos tu compra. Puede tardar unos minutos. Si pagaste con otro correo, inicia sesión con ese correo.",
@@ -122,7 +122,7 @@ const LK = {
       verDone:"Ya confirmé",verAgain:"Reenviar el correo",verSent:"Correo enviado. Revisa también la carpeta de spam.",verNo:"Tu correo aún no está confirmado.",
       paris:n => `La Guía de Paris tiene <b>${n} lugares</b> con fotos, metro y mapa.`,signupSent:"Te enviamos un correo para confirmar tu dirección."},
   en:{title:"Unlock the full guide",page:n => `This page has <b>${n} phrases</b> with audio and pronunciation.`,
-      all:n => `With the full guide: <b>${n} phrases</b> in all 8 categories, plus the Bonus and the Paris Guide.`,
+      all:n => `With the full guide: <b>${n} phrases</b> in all 8 categories, plus the Bonus.`,
       buy:"Buy the guide",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
       orFree:"or create your free account",same:e => `Pay with the same email (<b>${e}</b>): your account unlocks automatically.`,
       done:"I bought it",check:"Checking…",notYet:"We don't see your purchase yet. It can take a few minutes. If you paid with another email, log in with that one.",
