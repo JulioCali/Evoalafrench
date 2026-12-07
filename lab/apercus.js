@@ -89,6 +89,10 @@ const Apercu = (() => {
     caracoles: () => carte(14, 4, 92, 18) + ligne(30, 13, 60, "#3B3550", 4) + r(6, 28, 108, 26, "#E9DCC6", 6) + r(6, 60, 108, 26, "#E9DCC6", 6) + r(104, 28, 6, 58, "#2C2740", 1)
       + c(40, 40, 8, "#F4A259") + r(30, 46, 26, 5, "#F3D9B1", 2.5) + c(66, 72, 8, "#7B61E8") + r(56, 78, 26, 5, "#F3D9B1", 2.5),
     caracoles2: () => S.caracoles(),
+    conecta: () => { let g = [0, 1, 2, 3, 4, 5].map(i => r(10 + i * 17, 4, 15, 9, W, 3)).join("") + r(8, 16, 104, 72, "#534AB7", 8);
+      const J = { "4-1": "#6C4FE0", "4-2": "#E8709F", "4-3": "#6C4FE0", "3-2": "#6C4FE0", "3-3": "#E8709F", "2-3": "#6C4FE0", "4-4": "#E8709F" };
+      for(let y = 0; y < 5; y++) for(let x = 0; x < 6; x++) g += c(17.5 + x * 17, 23 + y * 13.6, 5.6, J[y + "-" + x] || "#F6F3FF"); return g; },
+    conecta2: () => S.conecta(),
     traduccion: () => carte(24, 4, 72, 46) + img(48, 9, 24, 18) + ligne(34, 38, 52, "#3B3550", 5)
       + `<rect x="24" y="56" width="72" height="13" rx="4" fill="#fff" stroke="#C4BAF4" stroke-width="1.5" stroke-dasharray="3 2"/>` + ligne(38, 62.5, 44, T, 3.5)
       + r(24, 76, 34, 14, "#E8F6EC", 4) + r(62, 76, 34, 14, "#FBE6F0", 4) + ligne(36, 83, 10, "#2F8A4A", 4) + ligne(74, 83, 10, "#C24D82", 4),
