@@ -70,6 +70,7 @@ const TXT = {
       nGuide:"Guía",nBonus:"Bonus",nParis:"Paris",soon:"Esta parte llegará en la próxima versión.",up:"Volver arriba ↑",
       pHead:"¿Qué ver en Paris ?",pSub:"Descubre aquí tus próximas visitas en Paris",city:"Entender la ciudad",mapT:"Mapa de los distritos",mapAlt:"Mapa de los distritos de París",
       move:"Moverse",safety:"Seguridad",hours:"Horarios y cierres",credits:"Créditos de las fotos",src:"Fuente",lic:"Licencia",
+      vis:"Visitado",visQ:"Marcar como visitado",nVis:(a,b)=>`<b>${a}</b> de ${b} visitados`,hideV:"Ocultar visitados",plan:"Mi lista",planAdd:"Añadir a mi lista de visitas",planOn:"Añadido a tu lista de visitas",planOff:"Quitado de tu lista",planT:"Mi lista de visitas",planS:"Los lugares que quieres ver. Marca el círculo cuando los visites.",planE:"Tu lista está vacía. Toca el marcador de un lugar para añadirlo.",allV:"¡Todo visitado! 🎉",
       paid:"De pago",free:"Gratis",metro:"Metro cercano",mline:"Línea de metro",rline:"Línea de RER (tren)",go:"Cómo llegar",crnote:"Toca una foto para ver su autor y su licencia",
       none:"Ninguna frase encontrada.",audioSoon:"🎧 Audio disponible pronto",noPlay:"No se pudo reproducir",noLoad:"No se pudo cargar el contenido.",home:"Inicio",lang:"Idioma",allGuides:"Todas las guías",next:"Página siguiente",pick:"Elige la categoría que quieres estudiar",tuto:"Ver el tutorial",gTitle:"Francés para viajar",gKicker:"Guía de supervivencia",prog:"Tu progreso",pSeen:"Páginas visitadas",pHeard:"Frases escuchadas",pPract:"Frases practicadas",starsL:"estrellas",progHow:"mitad escucha, mitad práctica",cont:"Continúa donde lo dejaste",startAt:"Empieza por aquí",choose:"Elige una categoría",nPh:"frases",swipe:"Desliza",practice:"Practicar",again:"Repetir",lvl:"Nivel",allDone:"¡Completado!",pageWon:"Página completada",pageAgain:"Toca para practicar otra vez",pageNext:"Sigue con el nivel",practicePage:"Practicar esta página",practiceSub:"¡Escuchaste todo! Ayuda a Evo a saltar los muros",more:"Más categorías",found:"frases encontradas",hintB:"Toca la imagen",hint:" para ver cómo se pronuncia la frase.",ok:"Entendido",seePr:"Ver la pronunciación"},
   en:{guide:"FRENCH",guide2:"Survival guide",from:"EN",start:"Start",dep:"DEPARTURE",now:"Now",dest:"DESTINATION",me:"The French me",first:"FIRST CLASS",
@@ -78,6 +79,7 @@ const TXT = {
       nGuide:"Guide",nBonus:"Bonus",nParis:"Paris",soon:"This part is coming in the next version.",up:"Back to top ↑",
       pHead:"What to see in Paris?",pSub:"Discover your next visits in Paris",city:"Understanding the city",mapT:"Map of the districts",mapAlt:"Map of the Paris districts",
       move:"Getting around",safety:"Safety",hours:"Opening hours",credits:"Photo credits",src:"Source",lic:"License",
+      vis:"Visited",visQ:"Mark as visited",nVis:(a,b)=>`<b>${a}</b> of ${b} visited`,hideV:"Hide visited",plan:"My list",planAdd:"Add to my visit list",planOn:"Added to your visit list",planOff:"Removed from your list",planT:"My visit list",planS:"The places you want to see. Tick the circle once you've been.",planE:"Your list is empty. Tap a place's bookmark to add it.",allV:"All visited! 🎉",
       paid:"Paid",free:"Free",metro:"Nearest metro",mline:"Metro line",rline:"RER line (train)",go:"Directions",crnote:"Tap a photo to see its author and license",
       none:"No phrase found.",audioSoon:"🎧 Audio coming soon",noPlay:"Couldn't play the audio",noLoad:"Couldn't load the content.",home:"Home",lang:"Language",allGuides:"All guides",next:"Next page",pick:"Choose the category you want to study",tuto:"See the tutorial",gTitle:"French for travelers",gKicker:"Survival guide",prog:"Your progress",pSeen:"Pages visited",pHeard:"Phrases listened to",pPract:"Phrases practiced",starsL:"stars",progHow:"half listening, half practice",cont:"Pick up where you left off",startAt:"Start here",choose:"Choose a category",nPh:"phrases",swipe:"Swipe",practice:"Practice",again:"Play again",lvl:"Level",allDone:"Completed!",pageWon:"Page completed",pageAgain:"Tap to practice again",pageNext:"Continue with level",practicePage:"Practice this page",practiceSub:"You listened to everything! Help Evo jump the walls",more:"More categories",found:"phrases found",hintB:"Tap the picture",hint:" to see how the phrase is pronounced.",ok:"Got it",seePr:"See the pronunciation"},
   fr:{guide:"GUIDE DE",guide2:"Survie",from:"FR",start:"Commencer",dep:"DÉPART",now:"Maintenant",dest:"DESTINATION",me:"Mon moi espagnol",first:"PREMIÈRE CLASSE",
@@ -85,6 +87,7 @@ const TXT = {
       paris:"Guide de Paris",parisSub:"",bonusT:"Bonus",bonusS:"Contenu supplémentaire",extra:"Contenu supplémentaire",
       nGuide:"Guide",nBonus:"Bonus",nParis:"Paris",soon:"Cette partie arrive dans la prochaine version.",up:"Remonter ↑",
       pHead:"",pSub:"",city:"",mapT:"",mapAlt:"",move:"",safety:"",hours:"",credits:"",src:"Source",lic:"Licence",
+      vis:"Visité",visQ:"Marquer comme visité",nVis:(a,b)=>`<b>${a}</b> sur ${b} visités`,hideV:"Masquer les visités",plan:"Ma liste",planAdd:"Ajouter à ma liste de visites",planOn:"Ajouté à ta liste de visites",planOff:"Retiré de ta liste",planT:"Ma liste de visites",planS:"Les lieux que tu veux voir. Coche le cercle quand tu y es allé.",planE:"Ta liste est vide. Touche le marque-page d'un lieu pour l'ajouter.",allV:"Tout est visité ! 🎉",
       paid:"Payant",free:"Gratuit",metro:"",mline:"",rline:"",go:"Y aller",crnote:"",
       none:"Aucune phrase trouvée.",audioSoon:"🎧 Audio bientôt disponible",noPlay:"Impossible de lire l'audio",noLoad:"Impossible de charger le contenu.",home:"Accueil",lang:"Langue",allGuides:"Accueil",next:"Page suivante",pick:"Choisis la catégorie que tu veux étudier",tuto:"Voir le tutoriel",gTitle:"L'espagnol pour voyager",gKicker:"Guide de survie",prog:"Ta progression",pSeen:"Pages visitées",pHeard:"Phrases écoutées",pPract:"Phrases pratiquées",starsL:"étoiles",progHow:"moitié écoute, moitié pratique",cont:"Reprends où tu t'es arrêté",startAt:"Commence ici",choose:"Choisis une catégorie",nPh:"phrases",swipe:"Fais glisser",practice:"Pratiquer",again:"Rejouer",lvl:"Niveau",allDone:"Terminé !",pageWon:"Page terminée",pageAgain:"Touche pour pratiquer encore",pageNext:"Continue avec le niveau",practicePage:"Pratiquer cette page",practiceSub:"Tu as tout écouté ! Aide Evo à sauter les murs",more:"Plus de catégories",found:"phrases trouvées",hintB:"Touche l'image",hint:" pour voir comment se prononce la phrase.",ok:"Compris",seePr:"Voir la prononciation"}
 };
@@ -310,6 +313,8 @@ function onAuth(u){
       else if(Object.keys(bestStars()).length) syncProgress();
       HEARDC = null;
       if(location.hash === '#guia') route();
+      if(d && d.paris && typeof d.paris === 'object'){ PV.put(d.paris, false); if(/^#p(\d|lista)/.test(location.hash)) route(); }
+      else if(PV.n()) window.EvoAuth.save({ paris: PV.get() });
       if(d && Array.isArray(d.lists)){ lists.put(d.lists, false); refreshHearts(); if(/^#lista/.test(location.hash)) route(); }
       else if(lists.all().length) window.EvoAuth.save({ lists: lists.all() });
       if(d && d.lang && d.lang !== LANG) setLang(d.lang, true);
@@ -592,6 +597,48 @@ function credits(){
       <span>${c.src?`<a href="${esc(c.src)}" target="_blank" rel="noopener">${t("src")}</a>`:""}${c.lic?`<a href="${esc(c.lic)}" target="_blank" rel="noopener">${t("lic")}</a>`:""}</span></div>`).join("")}`).join("")}
     </div><button class="up" data-up>${t("up")}</button>`;
 }
+/* ---------- Guía de Paris : lieux visités et liste de visite ----------
+   Clé = nom du lieu (le même en espagnol et en anglais). Gardé sur le téléphone ("evoala-paris") et dans le compte (champ paris). */
+const PV = {
+  get(){ try{ const x = JSON.parse(localStorage.getItem("evoala-paris")); if(x && typeof x === "object") return { v: Array.isArray(x.v) ? x.v : [], plan: Array.isArray(x.plan) ? x.plan : [] }; }catch(e){} return { v: [], plan: [] }; },
+  put(x, sync = true){ try{ localStorage.setItem("evoala-paris", JSON.stringify(x)); }catch(e){} if(sync) window.EvoAuth?.save({ paris: x }); },
+  has(f, name){ return this.get()[f].includes(name); },
+  toggle(f, name){ const x = this.get(), a = x[f], i = a.indexOf(name); if(i < 0) a.push(name); else a.splice(i, 1); this.put(x); return i < 0; },
+  n(){ const x = this.get(); return x.v.length + x.plan.length; }
+};
+const hideV = { get(){ try{ return localStorage.getItem("evoala-hidev") === "1"; }catch(e){ return false; } }, set(v){ try{ localStorage.setItem("evoala-hidev", v ? "1" : "0"); }catch(e){} } };
+const ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IBM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>';
+function placeHTML(p){
+  const v = PV.has("v", p.name), pl = PV.has("plan", p.name), n = esc(p.name);
+  return `<div class="place${v ? " done" : ""}" data-pl="${n}">
+      <div class="ptop">${p.photo?(p.credit?.src?`<a class="phwrap" href="${esc(p.credit.src)}" target="_blank" rel="noopener">`:`<span class="phwrap">`)+`<img class="photo" loading="lazy" src="${p.photo}" alt="${n}">${p.credit?`<i class="cr">©</i>`:""}`+(p.credit?.src?`</a>`:`</span>`):""}
+        <div class="pinfo"><div class="pnrow"><div class="pname">${n}</div>
+            <button class="vis" data-vis aria-pressed="${v}" aria-label="${t("visQ")}" title="${t("visQ")}">${ICK}</button></div>
+          ${p.station?`<div class="metro"><i class="mlogo">M</i>${esc(p.station)} ${p.lines.map(lineBadge).join("")}</div>`:""}
+          <div class="pdesc">${esc(p.desc)}</div>
+          <div class="pact">${p.maps?`<a class="go" href="${esc(p.maps)}" target="_blank" rel="noopener">📍 ${t("go")}</a>`:""}
+            <button class="plan" data-plan aria-pressed="${pl}" aria-label="${t("planAdd")}" title="${t("planAdd")}">${IBM}</button>
+            <span class="fee ${p.paid?'paid':'free'}">${p.paid?'€':'✓'}</span></div></div></div>
+      </div>`;
+}
+function pvBar(done, total, withHide){
+  const np = PV.get().plan.length;
+  return `<div class="pvbar"><span class="pvn"><i class="vdot">${ICK}</i><span>${t("nVis")(done, total)}</span></span>
+    ${withHide ? `<button class="pvhide" data-hide aria-pressed="${hideV.get()}">${t("hideV")}</button>` : ""}
+    <button class="pvlist" data-go="plista">${IBM}${t("plan")}${np ? ` <b>${np}</b>` : ""}</button></div>`;
+}
+// clics sur les cercles « visité » et les marque-pages ; rerender = redessiner la page (masquage, liste)
+function bindPlaces(rerender){
+  app.querySelectorAll(".place").forEach(el => {
+    const name = el.dataset.pl;
+    el.querySelector("[data-vis]").onclick = () => { const on = PV.toggle("v", name); if(on) toast(t("vis") + " ✓"); rerender(true); };
+    el.querySelector("[data-plan]").onclick = () => { const on = PV.toggle("plan", name); toast(t(on ? "planOn" : "planOff")); rerender(true); };
+  });
+  const h = app.querySelector("[data-hide]"); if(h) h.onclick = () => { hideV.set(!hideV.get()); rerender(true); };
+}
+function keepScroll(fn){ const y = scrollY; fn(); initCats(); scrollTo(0, y); }
+
 function paris(ci, page=0){
   if(ci === 0) return sobre();
   const cat = PARIS_CATS[ci];
@@ -599,28 +646,36 @@ function paris(ci, page=0){
     app.innerHTML = `${parisHead(ci)}${lockPanel(lk("paris")(Object.values(C.parisN).reduce((a, b) => a + b, 0)), PARIS_CATS.slice(1).map(tileLabel))}`;
     return;
   }
-  const all = C.paris.filter(p => p.cat === cat);
+  const inCat = C.paris.filter(p => p.cat === cat), V = new Set(PV.get().v);
+  const all = hideV.get() ? inCat.filter(p => !V.has(p.name)) : inCat;
   const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+  if(page >= pages) page = pages - 1;
   const list = all.slice(page*PER_PAGE, (page+1)*PER_PAGE);
   app.innerHTML = `${parisHead(ci)}
+    ${pvBar(inCat.filter(p => V.has(p.name)).length, inCat.length, true)}
     ${pages>1?`<div class="pager">${Array.from({length:pages},(_,i)=>`<button class="${i===page?'on':''}" data-pp="${i}">${i+1}</button>`).join("")}</div>`:""}
     <div class="legend"><span><i class="fee paid" style="width:18px;height:18px;font-size:10px">€</i>${t("paid")}</span>
       <span><i class="fee free" style="width:18px;height:18px;font-size:10px">✓</i>${t("free")}</span>
       <span><i class="mlogo">M</i>${t("metro")}</span>
       <span>${lineBadge({n:"4",c:"#bd479a"})}${t("mline")}</span>
       ${list.some(p=>p.lines?.some(l=>l.rer))?`<span>${lineBadge({n:"A",c:"#E3051C",rer:true})}${t("rline")}</span>`:""}</div>
-    ${list.length ? list.map(p=>`<div class="place">
-      <div class="ptop">${p.photo?(p.credit?.src?`<a class="phwrap" href="${esc(p.credit.src)}" target="_blank" rel="noopener">`:`<span class="phwrap">`)+`<img class="photo" loading="lazy" src="${p.photo}" alt="${esc(p.name)}">${p.credit?`<i class="cr">©</i>`:""}`+(p.credit?.src?`</a>`:`</span>`):`<div class="photo"></div>`}
-        <div class="pinfo"><div class="pname">${esc(p.name)}</div>
-          ${p.station?`<div class="metro"><i class="mlogo">M</i>${esc(p.station)} ${p.lines.map(lineBadge).join("")}</div>`:""}
-          <div class="pdesc">${esc(p.desc)}</div>
-          <div class="pact">${p.maps?`<a class="go" href="${esc(p.maps)}" target="_blank" rel="noopener">📍 ${t("go")}</a>`:""}
-            <span class="fee ${p.paid?'paid':'free'}">${p.paid?'€':'✓'}</span></div></div></div>
-      </div>`).join("")
-      : `<div class="empty">${t("soon")}</div>`}
+    ${list.length ? list.map(placeHTML).join("") : `<div class="empty">${inCat.length ? t("allV") : t("soon")}</div>`}
     <p class="crnote">${t("crnote")} · <button data-go="creditos">${t("credits")}</button></p>
     <button class="up" data-up>${t("up")}</button>`;
   app.querySelectorAll("[data-pp]").forEach(b => b.onclick = () => { paris(ci, +b.dataset.pp); initCats(); scrollTo(0,0); });
+  bindPlaces(() => keepScroll(() => paris(ci, page)));
+}
+// Ma liste de visites : à voir d'abord, déjà visités ensuite
+function parisPlan(){
+  const X = PV.get(), V = new Set(X.v), byName = new Map(C.paris.map(p => [p.name, p]));
+  const items = X.plan.map(n => byName.get(n)).filter(Boolean);
+  const todo = items.filter(p => !V.has(p.name)), done = items.filter(p => V.has(p.name));
+  app.innerHTML = `${parisHead(-1)}
+    <div class="ptitle plt"><b>${IBM}${t("planT")}</b><small>${t("planS")}</small></div>
+    ${items.length ? pvBar(done.length, items.length, false).replace(/<button class="pvlist"[\s\S]*?<\/button>/, "") : ""}
+    ${items.length ? [...todo, ...done].map(placeHTML).join("") : `<div class="empty">${t("planE")}</div>`}
+    <button class="up" data-up>${t("up")}</button>`;
+  bindPlaces(() => keepScroll(parisPlan));
 }
 
 /* ---------- Recherche ---------- */
@@ -1305,6 +1360,7 @@ function route(){
   else if((m = h.match(/^lista-([\w-]+)$/))){ listPage(m[1]); where = "listas"; }
   else if(!ES_MODE && (m = h.match(/^p(\d+)$/))){ paris(+m[1]); where = "paris"; }
   else if(!ES_MODE && h === "creditos"){ credits(); where = "paris"; }
+  else if(!ES_MODE && h === "plista"){ parisPlan(); where = "paris"; }
   else if(h === "guia" || (ES_MODE && (/^p\d+$/.test(h) || h === "creditos"))) home();   // version espagnole : pas de Guía de Paris
   else if(AUTH_ON && (h === "cuenta" || h === "entrar")){ if(window.EvoAuth && window.EvoAuth.user){ location.hash = ""; return; } account(h === "cuenta" ? "up" : "in"); where = "hub"; }
   else if(AUTH_ON && !onboarded.get() && !(window.EvoAuth && window.EvoAuth.user)){ welcome(); where = "onb"; }
