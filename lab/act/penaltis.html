@@ -383,7 +383,9 @@ async function ecouter(i){
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 // position du centre d'une zone (un peu au-dessus du milieu), par rapport au ballon et au gardien
 function cible(z){
-  const t = $("terrain").getBoundingClientRect(), zr = $("zones").children[z].getBoundingClientRect(), br = $("ballon").getBoundingClientRect(), gr = $("gardien").getBoundingClientRect();
+  const t = $("terrain").getBoundingClientRect(), zr = $("zones").children[z].getBoundingClientRect(), br = $("ballon").getBoundingClientRect(), g = $("gardien");
+  // position du gardien SANS son plongeon en cours (offsetLeft ignore les transformations) : calcul toujours juste
+  const gr = { left: t.left + g.offsetLeft, width: g.offsetWidth };
   const x = zr.left + zr.width * (z % 2 ? .66 : .34), y = zr.top + zr.height * (z < 2 ? .5 : .55);
   return { bx: x - (br.left + br.width / 2), by: y - (br.top + br.height / 2), gx: (x - (gr.left + gr.width / 2)) * .82 };
 }
@@ -398,7 +400,8 @@ function plonger(z){
     g.style.transform = z < 2 ? `translateX(${dx}px) translateY(-44px)` : `translateX(${dx}px) translateY(18px)`;
     return;
   }
-  g.style.transform = z < 2 ? `translateX(${c.gx}px) translateY(-34px) rotate(${d * 30}deg)` : `translateX(${c.gx}px) translateY(14px) rotate(${d * 72}deg)`;
+  // Evo : bien en l'air pour les coins du haut, couché au ras du sol pour ceux du bas (on voit sans hésiter quel coin il couvre)
+  g.style.transform = z < 2 ? `translateX(${c.gx}px) translateY(-62px) rotate(${d * 35}deg)` : `translateX(${c.gx}px) translateY(30px) rotate(${d * 85}deg) scale(.92)`;
 }
 function tirer(z, arrete){
   const b = $("ballon"), c = cible(z);
@@ -427,12 +430,13 @@ async function jouerYo(c){
     if(arrete){ zs[c.z].className = "zone goal-evo"; annonce("¡PARADA!", "rose"); evo("content", pioche(["¡Paradón!", "¡Ja! ¡Te la paré!", "¡Mía!"])); $("gardien").classList.add("content"); }
     else { zs[c.z].className = "zone goal"; $("but").classList.add("filet"); annonce("¡GOOOL!", "vert"); evo("triste", pioche(["¡Oh no…!", "¡Qué golazo!", "¡Uy, no llegué!"])); $("gardien").classList.add("triste"); }
   } else {
-    plonger(c.z);
     const k = Math.floor(Math.random() * 4), arrete = k === c.z;
     $("tireur").classList.add("elan");
-    await attendre(260); if(finie) return;
-    tirer(k, arrete);
-    await attendre(620); if(finie) return;
+    await attendre(300); if(finie) return;
+    tirer(k, arrete);                       // Evo frappe…
+    await attendre(110); if(finie) return;
+    plonger(c.z);                           // …et je plonge : gants et ballon arrivent ensemble dans le coin
+    await attendre(560); if(finie) return;
     tirs.evo.push(!arrete); marcador();
     if(arrete){ zs[k].className = "zone arret"; annonce("¡PARADA!", "vert"); evo("surpris", pioche(["¡Nooo!", "¡Qué parada!", "¡Increíble!"])); }
     else { zs[k].className = "zone goal-evo"; $("but").classList.add("filet"); annonce("¡GOL DE EVO!", "rose"); evo("content", pioche(["¡Gol!", "¡Golazo!", "¡Sí!"])); }
