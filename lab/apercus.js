@@ -84,6 +84,8 @@ const Apercu = (() => {
       + ligne(18, 16, 22) + ligne(50, 16, 22) + ligne(82, 16, 22) + c(60, 40, 9, "#F6C9A0") + r(45, 30, 8, 9, "#B8F05A", 3) + r(67, 30, 8, 9, "#B8F05A", 3)
       + `<circle cx="60" cy="78" r="6" fill="#fff" stroke="#2C2740" stroke-width="1.6"/>`,
     penaltis2: () => S.penaltis(),
+    topos: () => r(0, 0, 120, 92, "#C7EDD2", 0) + [[20, 34], [60, 34], [100, 34], [20, 76], [60, 76], [100, 76]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="15" ry="5" fill="#3B2A22"/>` + (i === 1 || i === 5 ? `<path d="M${x - 9} ${y} C${x - 9} ${y - 18} ${x + 9} ${y - 18} ${x + 9} ${y}Z" fill="#7A6458"/><circle cx="${x}" cy="${y - 8}" r="2.2" fill="#E98AA8"/>` + r(x - 14, y - 30, 28, 8, W, 3) : "")).join(""),
+    topos2: () => S.topos(),
     traduccion: () => carte(24, 4, 72, 46) + img(48, 9, 24, 18) + ligne(34, 38, 52, "#3B3550", 5)
       + `<rect x="24" y="56" width="72" height="13" rx="4" fill="#fff" stroke="#C4BAF4" stroke-width="1.5" stroke-dasharray="3 2"/>` + ligne(38, 62.5, 44, T, 3.5)
       + r(24, 76, 34, 14, "#E8F6EC", 4) + r(62, 76, 34, 14, "#FBE6F0", 4) + ligne(36, 83, 10, "#2F8A4A", 4) + ligne(74, 83, 10, "#C24D82", 4),
