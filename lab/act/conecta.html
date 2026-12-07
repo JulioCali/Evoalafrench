@@ -127,7 +127,7 @@
 
   /* ---- Conecta 4 ---- */
   .marque-sc .p{display:inline-block;width:14px;height:14px;border-radius:50%}
-  .marque-sc .p.yo{background:#6C4FE0}.marque-sc .p.evo{background:#E8709F}
+  .marque-sc .p.yo{background:#FFC93C}.marque-sc .p.evo{background:#E8709F}
   .rival{margin:0 0 6px;min-height:76px}
   .jeu{position:relative;width:min(100%,calc((100dvh - 330px) * 1.02),420px);margin:0 auto}
   /* les étiquettes : une phrase par colonne, les mots ne sont jamais coupés */
@@ -136,7 +136,7 @@
   .et b{width:100%;padding:5px 2px;border-radius:9px;background:#fff;box-shadow:0 2px 8px rgba(60,40,140,.08);font-size:12px;line-height:1.12;text-align:center;color:#26215C;font-weight:700;word-break:keep-all;overflow-wrap:normal;hyphens:none;transition:background .2s,color .2s}
   .n2 .et b{font-weight:600;color:#3B3550}
   .et.joue b{background:#ECE8FC}
-  .et.vise b{background:#6C4FE0;color:#fff}
+  .et.vise b{background:#FFC93C;color:#5A3E00}
   .et.evo b{background:#E8709F;color:#fff}
   .et.pleine b{opacity:.35}
   .et .tr{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:160px;padding:4px 8px;border-radius:8px;background:var(--violet);color:#fff;font-size:12px;line-height:1.2;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -146,7 +146,7 @@
   .grille{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px;border-radius:18px;background:#534AB7}
   .cel{position:relative;aspect-ratio:1;border-radius:50%;background:#F6F3FF;overflow:visible}
   .cel .jt{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
-  .cel .jt.yo{background:#6C4FE0}.cel .jt.evo{background:#E8709F}
+  .cel .jt.yo{background:#FFC93C}.cel .jt.evo{background:#E8709F}
   .cel .jt.tombe{animation:tombe var(--d,.5s) cubic-bezier(.45,0,.9,.6) both}
   @keyframes tombe{0%{transform:translateY(var(--h,-300%))}78%{transform:translateY(0)}88%{transform:translateY(-10%)}100%{transform:translateY(0)}}
   .grille .masque{position:absolute;inset:0;pointer-events:none}
@@ -165,7 +165,7 @@
   @keyframes voile{from{opacity:0}to{opacity:1}}
   .eg-carte{position:relative;display:flex;align-items:center;gap:14px;padding:16px 24px;border-radius:24px;background:#fff;box-shadow:0 12px 30px rgba(60,40,140,.16);animation:eq .45s cubic-bezier(.2,1.6,.4,1) both}
   .eg-carte .p{width:44px;height:44px;border-radius:50%}
-  .eg-carte .p.yo{background:#6C4FE0;animation:vient-g .6s cubic-bezier(.2,1.4,.4,1) .15s both}.eg-carte .p.evo{background:#E8709F;animation:vient-d .6s cubic-bezier(.2,1.4,.4,1) .15s both}
+  .eg-carte .p.yo{background:#FFC93C;animation:vient-g .6s cubic-bezier(.2,1.4,.4,1) .15s both}.eg-carte .p.evo{background:#E8709F;animation:vient-d .6s cubic-bezier(.2,1.4,.4,1) .15s both}
   .eg-carte svg{width:36px;height:36px;animation:eq .4s cubic-bezier(.2,1.8,.4,1) .6s both}
   @keyframes vient-g{from{transform:translateX(-80px);opacity:0}to{transform:none;opacity:1}}
   @keyframes vient-d{from{transform:translateX(80px);opacity:0}to{transform:none;opacity:1}}
@@ -192,7 +192,7 @@
 // Puissance 4 contre Evo, sur 6 colonnes et 5 rangées (choix de Julien : « un bon juste milieu », le vrai jeu en a 7 × 6).
 // Une phrase au-dessus de chaque colonne (6 phrases courtes : jeu de révision plutôt que de lot) ; les mots ne sont
 // jamais coupés (phrases choisies courtes, et le texte rétrécit un peu si besoin). DIRE la phrase d'une colonne y fait
-// tomber mon jeton violet. Evo joue en disant la phrase de sa colonne (on entend le modèle), jeton rose. 4 alignés gagne.
+// tomber mon jeton jaune. Evo joue en disant la phrase de sa colonne (on entend le modèle), jeton rose. 4 alignés gagne.
 // Toucher une étiquette : on entend la phrase et sa traduction s'affiche 3 s. Mêmes animations que Tres en raya.
 // Points : 10 par phrase dite, + 20 si on gagne, + 10 si match nul. ?nivel=2 : les étiquettes montrent la traduction.
 // Résultat (parcours) : par mot, « reussi » s'il a été dit au moins une fois, sinon « vu » ; « passe » sans micro.
@@ -500,7 +500,7 @@ function arreter(){
 // ---------- Mode labo ----------
 function accueil(){
   $("ecran").style.display = "grid";
-  $("ecran").innerHTML = `<div class="card end"><div style="display:flex;justify-content:center;gap:6px;margin:6px 0 10px">${["#6C4FE0", "#E8709F", "#6C4FE0", "#6C4FE0"].map(c => `<span style="width:30px;height:30px;border-radius:50%;background:${c}"></span>`).join("")}</div><h2>Conecta 4${NIV === 2 ? " · 2" : ""}</h2>
+  $("ecran").innerHTML = `<div class="card end"><div style="display:flex;justify-content:center;gap:6px;margin:6px 0 10px">${["#FFC93C", "#E8709F", "#FFC93C", "#FFC93C"].map(c => `<span style="width:30px;height:30px;border-radius:50%;background:${c}"></span>`).join("")}</div><h2>Conecta 4${NIV === 2 ? " · 2" : ""}</h2>
     <p class="muted">Juegas contra Evo. Cada columna tiene una frase: para dejar caer tu ficha, <b>di la frase en voz alta</b>${NIV === 2 ? " (solo ves la traducción)" : ""}. ¡Alinea 4 fichas! Toca una frase para oírla y ver su traducción.<br>¡Ganes o pierdas, sumas puntos!</p>
     <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">Empezar</button></div>`;
   Lab.themeSelect($("theme"), v => { theme = v; }); $("theme").value = theme;
