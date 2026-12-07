@@ -80,8 +80,7 @@ function freeContent(C){
     if(tab.subs){ tab.subs = tab.subs.map((v, u) => FREE.has(`s${si}t${ti}`) || FREE.has(`s${si}t${ti}p${u}`) ? v : lockView(v)); tab.tips = []; }
     else if(!FREE.has(`s${si}t${ti}`)) Object.assign(tab, lockView(tab), { label: tab.label, name: tab.name });
   }));
-  const counts = {}; (C.paris || []).forEach(p => counts[p.cat] = (counts[p.cat] || 0) + 1);
-  C.paris = []; C.parisN = counts;
+  // Guía de Paris : en accès libre pour tout le monde (décision de Julien, 7 décembre 2026)
   return C;
 }
 
