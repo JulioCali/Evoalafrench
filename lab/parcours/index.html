@@ -539,7 +539,8 @@ const ACTIVITES = {
     { id: "escucha", url: "escucha.html", ok: okBase, nom: "Escucha y elige" },
     { id: "audios", url: "audios.html", ok: okBase, nom: "¿Cuál es el audio?" },
     { id: "asocia", url: "asocia.html", fam: "paires", groupe: true, ok: deuxLangues, nom: "Asocia las palabras" },
-    { id: "memoriza", url: "memoriza.html", ok: p => okBase(p) && p.who !== "staff" && !p.staff && nbMots(p.fr) <= 5, nom: "Dilo de memoria" }
+    { id: "memoriza", url: "memoriza.html", fam: "memoire", ok: p => okBase(p) && p.who !== "staff" && !p.staff && nbMots(p.fr) <= 5, nom: "Dilo de memoria" },
+    { id: "frase", url: "frase.html", fam: "memoire", ok: p => okBase(p) && p.who !== "staff" && !p.staff && !/\.\.|[()\/]/.test(p.fr) && nbMots(p.fr) >= 4 && nbMots(p.fr) <= 10, nom: "Frase por partes" }
   ],
   P: [
     { id: "escribe", url: "escribe.html", ok: p => aImage(p) && sansChiffre(p), nom: "Memoriza y escribe" },
