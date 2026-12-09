@@ -177,5 +177,13 @@ const Apercu = (() => {
     }
     return s + r(30, 72, 42, 12, W, 6) + ligne(35, 76.5, 26, T, 3) + c(84, 78, 7, R) + `<rect x="82.4" y="74" width="3.2" height="5.5" rx="1.6" fill="${W}"/>`;
   };
+  // Dilo de memoria : la carte (image, traduction), le mot remplacé par un trou en pointillés « ? », dessous l'anneau du compte
+  // à rebours autour du micro (version 2 : autour d'un cerveau, sans micro)
+  const memoriza = mente => () => carte(26, 4, 68, 56) + img(48, 9, 24, 19) + `<rect x="38" y="32" width="44" height="11" rx="4" fill="#F8F6FE" stroke="${M}" stroke-width="1.2" stroke-dasharray="2.5 2"/>`
+    + `<text x="60" y="40.5" text-anchor="middle" font-size="8" font-weight="700" fill="${V}" font-family="Poppins, sans-serif">?</text>` + ligne(44, 49, 32)
+    + `<circle cx="60" cy="76" r="11" fill="none" stroke="${L}" stroke-width="2.4"/><path d="M60 65a11 11 0 1 1 -10.4 7.4" fill="none" stroke="#7B66D9" stroke-width="2.4" stroke-linecap="round"/>`
+    + (mente ? c(60, 76, 7.5, "#ECE8FC") + `<text x="60" y="79.5" text-anchor="middle" font-size="9">🧠</text>`
+             : c(60, 76, 7.5, V) + `<rect x="58.4" y="71.5" width="3.2" height="5.5" rx="1.6" fill="${W}"/><path d="M56.5 75.8a3.5 3.5 0 0 0 7 0M60 79.3v1.6" stroke="${W}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`);
+  S.memoriza = memoriza(false); S.memoriza2 = memoriza(true);
   return nom => S[nom] ? `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${S[nom]()}</svg>` : "";
 })();

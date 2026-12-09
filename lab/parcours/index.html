@@ -538,7 +538,8 @@ const ACTIVITES = {
     { id: "desliza4", url: "desliza.html?nivel=4", fam: "desliza", ok: okBase, nom: "Desliza · Solo audio" },
     { id: "escucha", url: "escucha.html", ok: okBase, nom: "Escucha y elige" },
     { id: "audios", url: "audios.html", ok: okBase, nom: "¿Cuál es el audio?" },
-    { id: "asocia", url: "asocia.html", fam: "paires", groupe: true, ok: deuxLangues, nom: "Asocia las palabras" }
+    { id: "asocia", url: "asocia.html", fam: "paires", groupe: true, ok: deuxLangues, nom: "Asocia las palabras" },
+    { id: "memoriza", url: "memoriza.html", ok: p => okBase(p) && p.who !== "staff" && !p.staff && nbMots(p.fr) <= 5, nom: "Dilo de memoria" }
   ],
   P: [
     { id: "escribe", url: "escribe.html", ok: p => aImage(p) && sansChiffre(p), nom: "Memoriza y escribe" },
