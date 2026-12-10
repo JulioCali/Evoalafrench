@@ -205,5 +205,9 @@ const Apercu = (() => {
     + `<rect x="44" y="32" width="20" height="9" rx="3" fill="#ECE8FC" stroke="${M}" stroke-width="1.2" stroke-dasharray="2.5 2"/><rect x="68" y="32" width="30" height="9" rx="3" fill="#F8F6FE" stroke="#C9C0F2" stroke-width="1.1" stroke-dasharray="2.5 2"/>`
     + `<text x="92" y="31" font-size="9">🧽</text>` + ligne(40, 49, 40) + r(40, 53, 40, 3, L, 1.5) + r(40, 53, 20, 3, M, 1.5)
     + r(18, 66, 40, 16, W, 6) + ligne(28, 74, 20, "#2C2740", 4) + r(62, 66, 40, 16, W, 6) + ligne(72, 74, 20, "#2C2740", 4);
+  // Reconstruye : la carte avec la ligne de cadres (2 remplis, 1 à remplir), dessous les tuiles mélangées
+  S.reconstruye = () => carte(18, 6, 84, 50) + img(48, 10, 24, 16) + ligne(26, 37, 16, V, 5) + ligne(46, 37, 12, V, 5)
+    + `<rect x="62" y="32" width="14" height="10" rx="3" fill="#ECE8FC" stroke="${M}" stroke-width="1.2" stroke-dasharray="2.5 2"/><rect x="80" y="32" width="14" height="10" rx="3" fill="#FBFAFF" stroke="#E4DEFA" stroke-width="1.1" stroke-dasharray="2.5 2"/>`
+    + ligne(42, 48, 36) + r(20, 64, 24, 14, W, 4) + ligne(25, 71, 14, "#2C2740", 4) + r(48, 68, 24, 14, W, 4) + ligne(53, 75, 14, "#2C2740", 4) + r(76, 63, 24, 14, W, 4) + ligne(81, 70, 14, "#2C2740", 4);
   return nom => S[nom] ? `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${S[nom]()}</svg>` : "";
 })();

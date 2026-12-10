@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lab Evoala"><meta name="theme-color" content="#6C4FE0">
+<title>Reconstruye · Laboratorio Evoala</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+  :root{--m:#7B66D9;--mf:#ECE8FC;--md:#4A33B0}
+  body{overflow-x:hidden}
+  .wrap{padding-bottom:30px}
+  .segs{flex:1;display:flex;gap:4px}
+  .segs i{flex:1;height:10px;border-radius:99px;background:#E4DEFA;transition:background .25s}
+  .segs i.ici{background:#C4BAF4}.segs i.vu{background:var(--m)}
+  .cpt{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
+  /* l'étape est annoncée : c'est maintenant qu'on mémorise */
+  .etape{display:flex;justify-content:center;margin:2px 0 6px}
+  .etape span{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--mf);color:var(--md);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .consigne{margin:4px 0 12px;text-align:center;font-size:18px;font-weight:700;color:var(--md);min-height:27px}
+  .consigne.anim{animation:monte .35s ease-out}
+  /* la carte : image (ou chiffre), le mot français, la traduction */
+  .carte{position:relative;max-width:320px;margin:0 auto;background:#fff;border-radius:24px;padding:20px 18px 18px;text-align:center;box-shadow:0 10px 28px rgba(60,40,140,.10);isolation:isolate}
+  .carte .ic{margin:0 auto 12px}
+  .num{font-size:64px;font-weight:700;color:var(--violet);line-height:1.1;margin:4px 0 10px}
+  .son{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:var(--mf);display:grid;place-items:center}
+  .son svg{width:19px;height:19px;fill:var(--violet)}
+  .son.joue{animation:pulse 1s infinite}
+  .motz{position:relative;min-height:46px;display:grid;place-items:center}
+  .fr{margin:0;font-weight:700;color:#2C2740;font-size:28px;line-height:1.25;transition:filter .5s,opacity .5s,transform .5s}
+  .fr.m{font-size:23px}.fr.l{font-size:19px}
+  .fr.part{filter:blur(10px);opacity:0;transform:scale(.92)}
+  .fr.revient{animation:revient .45s cubic-bezier(.2,1.4,.4,1)}
+  .fr.juste{color:var(--violet)}.fr.vu{color:#C24D82}
+  @keyframes revient{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:none}}
+  .tr{margin-top:8px;font-size:17px;color:var(--gray)}
+  /* anneau de compte à rebours (mémoriser 4 s, retrouver 5 s) */
+  .anneau{position:relative;width:64px;height:64px;margin:0 auto}
+  .anneau svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .anneau circle{fill:none;stroke-width:5}
+  .anneau .f{stroke:#E4DEFA}.anneau .v{stroke:var(--m);stroke-linecap:round;stroke-dasharray:176;stroke-dashoffset:0}
+  .anneau b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:700;color:var(--md)}
+  .bas{max-width:320px;margin:22px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .lien{font-size:14px;font-weight:600;color:#B3AEC4;padding:4px 8px}
+  .lien.v{color:var(--violet)}
+  /* retour */
+  .retour{text-align:center;animation:monte .35s ease-out}
+  .retour h3{margin:0;font-size:22px;font-weight:700}
+  .retour h3.bien{color:#2F8A4A}.retour h3.casi{color:#A8620A}.retour h3.vu{color:var(--md)}
+  .retour p{margin:4px 0 0;font-size:15px;color:var(--gray);line-height:1.45}
+  .bas .okb{margin-top:4px}
+  .etoile{position:absolute;z-index:7;pointer-events:none;opacity:0;animation:etoile 1.1s ease-out forwards}
+  .etoile svg{width:100%;height:100%;fill:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.8))}
+  .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1);box-shadow:0 0 0 3px var(--violet),0 10px 28px rgba(108,79,224,.18)}
+  @keyframes etoile{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}}
+  @keyframes gagne{0%{transform:scale(.96)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  @keyframes non{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 12px rgba(108,79,224,0)}}
+  @keyframes appel{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  @keyframes pense{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  @keyframes onde{from{transform:scale(1);opacity:.45}to{transform:scale(1.7);opacity:0}}
+  @keyframes barre{0%,100%{height:8px}50%{height:32px}}
+  @keyframes monte{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* les morceaux de la phrase : chacun garde sa place (le texte reste en place, invisible, quand il est caché) */
+  .slots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;margin:2px 0 4px;min-height:46px}
+  .sl{position:relative;display:inline-grid;place-items:center;padding:4px 8px;border-radius:12px;border:2px solid transparent;transition:background .3s,border-color .3s,opacity .3s}
+  .sl .t{font-weight:700;color:#2C2740;font-size:var(--fs,24px);line-height:1.25;transition:filter .45s,opacity .45s;white-space:nowrap}
+  .sl .o{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--violet);font-size:20px;opacity:0;transition:opacity .3s;white-space:nowrap}
+  .sl.futur{border:2px dashed #E4DEFA;background:#FBFAFF}.sl.futur .t{opacity:0;filter:blur(8px)}
+  .sl.trou{border:2px dashed #C9C0F2;background:#F8F6FE}.sl.trou .t{opacity:0;filter:blur(10px)}.sl.trou .o{opacity:1}
+  .sl.ici{border-color:var(--m);background:var(--mf)}
+  .sl.fait .t{color:var(--violet)}.sl.vu .t{color:#C24D82}
+  .sl.revient .t{animation:revient .45s cubic-bezier(.2,1.4,.4,1)}
+  .sl.non{animation:non .45s ease-in-out}
+  .sl .o .p{font-size:18px;color:var(--md)}
+  .compte{margin-top:6px;font-size:13px;font-weight:600;color:var(--gray)}
+  /* fin de série */
+  .liste{display:flex;flex-direction:column;gap:8px;margin:12px 0 18px;text-align:left}
+  .liste button{display:flex;align-items:center;gap:12px;background:var(--lav2);border-radius:14px;padding:10px 12px;font-size:15px;color:var(--ink);text-align:left}
+  .liste small{display:block;color:var(--gray);font-size:13px}
+  .liste .mk{flex:none;width:24px;text-align:center;font-weight:700}
+  .liste .hp{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;flex:none}
+  .liste .hp svg{width:16px;height:16px;fill:#4A33B0}
+  body.parcours .top{display:none}
+  body.parcours .wrap{padding-top:10px}
+
+  .sl.trou.ici{border-color:var(--m);background:var(--mf);animation:cible 1.2s ease-in-out infinite}
+  @keyframes cible{0%,100%{box-shadow:0 0 0 0 rgba(123,102,217,.35)}50%{box-shadow:0 0 0 7px rgba(123,102,217,0)}}
+  .sl.vert{border-color:#7CCB93;background:#E3F4E8}.sl.vert .t{color:#2F8A4A}
+
+  /* la ligne de réponse : un cadre par tuile, rempli dans l'ordre */
+  .ligne{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 4px;margin:4px 0 2px;min-height:48px}
+  .ligne .c{min-width:34px;height:42px;padding:0 9px;border-radius:12px;border:2px dashed #E4DEFA;background:#FBFAFF;display:grid;place-items:center;font-weight:700;font-size:var(--fs,22px);color:var(--violet);transition:border-color .2s,background .2s}
+  .ligne .c.ici{border-color:var(--m);background:var(--mf)}
+  .ligne .c.plein{border:2px solid transparent;background:transparent;padding:0 2px;animation:revient .35s cubic-bezier(.2,1.4,.4,1)}
+  .ligne .c.esp{margin-right:4px}
+  .ligne.mot{gap:6px 0}
+  .ligne.mot .c{margin:0 2px}
+  .ligne.mot .c.plein{margin:0;padding:0;min-width:0}
+  .ligne.mot .c.plein.esp{margin-right:.3em}
+  .texte{margin:4px 0 2px;min-height:48px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0}
+  .texte span{font-weight:700;color:#2C2740;font-size:var(--fs,26px);line-height:1.3;display:inline-block}
+  .texte span.esp{margin-right:.3em}
+  .texte .fini{text-align:center;animation:revient .4s cubic-bezier(.2,1.4,.4,1)}
+  /* le plateau de tuiles */
+  .plateau{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;min-height:60px}
+  .tu{min-width:52px;height:52px;padding:0 14px;border-radius:14px;background:#fff;box-shadow:0 4px 0 #DCD4F7;font-size:19px;font-weight:700;color:#2C2740;transition:transform .45s cubic-bezier(.2,1.2,.4,1),opacity .3s,box-shadow .15s}
+  .tu:active{box-shadow:0 1px 0 #DCD4F7}
+  .tu.part{opacity:0;transform:scale(.4)!important;pointer-events:none}
+  .tu.faux{background:#FBE6F0;color:#C24D82;animation:non .45s ease-in-out}
+  .tu.aide{animation:sautille .7s ease-in-out 2}
+  @keyframes sautille{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}70%{transform:translateY(2px)}}
+  .boom{position:absolute;z-index:6;width:10px;height:10px;border-radius:50%;background:var(--m);pointer-events:none;animation:boom .6s ease-out forwards}
+  @keyframes boom{0%{opacity:.9;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../" aria-label="Volver">‹</a><div class="segs" id="segs"></div><span class="cpt" id="cpt"></span><a class="tag" href="../grille.html?act=Reconstruye" style="text-decoration:none">📋</a></div>
+  <div id="zone"></div>
+</div>
+<script src="../lab.js"></script>
+<script>
+// Reconstruye (Mémorisation) — idée validée par Julien, 10 décembre 2026. SANS MICRO (on touche ; écouter est facultatif).
+// Le mot ou la phrase reste affiché 4 s (anneau de compte à rebours, entendu une fois ; « Ya la tengo » abrège), puis il
+// EXPLOSE en tuiles mélangées qui tombent sur le plateau. L'apprenant touche les tuiles dans l'ordre : la bonne vole dans
+// le prochain cadre de la ligne ; une mauvaise frétille (on n'est jamais bloqué ; 6 s sans toucher : la bonne sautille).
+// Phrase (3 unités ou plus) : une tuile par unité (« On / m'a / pris / mon sac »).
+// Mot ou expression courte : une tuile par syllabe écrite (« ba·guet·te »), + 1 TUILE PIÈGE (une syllabe d'un autre mot).
+// À la fin, le mot complet scintille et on l'entend. Résultat : « reussi » sans erreur, sinon « rate ».
+const Q = new URLSearchParams(location.search);
+const ACT = "reconstruye";
+const EN = Q.get("langue") === "en";
+const T = EN ? {
+  titre: "Rebuild it", sous: "Look at the word for 4 seconds… it explodes into pieces! Put them back in order. Watch out for the trap tile.",
+  etape: "Memorization", memo: "Memorize it", tengo: "Got it!", recon: "Rebuild it!", reconMot: "Rebuild the word! (one tile is a trap)",
+  bravo: "You rebuilt it!", bien: "Well done!", conErr: "With a little slip.",
+  suivant: "Next", finS: n => `${n} rebuilt!`, sansP: "without a mistake", encore: "Again", empezar: "Start" }
+ : {
+  titre: "Reconstruye", sous: "Mira la palabra 4 segundos… ¡explota en pedazos! Ponlos en orden. Cuidado con la pieza trampa.",
+  etape: "Memorización", memo: "Memorízala", tengo: "¡Ya la tengo!", recon: "¡Reconstrúyela!", reconMot: "¡Reconstruye la palabra! (una pieza es trampa)",
+  bravo: "¡La reconstruiste!", bien: "¡Bien!", conErr: "Con un pequeño error.",
+  suivant: "Siguiente", finS: n => `¡${n} reconstruidas!`, sansP: "sin error", encore: "Otra vez", empezar: "Empezar" };
+const N = 6, MEMO_MS = 4000, AIDE_MS = 6000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const tradDe = p => p.trad ?? p.es;
+const melange = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
+
+// ---------- Unités de rythme ----------
+// Découpe en unités de rythme : un mot, ou un petit mot collé au suivant (« mon sac », « la gare »)
+const COLLE_AV = new Set("un une le la les l du des de d mon ma mes ton ta tes son sa ses notre votre nos vos leur leurs ce cet cette ces au aux à en par pour sur dans avec sans chez ne n très".split(" "));
+const FIGES = ["s'il vous plaît", "il y a", "est-ce que", "qu'est-ce que", "il n'y a pas", "il y a"];
+const nettoie = w => w.toLowerCase().replace(/[?!.,;:¿¡]/g, "").replace(/’/g, "'");
+function unites(fr){
+  let W = fr.trim().replace(/\s+([?!:;])/g, "$1").split(/\s+/);
+  const out = [];
+  for(let i = 0; i < W.length; i++){
+    const f = FIGES.find(e => { const n = e.split(" ").length; return W.slice(i, i + n).map(nettoie).join(" ") === e; });
+    if(f){ const n = f.split(" ").length; out.push(W.slice(i, i + n).join(" ")); i += n - 1; continue; }
+    let u = W[i];
+    while(i + 1 < W.length && (COLLE_AV.has(nettoie(W[i])) || /^[a-z]['’]$/i.test(W[i])) && !/[,;:]$/.test(W[i])){ i++; u += " " + W[i]; if(!COLLE_AV.has(nettoie(W[i]))) break; }
+    out.push(u);
+  }
+  return out;
+}
+
+
+// ---------- Syllabes écrites ----------
+// Syllabes écrites (approximatives, pour des tuiles) : « baguette » → ba·guet·te, « bonjour » → bon·jour, « merci » → mer·ci
+const VOYS = "aeiouyàâäéèêëîïôöûùüœæ";
+function syllabesMot(m){
+  const s = m, low = m.toLowerCase(), tok = [];   // jetons : {t, v} (v = voyelles)
+  for(let i = 0; i < s.length;){
+    const d = low.slice(i, i + 2);
+    if(VOYS.includes(low[i])){ let j = i; while(j < s.length && VOYS.includes(low[j])) j++; tok.push({ t: s.slice(i, j), v: true }); i = j; continue; }
+    if(["ch","ph","th","gn"].includes(d) || (d === "qu") || (d === "gu" && VOYS.includes(low[i + 2] || "") && "eéèêiy".includes(low[i + 2]))){ tok.push({ t: s.slice(i, i + 2), v: false }); i += 2; continue; }
+    tok.push({ t: s[i], v: false, l: /[a-zçñ]/i.test(s[i]) }); i++;
+  }
+  const out = []; let cur = "", vu = false;
+  for(let i = 0; i < tok.length; i++){
+    const t = tok[i];
+    if(t.v){
+      if(vu){ out.push(cur); cur = ""; }
+      cur += t.t; vu = true;
+      // consonnes jusqu'à la prochaine voyelle
+      let j = i + 1; const cs = []; while(j < tok.length && !tok[j].v){ cs.push(tok[j]); j++; }
+      if(j >= tok.length){ cur += cs.map(c => c.t).join(""); i = j; break; }
+      let garde = 0;   // nombre de consonnes qui restent dans cette syllabe
+      if(cs.length === 2) garde = (/^[bcdfgkptv]$/i.test(cs[0].t) && /^[rl]$/i.test(cs[1].t)) ? 0 : 1;
+      else if(cs.length >= 3) garde = cs.length - 2 + ((/^[rl]$/i.test(cs[cs.length - 1].t) && /^[bcdfgkptv]$/i.test(cs[cs.length - 2].t)) ? 0 : 1);
+      cur += cs.slice(0, garde).map(c => c.t).join("");
+      out.push(cur); cur = cs.slice(garde).map(c => c.t).join(""); vu = false;
+      i = j - 1;
+    } else cur += t.t;
+  }
+  if(cur) { if(vu || !out.length) out.push(cur); else out[out.length - 1] += cur; }
+  // un « e » muet final tout seul (« bon·ne ») reste une syllabe ; une syllabe sans voyelle se colle à la précédente
+  return out.filter(Boolean).reduce((a, x) => { if(a.length && ![...x.toLowerCase()].some(c => VOYS.includes(c))) a[a.length - 1] += x; else a.push(x); return a; }, []);
+}
+// Une expression courte en tuiles-syllabes ; chaque tuile sait si elle termine un mot (pour remettre l'espace)
+function tuilesSyllabes(fr){
+  const out = [];
+  fr.trim().split(/\s+/).forEach(w => {
+    const parts = w.split(/(?<=['’-])/);    // « l'ad·di·tion », « s'il » : l'apostrophe ferme une tuile
+    const sy = parts.flatMap(syllabesMot);
+    const fus = sy.reduce((a, x) => { if(a.length && /['’]$/.test(a[a.length - 1])) a[a.length - 1] += x; else a.push(x); return a; }, []);   // « L'·ad » → « L'ad »
+    fus.forEach((x, i) => out.push({ t: x, fin: i === fus.length - 1 }));
+  });
+  return out;
+}
+
+// Les tuiles d'un mot ou d'une phrase : [{t, fin}] ; mode « phrase » (unités) ou « mot » (syllabes + piège)
+function tuilesDe(p){
+  const u = unites(p.fr);
+  if(u.length >= 3) return { mode: "phrase", tu: u.map(t => ({ t, fin: true })) };
+  return { mode: "mot", tu: tuilesSyllabes(p.fr) };
+}
+const ok = p => {
+  if(!(p && p.fr && tradDe(p) && p.num == null && p.who !== "staff" && !p.staff && !/…|\.\.|[()\/]/.test(p.fr))) return false;
+  const { mode, tu } = tuilesDe(p); return mode === "phrase" ? tu.length <= 8 : tu.length >= 2 && tu.length <= 7;
+};
+const fsDe = (s, mode) => mode === "mot" ? (s.length <= 12 ? "30px" : "24px") : s.length <= 22 ? "22px" : s.length <= 34 ? "19px" : "17px";
+
+let theme = "", list = [], k = 0, resultats = [], voisins = [];
+let tuiles = [], mode = "", bonnes = [], pos = 0, erreurs = 0, phase = "", t0 = 0, hMemo = 0, hCompte = 0, hAide = 0, hSuite = 0;
+
+// ---------- Mode labo ----------
+function accueil(){
+  $("cpt").textContent = ""; $("segs").innerHTML = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>🧱 ${T.titre}</h2>
+    <p class="muted">${T.sous}</p>
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">${T.empezar}</button></div>`;
+  Lab.themeSelect($("theme"), v => { theme = v; });
+  $("theme").value = theme;
+  $("go").onclick = start;
+}
+function start(){
+  let pool = Lab.phrases(theme).filter(ok);
+  if(pool.length < 4) pool = Lab.phrases("").filter(ok);
+  list = melange(pool).slice(0, N); voisins = pool.filter(p => !list.includes(p)); k = 0; resultats = [];
+  carte();
+}
+function segments(){ $("segs").innerHTML = list.map((_, i) => `<i class="${i < k ? "vu" : i === k ? "ici" : ""}"></i>`).join(""); }
+function finSerie(){
+  segments(); $("cpt").textContent = "";
+  const bons = resultats.filter(r => r.resultat === "reussi").length;
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt="" onerror="this.src='/img/ui/evo.png'"><h2>${T.finS(list.length)}</h2>
+    <p class="muted">${bons} / ${list.length} ${T.sansP}</p>
+    <div class="liste">${list.map((p, i) => `<button data-i="${i}"><span class="mk">${resultats[i]?.resultat === "reussi" ? "🧠" : "·"}</span><span><b>${esc(p.fr)}</b><small>${esc(tradDe(p))}</small></span><span class="hp">${Lab.SPK}</span></button>`).join("")}</div>
+    <button class="btn" id="encore">${T.encore}</button></div>`;
+  $("zone").querySelectorAll(".liste button").forEach(b => b.onclick = () => Lab.play(list[+b.dataset.i]));
+  $("encore").onclick = start;
+}
+
+
+
+// ---------- Un mot / une phrase ----------
+function visuel(p){ return p.icon ? Lab.icon(p, 110) : ""; }
+function nettoyer(){ clearTimeout(hMemo); clearInterval(hCompte); clearTimeout(hAide); clearTimeout(hSuite); }
+function consigne(t){ const c = $("consigne"); if(!c) return; c.textContent = t; c.classList.remove("anim"); void c.offsetWidth; c.classList.add("anim"); }
+function piege(p){
+  const deja = new Set(tuiles.map(x => x.t.toLowerCase()));
+  const cands = melange(voisins.filter(v => v.fr !== p.fr)).flatMap(v => tuilesSyllabes(v.fr).map(x => x.t.replace(/['’-]$/, "")))
+    .filter(x => x.length >= 2 && !deja.has(x.toLowerCase()) && /[a-zà-ÿ]/i.test(x));
+  return cands[0] || null;
+}
+function carte(){
+  nettoyer();
+  const p = list[k]; t0 = Date.now(); erreurs = 0; pos = 0;
+  ({ mode, tu: tuiles } = tuilesDe(p));
+  if(!Lab.enParcours || list.length > 1){ segments(); $("cpt").textContent = `${k + 1} / ${list.length}`; }
+  const fs = fsDe(p.fr, mode);
+  $("zone").innerHTML = `<div class="etape"><span>🧱 ${T.etape}</span></div>
+    <p class="consigne" id="consigne"></p>
+    <div class="carte" id="carte" style="--fs:${fs}"><button class="son" id="son" aria-label="Escuchar">${Lab.SPK}</button>
+      ${visuel(p)}
+      <div class="texte" id="texte">${tuiles.map((x, i) => `<span data-i="${i}" class="${x.fin && i < tuiles.length - 1 ? "esp" : ""}">${esc(x.t)}</span>`).join("")}</div>
+      <div class="tr">${esc(tradDe(p))}</div></div>
+    <div class="bas" id="bas"></div>`;
+  $("son").onclick = () => ecouter(p);
+  memoriser(p);
+}
+function vider(el, total, ms){
+  if(!el) return;
+  el.style.transition = "none"; el.style.strokeDashoffset = 0; void el.getBoundingClientRect();
+  el.style.transition = `stroke-dashoffset ${ms}ms linear`; el.style.strokeDashoffset = total;
+}
+// 1. Mémoriser 4 s
+function memoriser(p){
+  phase = "memo"; consigne(T.memo);
+  let reste = MEMO_MS / 1000;
+  $("bas").innerHTML = `<div class="anneau"><svg viewBox="0 0 64 64"><circle class="f" cx="32" cy="32" r="28"/><circle class="v" id="anv" cx="32" cy="32" r="28"/></svg><b id="anb">${reste}</b></div>
+    <button class="lien v" id="tengo">${T.tengo}</button>`;
+  vider($("anv"), 176, MEMO_MS);
+  hCompte = setInterval(() => { reste--; if($("anb")) $("anb").textContent = Math.max(reste, 1); }, 1000);
+  const go = () => { if(phase !== "memo" || list[k] !== p) return; nettoyer(); Lab.stop(); exploser(p); };
+  hMemo = setTimeout(go, MEMO_MS); $("tengo").onclick = go;
+  setTimeout(() => { if(list[k] === p && phase === "memo") ecouter(p); }, 80);
+}
+// 2. L'explosion : chaque tuile part de l'endroit où était son morceau de texte et tombe sur le plateau (mélangé)
+function exploser(p){
+  phase = "jeu";
+  const src = [...$("texte").children].map(s => s.getBoundingClientRect());
+  const c = $("carte"), rc = c.getBoundingClientRect();
+  // petites étincelles depuis le texte
+  src.forEach(r => { for(let n = 0; n < 4; n++){ const e = document.createElement("span"); e.className = "boom"; const a = Math.random() * 6.28;
+    e.style.left = (r.left - rc.left + r.width / 2) + "px"; e.style.top = (r.top - rc.top + r.height / 2) + "px";
+    e.style.setProperty("--dx", Math.cos(a) * 40 + "px"); e.style.setProperty("--dy", Math.sin(a) * 40 + "px"); c.appendChild(e); setTimeout(() => e.remove(), 700); } });
+  // la ligne de réponse prend la place du texte
+  $("texte").outerHTML = `<div class="ligne ${mode}" id="ligne">${tuiles.map((x, i) => `<span class="c ${x.fin && i < tuiles.length - 1 ? "esp" : ""}" data-i="${i}"></span>`).join("")}</div>`;
+  // le plateau : les tuiles mélangées (+ 1 piège pour un mot) ; jamais dans l'ordre de départ
+  bonnes = tuiles.map(x => x.t);
+  let jeu = tuiles.map((x, i) => ({ t: x.t, i }));
+  const pg = mode === "mot" ? piege(p) : null;
+  if(pg) jeu.push({ t: pg, i: -1 });
+  do { jeu = melange(jeu); } while(jeu.length > 1 && jeu.every((x, n) => x.i === n));
+  consigne(mode === "mot" && pg ? T.reconMot : T.recon);
+  $("bas").innerHTML = `<div class="plateau" id="plateau">${jeu.map((x, n) => `<button class="tu" data-n="${n}">${esc(x.t)}</button>`).join("")}</div>`;
+  const btns = [...$("plateau").children];
+  btns.forEach((b, n) => {
+    const d = b.getBoundingClientRect(), s = jeu[n].i >= 0 ? src[jeu[n].i] : src[Math.floor(src.length / 2)];
+    b.style.transition = "none";
+    b.style.transform = `translate(${s.left + s.width / 2 - d.left - d.width / 2}px, ${s.top + s.height / 2 - d.top - d.height / 2}px) rotate(${(Math.random() - .5) * 60}deg) scale(.7)`;
+    b.style.opacity = jeu[n].i >= 0 ? 1 : 0;
+    void b.offsetWidth;
+    b.style.transition = `transform .6s cubic-bezier(.2,1.25,.4,1) ${n * 40}ms, opacity .3s ${n * 40}ms`;
+    b.style.transform = ""; b.style.opacity = 1;
+    b.onclick = () => toucher(p, b, jeu[n]);
+  });
+  marquer(); aide();
+}
+function marquer(){ $("ligne").querySelectorAll(".c").forEach((c, i) => c.classList.toggle("ici", i === pos)); }
+function aide(){
+  clearTimeout(hAide);
+  hAide = setTimeout(() => {
+    if(phase !== "jeu") return;
+    const b = [...$("plateau").children].find(x => !x.classList.contains("part") && !x.disabled && x.textContent === bonnes[pos]);
+    if(b){ b.classList.remove("aide"); void b.offsetWidth; b.classList.add("aide"); }
+  }, AIDE_MS);
+}
+function toucher(p, b, x){
+  if(phase !== "jeu" || list[k] !== p) return;
+  aide();
+  if(x.t === bonnes[pos]){
+    // la tuile vole jusqu'à son cadre
+    const c = $("ligne").querySelector(`.c[data-i="${pos}"]`), rb = b.getBoundingClientRect(), r0 = c.getBoundingClientRect();
+    c.textContent = x.t; c.classList.add("plein"); c.classList.remove("ici");
+    const r1 = c.getBoundingClientRect();
+    c.style.transition = "none"; c.style.transform = `translate(${rb.left + rb.width / 2 - r1.left - r1.width / 2}px, ${rb.top + rb.height / 2 - r1.top - r1.height / 2}px)`;
+    void c.offsetWidth; c.style.transition = "transform .35s cubic-bezier(.2,1.2,.4,1)"; c.style.transform = "";
+    b.classList.add("part"); b.disabled = true;
+    pos++;
+    if(pos >= bonnes.length) return gagne(p);
+    marquer();
+  } else {
+    erreurs++;
+    b.classList.remove("faux"); void b.offsetWidth; b.classList.add("faux");
+    if(x.i === -1){ b.disabled = true; setTimeout(() => b.classList.add("part"), 500); }   // le piège démasqué disparaît
+  }
+}
+function gagne(p){
+  phase = "fin"; clearTimeout(hAide);
+  $("plateau").querySelectorAll(".tu").forEach(b => b.classList.add("part"));
+  setTimeout(() => { if(list[k] !== p) return;
+    // la ligne de tuiles redevient un vrai mot / une vraie phrase, en violet
+    $("ligne").outerHTML = `<div class="texte"><span style="color:var(--violet)" class="fini">${esc(p.fr)}</span></div>`;
+    Lab.ding?.(); briller(); ecouter(p);
+    retour("bien", erreurs ? T.bien : T.bravo, erreurs ? T.conErr : "", erreurs ? "rate" : "reussi"); }, 380);
+}
+function briller(){
+  Lab.ding?.();
+  const c = $("carte"); c.classList.remove("gagne"); void c.offsetWidth; c.classList.add("gagne");
+  const W = c.clientWidth, H = c.clientHeight;
+  for(let i = 0; i < 14; i++){
+    const e = document.createElement("span"); e.className = "etoile"; e.innerHTML = STAR;
+    const a = Math.random() * Math.PI * 2, bord = Math.random() < .5;
+    e.style.left = (bord ? (Math.random() < .5 ? 6 : W - 28) : Math.random() * (W - 22)) + "px";
+    e.style.top = (bord ? Math.random() * (H - 22) : (Math.random() < .5 ? 6 : H - 28)) + "px";
+    e.style.animationDelay = Math.random() * .35 + "s"; e.style.setProperty("--dx", Math.cos(a) * 34 + "px"); e.style.setProperty("--dy", Math.sin(a) * 34 + "px");
+    const t = 14 + Math.random() * 16; e.style.width = e.style.height = t + "px";
+    c.appendChild(e); setTimeout(() => e.remove(), 1700);
+  }
+}
+function retour(type, titre, texte, resultat, note){
+  phase = "fin";
+  const p = list[k];
+  p._res = { id: Lab.idDe(p), resultat, erreurs, duree_ms: Date.now() - t0 };
+  consigne("");
+  $("bas").innerHTML = `<div class="retour"><h3 class="${type}">${titre}</h3>${texte ? `<p>${esc(texte).replace(/\n/g, "<br>")}</p>` : ""}</div>
+    <button class="okb next" id="suivant">${T.suivant}</button>`;
+  $("suivant").onclick = suivant;
+}
+function suivant(){
+  nettoyer(); Lab.stop();
+  const p = list[k]; resultats.push(p._res || { id: Lab.idDe(p), resultat: "rate", essais: 1, duree_ms: Date.now() - t0 });
+  k++;
+  if(k < list.length) return carte();
+  if(Lab.enParcours){
+    if(resultats.length === 1) return Lab.renvoyer(ACT, resultats[0]);
+    return Lab.renvoyer(ACT, resultats.map(r => ({ id: r.id, resultat: r.resultat, essais: r.essais })));
+  }
+  finSerie();
+}
+async function ecouter(p){
+  const b = $("son"); if(b) b.classList.add("joue");
+  await Lab.playToEnd(p);
+  if($("son") === b && b) b.classList.remove("joue");
+}
+
+
+
+// ---------- Mode parcours : reçoit {mot} (ou {lot}) et {voisins} ; ce qui ne convient pas : « passe » ----------
+const PARC = Lab.parcours(ACT, d => {
+  const mots = (d.lot?.length > 1 ? d.lot : [d.mot]).filter(Boolean);
+  const bons = mots.filter(ok);
+  if(!bons.length) return Lab.renvoyer(ACT, { id: Lab.idDe(mots[0] || {}), resultat: "passe" });
+  list = bons; voisins = (d.voisins || []).filter(v => v && v.fr); k = 0; resultats = []; carte();
+});
+if(!PARC) Lab.load().then(accueil);
+</script>
+</body>
+</html>

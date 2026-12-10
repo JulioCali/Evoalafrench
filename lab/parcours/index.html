@@ -543,7 +543,8 @@ const ACTIVITES = {
     { id: "frase", url: "frase.html", fam: "memoire", ok: p => okBase(p) && p.who !== "staff" && !p.staff && !/\.\.|[()\/]/.test(p.fr) && nbMots(p.fr) >= 4 && nbMots(p.fr) <= 10, nom: "Frase por partes" },
     { id: "ritmo", url: "ritmo.html", fam: "memoire", ok: p => okBase(p) && p.who !== "staff" && !p.staff && !/\.\.|[()\/]/.test(p.fr) && nbMots(p.fr) >= 3 && nbMots(p.fr) <= 10, nom: "Palabra a palabra" },
     { id: "espiral", url: "espiral.html", fam: "memoire", groupe: true, ok: p => okBase(p) && p.who !== "staff" && !p.staff && !/\.\.|[()\/]/.test(p.fr) && nbMots(p.fr) <= 4, nom: "La espiral" },
-    { id: "borra", url: "borra.html", fam: "memoire", ok: p => okBase(p) && p.num == null && p.who !== "staff" && !p.staff && !/\.\.|[()\/]/.test(p.fr) && nbMots(p.fr) >= 3 && nbMots(p.fr) <= 10, nom: "La frase que se borra" }
+    { id: "borra", url: "borra.html", fam: "memoire", ok: p => okBase(p) && p.num == null && p.who !== "staff" && !p.staff && !/\.\.|[()\/]/.test(p.fr) && nbMots(p.fr) >= 3 && nbMots(p.fr) <= 10, nom: "La frase que se borra" },
+    { id: "reconstruye", url: "reconstruye.html", fam: "memoire", ok: p => okBase(p) && p.num == null && p.who !== "staff" && !p.staff && !/\.\.|[()\/]/.test(p.fr) && nbMots(p.fr) <= 10, nom: "Reconstruye" }
   ],
   P: [
     { id: "escribe", url: "escribe.html", ok: p => aImage(p) && sansChiffre(p), nom: "Memoriza y escribe" },
