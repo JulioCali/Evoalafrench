@@ -225,6 +225,6 @@ const Apercu = (() => {
     return s;
   };
   const c_ = (x, y, r, f) => c(x, y, r, f);
-  S.asociaSon = asoAud(false); S.asociaTrad = asoAud(false);
+  S.asociaSon = asoAud(true); S.asociaTrad = asoAud(true);
   return nom => S[nom] ? `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${S[nom]()}</svg>` : "";
 })();

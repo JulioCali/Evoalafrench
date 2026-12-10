@@ -43,8 +43,8 @@
 // Un clic à gauche puis un clic à droite (ou l'inverse) : la paire prend une couleur (4 couleurs).
 // Toucher une carte déjà colorée défait sa paire. « Confirmar » s'allume quand les 4 paires sont faites.
 // Deux autres versions (Compréhension, demande de Julien, 10 déc.) — mêmes gestes, mêmes couleurs :
-//   ?mode=son      : les mots en français écrits à gauche, les AUDIOS en français à droite (sans texte ni image) ;
-//   ?mode=sontrad  : la traduction (espagnol / anglais) à gauche, les AUDIOS en français à droite.
+//   ?mode=son      : les AUDIOS en français à gauche (sans texte ni image), les mots en français écrits à droite ;
+//   ?mode=sontrad  : les AUDIOS en français à gauche, la traduction (espagnol / anglais) à droite.
 // Toucher une carte-audio la fait entendre (et la sélectionne).
 const MODE = new URLSearchParams(location.search).get("mode") || "";
 const ACT = MODE === "son" ? "asocia-son" : MODE === "sontrad" ? "asocia-sontrad" : "asocia";
@@ -62,13 +62,14 @@ function next(){
   set = FIXE ? Lab.shuffle(FIXE) : Lab.phrases(theme).filter(okMode).slice(0, PAIRS);
   const right = Lab.shuffle(set.map((p, i) => i));
   pairs = {}; sel = null; checked = false; $("fb").textContent = ""; $("fb").className = "fb";
-  const AUD = (i, n) => `<button class="w aud h${n}" data-side="R" data-i="${i}"><span class="haut">${Lab.SPK}</span><span class="mark"></span></button>`;
+  const AUD = (i, n) => `<button class="w aud h${n}" data-side="L" data-i="${i}"><span class="haut">${Lab.SPK}</span><span class="mark"></span></button>`;
   const TXT = (side, i, t) => `<button class="w" data-side="${side}" data-i="${i}"><span>${t}</span><span class="mark"></span></button>`;
   let left = MODE ? Lab.shuffle(set.map((p, i) => i)) : set.map((p, i) => i);
   // AUCUNE bonne paire sur la même ligne (demande de Julien, 10 déc.) : il faut chercher en diagonale, dans les 3 versions
   { let n = 0; while(left.some((x, k) => x === right[k]) && n++ < 200) right.splice(0, right.length, ...Lab.shuffle(right)); }
-  if(MODE === "son"){ $("L").innerHTML = left.map(i => TXT("L", i, set[i].fr)).join(""); $("R").innerHTML = right.map(AUD).join(""); }
-  else if(MODE === "sontrad"){ $("L").innerHTML = left.map(i => TXT("L", i, set[i].es)).join(""); $("R").innerHTML = right.map(AUD).join(""); }
+  // les audios à GAUCHE dans les deux versions (Julien, 10 déc.) : c'est là qu'on touche en premier
+  if(MODE === "son"){ $("L").innerHTML = left.map(AUD).join(""); $("R").innerHTML = right.map(i => TXT("R", i, set[i].fr)).join(""); }
+  else if(MODE === "sontrad"){ $("L").innerHTML = left.map(AUD).join(""); $("R").innerHTML = right.map(i => TXT("R", i, set[i].es)).join(""); }
   else {
   $("L").innerHTML = set.map((p, i) => `<button class="w" data-side="L" data-i="${i}">${p.audio ? '<span class="spkb">' + Lab.SPK + '</span>' : ""}${Lab.icon(p, 52)}<span>${p.fr}</span><span class="mark"></span></button>`).join("");
   $("R").innerHTML = right.map(i => `<button class="w" data-side="R" data-i="${i}"><span>${set[i].es}</span><span class="mark"></span></button>`).join("");
@@ -118,7 +119,7 @@ const PARC = Lab.parcours(ACT, d => {
   if(!LOT.length) return Lab.renvoyer(ACT, d.lot.map(p => ({ id: Lab.idDe(p), resultat: "passe" })));
   ROUNDS = 1; round = 0; score = 0; bons = new Set(); next();
 });
-if(MODE) $("ttl").textContent = MODE === "son" ? "Une cada palabra con su audio" : "Une cada traducción con su audio";
+if(MODE) $("ttl").textContent = MODE === "son" ? "Une cada audio con su palabra" : "Une cada audio con su traducción";
 if(!PARC) Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; start(); }); start(); });
 </script>
 </body>
