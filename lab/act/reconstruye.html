@@ -92,6 +92,8 @@
   .ligne .c.ici{border-color:var(--m);background:var(--mf)}
   .ligne .c.plein{border:2px solid transparent;background:transparent;padding:0 2px;animation:revient .35s cubic-bezier(.2,1.4,.4,1)}
   .ligne .c.esp{margin-right:4px}
+  .ligne .c.pt{min-width:24px;padding:0 4px}
+  .tu.pt{min-width:44px;padding:0 10px}
   .ligne.mot{gap:6px 0}
   .ligne.mot .c{margin:0 2px}
   .ligne.mot .c.plein{margin:0;padding:0;min-width:0}
@@ -104,7 +106,7 @@
   .plateau{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;min-height:60px}
   .tu{min-width:52px;height:52px;padding:0 14px;border-radius:14px;background:#fff;box-shadow:0 4px 0 #DCD4F7;font-size:19px;font-weight:700;color:#2C2740;transition:transform .45s cubic-bezier(.2,1.2,.4,1),opacity .3s,box-shadow .15s}
   .tu:active{box-shadow:0 1px 0 #DCD4F7}
-  .tu.part{opacity:0;transform:scale(.4)!important;pointer-events:none}
+  .tu.part{opacity:0!important;transform:scale(.4)!important;pointer-events:none}
   .tu.faux{background:#FBE6F0;color:#C24D82;animation:non .45s ease-in-out}
   .tu.aide{animation:sautille .7s ease-in-out 2}
   @keyframes sautille{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}70%{transform:translateY(2px)}}
@@ -123,8 +125,8 @@
 // Le mot ou la phrase reste affiché 4 s (anneau de compte à rebours, entendu une fois ; « Ya la tengo » abrège), puis il
 // EXPLOSE en tuiles mélangées qui tombent sur le plateau. L'apprenant touche les tuiles dans l'ordre : la bonne vole dans
 // le prochain cadre de la ligne ; une mauvaise frétille (on n'est jamais bloqué ; 6 s sans toucher : la bonne sautille).
-// Phrase (3 unités ou plus) : une tuile par unité (« On / m'a / pris / mon sac »).
-// Mot ou expression courte : une tuile par syllabe écrite (« ba·guet·te »), + 1 TUILE PIÈGE (une syllabe d'un autre mot).
+// Plusieurs mots : une tuile par mot, la ponctuation à part (« On / peut / mettre / le / chauffage / ? »).
+// Un mot seul : une tuile par syllabe écrite (« ba·guet·te »). Pas de tuile piège (retirée le 10 déc.).
 // À la fin, le mot complet scintille et on l'entend. Résultat : « reussi » sans erreur, sinon « rate ».
 const Q = new URLSearchParams(location.search);
 const ACT = "reconstruye";
@@ -209,15 +211,30 @@ function tuilesSyllabes(fr){
   return out;
 }
 
-// Les tuiles d'un mot ou d'une phrase : [{t, fin}] ; mode « phrase » (unités) ou « mot » (syllabes + piège)
+// Les tuiles (demande de Julien, 10 déc.) : une phrase ou une expression de plusieurs mots → UNE TUILE PAR MOT, et la
+// ponctuation (? ! , . : ;) en tuile à part (pour que « ? » ne trahisse pas le dernier mot) ; un mot seul → ses syllabes.
+// Plus de tuile piège : après l'explosion sous nos yeux, elle ajoutait de la confusion, pas de la difficulté.
 function tuilesDe(p){
-  const u = unites(p.fr);
-  if(u.length >= 3) return { mode: "phrase", tu: u.map(t => ({ t, fin: true })) };
-  return { mode: "mot", tu: tuilesSyllabes(p.fr) };
+  const mots = p.fr.trim().split(/\s+/);
+  if(mots.length >= 2){
+    const tu = [];
+    mots.forEach(w => {
+      const m = w.match(/^([¿¡]?)(.*?)([?!.,:;…]*)$/);
+      if(m[1]) tu.push({ t: m[1], fin: false, ponct: true });
+      if(m[2]) tu.push({ t: m[2], fin: !m[3] });
+      if(m[3]) tu.push({ t: m[3], fin: true, ponct: true });
+    });
+    return { mode: "phrase", tu };
+  }
+  const m = p.fr.trim().match(/^([¿¡]?)(.*?)([?!.,:;…]*)$/);   // un mot seul : ses syllabes, la ponctuation à part
+  const tu = tuilesSyllabes(m[2]);
+  if(m[1]) tu.unshift({ t: m[1], fin: false, ponct: true });
+  if(m[3]){ tu[tu.length - 1].fin = false; tu.push({ t: m[3], fin: true, ponct: true }); }
+  return { mode: "mot", tu };
 }
 const ok = p => {
   if(!(p && p.fr && tradDe(p) && p.num == null && p.who !== "staff" && !p.staff && !/…|\.\.|[()\/]/.test(p.fr))) return false;
-  const { mode, tu } = tuilesDe(p); return mode === "phrase" ? tu.length <= 8 : tu.length >= 2 && tu.length <= 7;
+  const { mode, tu } = tuilesDe(p); return mode === "phrase" ? tu.length >= 3 && tu.length <= 10 : tu.length >= 2 && tu.length <= 7;
 };
 const fsDe = (s, mode) => mode === "mot" ? (s.length <= 12 ? "30px" : "24px") : s.length <= 22 ? "22px" : s.length <= 34 ? "19px" : "17px";
 
@@ -307,14 +324,13 @@ function exploser(p){
     e.style.left = (r.left - rc.left + r.width / 2) + "px"; e.style.top = (r.top - rc.top + r.height / 2) + "px";
     e.style.setProperty("--dx", Math.cos(a) * 40 + "px"); e.style.setProperty("--dy", Math.sin(a) * 40 + "px"); c.appendChild(e); setTimeout(() => e.remove(), 700); } });
   // la ligne de réponse prend la place du texte
-  $("texte").outerHTML = `<div class="ligne ${mode}" id="ligne">${tuiles.map((x, i) => `<span class="c ${x.fin && i < tuiles.length - 1 ? "esp" : ""}" data-i="${i}"></span>`).join("")}</div>`;
+  $("texte").outerHTML = `<div class="ligne ${mode}" id="ligne">${tuiles.map((x, i) => `<span class="c ${x.fin && i < tuiles.length - 1 ? "esp" : ""} ${x.ponct ? "pt" : ""}" data-i="${i}"></span>`).join("")}</div>`;
   // le plateau : les tuiles mélangées (+ 1 piège pour un mot) ; jamais dans l'ordre de départ
   bonnes = tuiles.map(x => x.t);
   let jeu = tuiles.map((x, i) => ({ t: x.t, i }));
-  const pg = mode === "mot" ? piege(p) : null;
-  if(pg) jeu.push({ t: pg, i: -1 });
+
   do { jeu = melange(jeu); } while(jeu.length > 1 && jeu.every((x, n) => x.i === n));
-  consigne(mode === "mot" && pg ? T.reconMot : T.recon);
+  consigne(T.recon);
   $("bas").innerHTML = `<div class="plateau" id="plateau">${jeu.map((x, n) => `<button class="tu" data-n="${n}">${esc(x.t)}</button>`).join("")}</div>`;
   const btns = [...$("plateau").children];
   btns.forEach((b, n) => {
