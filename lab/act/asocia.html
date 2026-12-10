@@ -53,41 +53,20 @@ let FIXE = null, LOT = [], bons = new Set();   // mode parcours : les 4 paires i
 let theme = "", round = 0, score = 0, set = [], pairs = {}, sel = null, checked = false;   // pairs : index gauche -> { r, c }
 const $ = id => document.getElementById(id);
 const okMode = p => p.es && p.es.trim().toLowerCase() !== p.fr.trim().toLowerCase() && (!MODE || (p.audio && !/…|\.\.\./.test(p.fr)));
-// Versions audio : 4 phrases qui se RESSEMBLENT (demande de Julien, 10 déc. : « éviter que ce soit aussi simple »).
-// Une phrase de départ, puis 3 phrases du même thème, de longueur proche (même nombre de mots à un près,
-// nombre de lettres proche), en préférant celles qui partagent des mots : on ne peut plus deviner à la durée de l'audio.
-const motsDe = p => new Set(p.fr.toLowerCase().replace(/[^a-zà-ÿœç' ]/g, " ").split(/\s+/).filter(m => m.length >= 3));
-function proches(){
-  const pool = Lab.phrases(theme).filter(okMode);
-  for(const depart of pool.slice(0, 12)){
-    const nm = depart.fr.split(/\s+/).length, mots = motsDe(depart);
-    const cand = Lab.voisins(depart, 400, x => okMode(x) && x.es.trim().toLowerCase() !== depart.es.trim().toLowerCase())
-      .map(x => {
-        const d = Math.abs(x.fr.split(/\s+/).length - nm), l = Math.abs(x.fr.length - depart.fr.length) / Math.max(depart.fr.length, 6);
-        const communs = [...motsDe(x)].filter(m => mots.has(m)).length;
-        return { x, d, score: d * 2 + l * 4 - communs * 1.5 + Math.random() * 1.2 };
-      })
-      .filter(c => c.d <= 1).sort((a, b) => a.score - b.score);
-    const choisis = [];
-    for(const c of cand){ if(choisis.length === PAIRS - 1) break; if(!choisis.some(y => y.es === c.x.es || y.fr === c.x.fr)) choisis.push(c.x); }
-    if(choisis.length === PAIRS - 1) return Lab.shuffle([depart, ...choisis]);
-  }
-  return pool.slice(0, PAIRS);
-}
 function start(){ round = 0; score = 0; next(); }
 function next(){
   $("bar").style.width = (round / ROUNDS * 100) + "%";
   if(round >= ROUNDS && PARC){ $("ok").style.display = "none";
     return Lab.renvoyer(ACT, LOT.map(p => ({ id: Lab.idDe(p), resultat: bons.has(Lab.idDe(p)) ? "reussi" : "rate" }))); }
   if(round >= ROUNDS){ $("L").parentElement.outerHTML; document.querySelector(".cols").innerHTML = `<div class="card end" style="grid-column:1/-1"><img src="/img/ui/evo.png" alt=""><h2>${score} / ${ROUNDS * PAIRS}</h2><p class="muted">parejas correctas</p><button class="btn" onclick="location.reload()">Otra vez</button></div>`; $("ok").style.display = "none"; $("fb").textContent = ""; return; }
-  set = FIXE ? Lab.shuffle(FIXE) : MODE ? proches() : Lab.phrases(theme).filter(okMode).slice(0, PAIRS);
+  set = FIXE ? Lab.shuffle(FIXE) : Lab.phrases(theme).filter(okMode).slice(0, PAIRS);
   const right = Lab.shuffle(set.map((p, i) => i));
   pairs = {}; sel = null; checked = false; $("fb").textContent = ""; $("fb").className = "fb";
   const AUD = (i, n) => `<button class="w aud h${n}" data-side="R" data-i="${i}"><span class="haut">${Lab.SPK}</span><span class="mark"></span></button>`;
   const TXT = (side, i, t) => `<button class="w" data-side="${side}" data-i="${i}"><span>${t}</span><span class="mark"></span></button>`;
   let left = MODE ? Lab.shuffle(set.map((p, i) => i)) : set.map((p, i) => i);
-  // jamais deux bonnes paires (ou plus) sur la même ligne : la disposition ne doit rien trahir
-  if(MODE){ let n = 0; while(left.filter((x, k) => x === right[k]).length > 1 && n++ < 50) left = Lab.shuffle(left); }
+  // AUCUNE bonne paire sur la même ligne (demande de Julien, 10 déc.) : il faut chercher en diagonale, dans les 3 versions
+  { let n = 0; while(left.some((x, k) => x === right[k]) && n++ < 200) right.splice(0, right.length, ...Lab.shuffle(right)); }
   if(MODE === "son"){ $("L").innerHTML = left.map(i => TXT("L", i, set[i].fr)).join(""); $("R").innerHTML = right.map(AUD).join(""); }
   else if(MODE === "sontrad"){ $("L").innerHTML = left.map(i => TXT("L", i, set[i].es)).join(""); $("R").innerHTML = right.map(AUD).join(""); }
   else {
