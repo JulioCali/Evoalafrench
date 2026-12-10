@@ -143,6 +143,14 @@ function diag(m){ journal.push(m); const d = $("diag"); if(d) d.textContent = "�
 // sur iPhone, en créer un nouveau ou couper le précédent brutalement empêchait le micro de marcher après le 1er mot.
 let R = null, actif = false, enCours = false;
 let entendu = "", alts = [], fini = true, tSilence = null, tMax = null, tPrep = null, debut = 0, voix = false, relance = 0;
+// Micro NEUF à chaque écoute (bug vu par Julien, 10 déc. : un appui par erreur sur le micro, puis plus rien).
+// Un 2e appui arrivait avant que le micro ait fini de démarrer : il n'était pas arrêté, continuait seul, et l'écoute
+// suivante échouait (micro « déjà démarré ») ou était coupée par les événements de l'ancienne. Maintenant l'ancien
+// objet est coupé net, ses événements sont ignorés, et chaque écoute repart d'un objet tout neuf.
+function neuf(){
+  if(R){ const v = R; v.onstart = v.onaudiostart = v.onspeechstart = v.onresult = v.onerror = v.onend = null; try{ v.abort(); }catch(e){} }
+  R = null; actif = false; return reco();
+}
 function reco(){
   if(R) return R;
   R = new SR(); R.lang = "fr-FR"; R.continuous = false; R.interimResults = true; R.maxAlternatives = 3;  // continuous=true ne marche pas sur iPhone
@@ -193,7 +201,7 @@ function repeter(){
   lancer();
 }
 function lancer(){
-  const r = reco();
+  const r = neuf();
   fini = false; enCours = true; debut = Date.now(); etat("prep"); diag(relance ? "relance" : "start");
   clearTimeout(tPrep); tPrep = setTimeout(ecoute, 1200);        // certains navigateurs ne signalent pas l'ouverture du micro
   clearTimeout(tMax); tMax = setTimeout(() => { diag("8 s"); terminer(); }, 8000);
@@ -202,7 +210,7 @@ function lancer(){
     // encore ouvert (session précédente pas tout à fait finie) : on le ferme et on réessaie une fois
     diag("ocupado");
     try{ r.abort(); }catch(_){}
-    setTimeout(() => { try{ r.start(); }catch(_){ diag("start falló"); fini = true; arreter(); etat("pret", "El micrófono no respondió<small>Toca para intentar otra vez</small>"); } }, 400);
+    setTimeout(() => { try{ neuf().start(); }catch(_){ diag("start falló"); fini = true; arreter(); etat("pret", "El micrófono no respondió<small>Toca para intentar otra vez</small>"); } }, 400);
   }
 }
 // Évaluation mot par mot : chaque mot de la phrase doit avoir été dit, dans l'ordre.
@@ -264,7 +272,7 @@ function terminer(){
 function arreter(){
   clearTimeout(tSilence); clearTimeout(tMax); clearTimeout(tPrep);
   enCours = false;
-  if(R && actif){ try{ R.stop(); }catch(e){} }      // fermeture propre : l'iPhone pourra rouvrir le micro au mot suivant
+  if(R){ try{ R.stop(); }catch(e){} }      // fermeture propre : l'iPhone pourra rouvrir le micro au mot suivant
   etat("pret");
 }
 

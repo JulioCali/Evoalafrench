@@ -388,6 +388,14 @@ function etat(e, msg){
 }
 let R = null, actif = false, enCours = false, auto = false;
 let entendu = "", alts = [], fini = true, tSilence = null, tMax = null, tPrep = null, debut = 0, voix = false, relance = 0;
+// Micro NEUF à chaque écoute (bug vu par Julien, 10 déc. : un appui par erreur sur le micro, puis plus rien).
+// Un 2e appui arrivait avant que le micro ait fini de démarrer : il n'était pas arrêté, continuait seul, et l'écoute
+// suivante échouait (micro « déjà démarré ») ou était coupée par les événements de l'ancienne. Maintenant l'ancien
+// objet est coupé net, ses événements sont ignorés, et chaque écoute repart d'un objet tout neuf.
+function neuf(){
+  if(R){ const v = R; v.onstart = v.onaudiostart = v.onspeechstart = v.onresult = v.onerror = v.onend = null; try{ v.abort(); }catch(e){} }
+  R = null; actif = false; return reco();
+}
 function reco(){
   if(R) return R;
   R = new SR(); R.lang = "fr-FR"; R.continuous = false; R.interimResults = true; R.maxAlternatives = 3;
@@ -432,14 +440,14 @@ function repeter(estAuto){
   lancer();
 }
 function lancer(){
-  const r = reco();
+  const r = neuf();
   fini = false; enCours = true; debut = Date.now(); etat("prep");
   clearTimeout(tPrep); tPrep = setTimeout(ecoute, 1200);
   clearTimeout(tMax); tMax = setTimeout(terminer, 8000);
   try{ r.start(); }
   catch(e){
     try{ r.abort(); }catch(_){}
-    setTimeout(() => { try{ r.start(); }catch(_){ fini = true; arreter(); etat("pret", auto ? "" : T.micKo); } }, 400);
+    setTimeout(() => { try{ neuf().start(); }catch(_){ fini = true; arreter(); etat("pret", auto ? "" : T.micKo); } }, 400);
   }
 }
 function terminer(){
@@ -460,7 +468,7 @@ function terminer(){
 function arreter(){
   clearTimeout(tSilence); clearTimeout(tMax); clearTimeout(tPrep);
   enCours = false;
-  if(R && actif){ try{ R.stop(); }catch(e){} }
+  if(R){ try{ R.stop(); }catch(e){} }
   if($("micbox")) etat("pret");
 }
 
