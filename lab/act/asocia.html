@@ -18,8 +18,11 @@
   .w.bad{border-color:var(--red)!important;background:#FDECEF!important;animation:sh .35s}
   .w .mark{position:absolute;top:-9px;left:-9px;width:24px;height:24px;border-radius:50%;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
   .w.good .mark{background:#1F8A70}.w.bad .mark{background:var(--red)}
-  .w.aud .haut{width:64px;height:64px;border-radius:50%;background:#ECE8FC;display:grid;place-items:center}
-  .w.aud .haut svg{width:30px;height:30px;fill:#6C4FE0}
+  /* chaque carte-audio a la couleur de son haut-parleur (demande de Julien, 10 déc.) pour qu'on s'en souvienne :
+     vert, turquoise, jaune, corail — volontairement différents des 4 couleurs des paires (violet, orange, bleu, rose) */
+  .w.aud .haut{width:64px;height:64px;border-radius:50%;background:var(--hf,#ECE8FC);display:grid;place-items:center}
+  .w.aud .haut svg{width:30px;height:30px;fill:var(--hc,#6C4FE0)}
+  .w.aud.h0{--hf:#DDF3E5;--hc:#2E9E5E}.w.aud.h1{--hf:#D6F1F1;--hc:#13868A}.w.aud.h2{--hf:#FBEFC4;--hc:#B88A00}.w.aud.h3{--hf:#FDE1DA;--hc:#D9583A}
   .w.aud.joue .haut{animation:pulse 1s infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 12px rgba(108,79,224,0)}}
   @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -59,7 +62,7 @@ function next(){
   set = FIXE ? Lab.shuffle(FIXE) : Lab.phrases(theme).filter(okMode).slice(0, PAIRS);
   const right = Lab.shuffle(set.map((p, i) => i));
   pairs = {}; sel = null; checked = false; $("fb").textContent = ""; $("fb").className = "fb";
-  const AUD = i => `<button class="w aud" data-side="${MODE === "son" ? "L" : "R"}" data-i="${i}"><span class="haut">${Lab.SPK}</span><span class="mark"></span></button>`;
+  const AUD = (i, n) => `<button class="w aud h${n}" data-side="${MODE === "son" ? "L" : "R"}" data-i="${i}"><span class="haut">${Lab.SPK}</span><span class="mark"></span></button>`;
   const TXT = (side, i, t) => `<button class="w" data-side="${side}" data-i="${i}"><span>${t}</span><span class="mark"></span></button>`;
   const left = MODE ? Lab.shuffle(set.map((p, i) => i)) : set.map((p, i) => i);
   if(MODE === "son"){ $("L").innerHTML = left.map(AUD).join(""); $("R").innerHTML = right.map(i => TXT("R", i, set[i].fr)).join(""); }
@@ -72,7 +75,7 @@ function next(){
 }
 const usedColors = () => Object.values(pairs).map(x => x.c);
 function paint(){
-  document.querySelectorAll(".w").forEach(w => { w.className = "w" + (w.classList.contains("aud") ? " aud" : "") + (w.classList.contains("joue") ? " joue" : ""); });
+  document.querySelectorAll(".w").forEach(w => { w.className = "w" + (w.classList.contains("aud") ? " aud " + [...w.classList].filter(c => /^h\d$/.test(c)).join(" ") : "") + (w.classList.contains("joue") ? " joue" : ""); });
   Object.entries(pairs).forEach(([l, { r, c }]) => { q("L", l).classList.add("c" + c); q("R", r).classList.add("c" + c); });
   if(sel){ const c = [0, 1, 2, 3].find(x => !usedColors().includes(x)); q(sel.side, sel.i).classList.add("c" + c, "sel"); }
   $("ok").disabled = Object.keys(pairs).length !== PAIRS;
