@@ -195,5 +195,10 @@ const Apercu = (() => {
   S.ritmo = () => carte(18, 4, 84, 62) + img(48, 9, 24, 17) + ligne(40, 31, 40) + `<text x="60" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#2C2740" font-family="Poppins, sans-serif">sac</text>`
     + c(53, 59, 1.8, "#C4BAF4") + c(60, 59, 2.3, M) + c(67, 59, 1.8, L)
     + r(40, 74, 40, 4, L, 2) + r(40, 74, 22, 4, M, 2) + `<text x="60" y="88" text-anchor="middle" font-size="9">🗣️</text>`;
+  // La espiral : la rangée des vignettes (2 vues, la 1re soulignée, 2 vides), la carte avec le mot caché « ? », le micro
+  S.espiral = () => r(26, 6, 14, 14, W, 4) + `<rect x="26" y="6" width="14" height="14" rx="4" fill="none" stroke="${M}" stroke-width="1.4"/>` + c(33, 13, 4, "#F08C6E")
+    + r(44, 6, 14, 14, W, 4) + c(51, 13, 4, "#FFC93C") + r(62, 6, 14, 14, L, 4) + r(80, 6, 14, 14, L, 4)
+    + carte(26, 26, 68, 40) + img(50, 30, 20, 14) + `<rect x="42" y="47" width="36" height="9" rx="3" fill="#F8F6FE" stroke="${M}" stroke-width="1.1" stroke-dasharray="2.5 2"/><text x="60" y="54" text-anchor="middle" font-size="7" font-weight="700" fill="${V}" font-family="Poppins, sans-serif">?</text>`
+    + ligne(46, 60, 28) + c(60, 80, 8, V) + `<rect x="58.4" y="75.5" width="3.2" height="5.5" rx="1.6" fill="${W}"/><path d="M56.5 79.8a3.5 3.5 0 0 0 7 0" stroke="${W}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
   return nom => S[nom] ? `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${S[nom]()}</svg>` : "";
 })();

@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lab Evoala"><meta name="theme-color" content="#6C4FE0">
+<title>La espiral · Laboratorio Evoala</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+  :root{--m:#7B66D9;--mf:#ECE8FC;--md:#4A33B0}
+  body{overflow-x:hidden}
+  .wrap{padding-bottom:30px}
+  .segs{flex:1;display:flex;gap:4px}
+  .segs i{flex:1;height:10px;border-radius:99px;background:#E4DEFA;transition:background .25s}
+  .segs i.ici{background:#C4BAF4}.segs i.vu{background:var(--m)}
+  .cpt{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
+  /* l'étape est annoncée : c'est maintenant qu'on mémorise */
+  .etape{display:flex;justify-content:center;margin:2px 0 6px}
+  .etape span{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--mf);color:var(--md);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .consigne{margin:4px 0 12px;text-align:center;font-size:18px;font-weight:700;color:var(--md);min-height:27px}
+  .consigne.anim{animation:monte .35s ease-out}
+  /* la carte : image (ou chiffre), le mot français, la traduction */
+  .carte{position:relative;max-width:320px;margin:0 auto;background:#fff;border-radius:24px;padding:20px 18px 18px;text-align:center;box-shadow:0 10px 28px rgba(60,40,140,.10);isolation:isolate}
+  .carte .ic{margin:0 auto 12px}
+  .num{font-size:64px;font-weight:700;color:var(--violet);line-height:1.1;margin:4px 0 10px}
+  .son{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:var(--mf);display:grid;place-items:center}
+  .son svg{width:19px;height:19px;fill:var(--violet)}
+  .son.joue{animation:pulse 1s infinite}
+  .motz{position:relative;min-height:46px;display:grid;place-items:center}
+  .fr{margin:0;font-weight:700;color:#2C2740;font-size:28px;line-height:1.25;transition:filter .5s,opacity .5s,transform .5s}
+  .fr.m{font-size:23px}.fr.l{font-size:19px}
+  .fr.part{filter:blur(10px);opacity:0;transform:scale(.92)}
+  .fr.revient{animation:revient .45s cubic-bezier(.2,1.4,.4,1)}
+  .fr.juste{color:var(--violet)}.fr.vu{color:#C24D82}
+  @keyframes revient{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:none}}
+  /* le trou : le mot est parti, il faut le retrouver de mémoire */
+  .trou{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .35s}
+  .trou.on{opacity:1}
+  .trou div{min-width:140px;height:46px;padding:0 18px;border-radius:14px;border:2px dashed #C9C0F2;background:#F8F6FE;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--violet);font-weight:700;font-size:24px}
+  .trou .p{font-size:22px;color:var(--md);animation:revient .4s ease-out}
+  .trou .p small{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
+  .trou.non div{animation:non .45s ease-in-out}
+  .tr{margin-top:8px;font-size:17px;color:var(--gray)}
+  /* anneau de compte à rebours (mémoriser 4 s, retrouver 5 s) */
+  .anneau{position:relative;width:64px;height:64px;margin:0 auto}
+  .anneau svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .anneau circle{fill:none;stroke-width:5}
+  .anneau .f{stroke:#E4DEFA}.anneau .v{stroke:var(--m);stroke-linecap:round;stroke-dasharray:176;stroke-dashoffset:0}
+  .anneau b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:700;color:var(--md)}
+  .bas{max-width:320px;margin:22px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .lien{font-size:14px;font-weight:600;color:#B3AEC4;padding:4px 8px}
+  .lien.v{color:var(--violet)}
+  /* micro : gros bouton rond, avec l'anneau des 5 s autour */
+  .micbox{position:relative;width:110px;height:110px;display:grid;place-items:center;animation:monte .35s ease-out}
+  .micbox svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+  .micbox svg.ring circle{fill:none;stroke-width:5}
+  .micbox svg.ring .f{stroke:#E4DEFA}.micbox svg.ring .v{stroke:var(--m);stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:0}
+  .rond{position:relative;isolation:isolate;width:84px;height:84px;border-radius:50%;background:var(--violet);display:grid;place-items:center;box-shadow:0 5px 0 var(--violet-dark);transition:background .2s,transform .1s}
+  .rond:active{transform:translateY(3px);box-shadow:0 2px 0 var(--violet-dark)}
+  .rond>svg{width:36px;height:36px;fill:#fff}
+  .rond .barres{display:none;gap:5px;align-items:center;height:36px}
+  .rond .barres i{display:block;width:6px;height:10px;border-radius:3px;background:#fff}
+  .micbox[data-etat="pret"] .rond{animation:appel 1.6s ease-in-out infinite}
+  .micbox[data-etat="prep"] .rond{background:#B8AEF0;box-shadow:0 5px 0 #9C90E3}
+  .micbox[data-etat="ecoute"] .rond,.micbox[data-etat="voix"] .rond{background:#E5484D;box-shadow:0 5px 0 #B8323A}
+  .micbox[data-etat="ecoute"] .rond::before,.micbox[data-etat="voix"] .rond::before{content:"";position:absolute;inset:0;border-radius:50%;background:#E5484D;animation:onde 1.4s ease-out infinite;z-index:-1}
+  .micbox[data-etat="ecoute"] .rond>svg,.micbox[data-etat="voix"] .rond>svg{display:none}
+  .micbox[data-etat="ecoute"] .rond .barres,.micbox[data-etat="voix"] .rond .barres{display:flex}
+  .micbox[data-etat="ecoute"] .barres i{animation:barre 1.2s ease-in-out infinite}
+  .micbox[data-etat="voix"] .barres i{animation:barre .45s ease-in-out infinite}
+  .barres i:nth-child(2){animation-delay:.15s!important}.barres i:nth-child(3){animation-delay:.3s!important}.barres i:nth-child(4){animation-delay:.45s!important}
+  .etat{font-size:16px;font-weight:600;color:var(--violet-dark);min-height:22px;text-align:center}
+  .etat small{display:block;font-size:13px;font-weight:500;color:var(--gray)}
+  .etat.rouge{color:#C4313A}
+  .bulle{max-width:100%;min-height:22px;font-size:15px;color:var(--gray);text-align:center;font-style:italic}
+  /* sans micro : « dis-le dans ta tête » */
+  .tete{position:relative;width:110px;height:110px;display:grid;place-items:center;animation:monte .35s ease-out}
+  .tete svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+  .tete svg.ring circle{fill:none;stroke-width:5}
+  .tete svg.ring .f{stroke:#E4DEFA}.tete svg.ring .v{stroke:var(--m);stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:0}
+  .tete span{width:84px;height:84px;border-radius:50%;background:var(--mf);display:grid;place-items:center;font-size:40px;animation:pense 2s ease-in-out infinite}
+  .auto{display:flex;gap:10px;width:100%}
+  .auto button{flex:1;height:56px;border-radius:16px;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;transition:transform .12s}
+  .auto button:active{transform:scale(.96)}
+  .auto button i{font-style:normal;font-size:18px}
+  .auto [data-r="si"]{background:#E3F4E8;color:#2F8A4A}
+  .auto [data-r="casi"]{background:#FFF1D6;color:#A8620A}
+  .auto [data-r="no"]{background:#FBE6F0;color:#C24D82}
+  /* retour */
+  .retour{text-align:center;animation:monte .35s ease-out}
+  .retour h3{margin:0;font-size:22px;font-weight:700}
+  .retour h3.bien{color:#2F8A4A}.retour h3.casi{color:#A8620A}.retour h3.vu{color:var(--md)}
+  .retour p{margin:4px 0 0;font-size:15px;color:var(--gray);line-height:1.45}
+  .bas .okb{margin-top:4px}
+  .etoile{position:absolute;z-index:7;pointer-events:none;opacity:0;animation:etoile 1.1s ease-out forwards}
+  .etoile svg{width:100%;height:100%;fill:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.8))}
+  .carte.gagne{animation:gagne .6s cubic-bezier(.2,1.5,.4,1);box-shadow:0 0 0 3px var(--violet),0 10px 28px rgba(108,79,224,.18)}
+  @keyframes etoile{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}}
+  @keyframes gagne{0%{transform:scale(.96)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  @keyframes non{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 12px rgba(108,79,224,0)}}
+  @keyframes appel{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  @keyframes pense{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  @keyframes onde{from{transform:scale(1);opacity:.45}to{transform:scale(1.7);opacity:0}}
+  @keyframes barre{0%,100%{height:8px}50%{height:32px}}
+  @keyframes monte{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* fin de série */
+  .liste{display:flex;flex-direction:column;gap:8px;margin:12px 0 18px;text-align:left}
+  .liste button{display:flex;align-items:center;gap:12px;background:var(--lav2);border-radius:14px;padding:10px 12px;font-size:15px;color:var(--ink);text-align:left}
+  .liste small{display:block;color:var(--gray);font-size:13px}
+  .liste .mk{flex:none;width:24px;text-align:center;font-weight:700}
+  .liste .hp{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#C4BAF4;display:grid;place-items:center;flex:none}
+  .liste .hp svg{width:16px;height:16px;fill:#4A33B0}
+  body.parcours .top{display:none}
+  body.parcours .wrap{padding-top:10px}
+
+  /* la spirale : les mots déjà vus, en vignettes qui s'ajoutent */
+  .spirale{display:flex;justify-content:center;gap:8px;margin:0 0 10px;min-height:46px}
+  .vg{position:relative;width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(60,40,140,.10);display:grid;place-items:center;overflow:hidden;transition:transform .25s,box-shadow .25s,opacity .25s;animation:entre .4s cubic-bezier(.2,1.5,.4,1)}
+  .vg .ic{transform:scale(.9)}
+  .vg b{font-size:16px;color:var(--violet)}
+  .vg.ici{transform:translateY(-3px) scale(1.08);box-shadow:0 0 0 2.5px var(--m),0 6px 14px rgba(108,79,224,.22)}
+  .vg.vide{background:#F3F0FD;box-shadow:none;animation:none}
+  .vg i{position:absolute;right:2px;bottom:1px;font-style:normal;font-size:10px;font-weight:700;color:var(--md)}
+  @keyframes entre{0%{opacity:0;transform:scale(.4) rotate(-40deg)}100%{opacity:1;transform:none}}
+  .nouveau{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:99px;background:#FFF1D6;color:#A8620A;font-size:12px;font-weight:700}
+  .choix{display:flex;flex-direction:column;gap:9px;width:100%}
+  .choix button{min-height:52px;border-radius:16px;background:#fff;box-shadow:0 3px 0 #E4DEFA;font-size:17px;font-weight:700;color:#2C2740;padding:8px 14px;transition:transform .1s,background .2s}
+  .choix button:active{transform:translateY(2px);box-shadow:0 1px 0 #E4DEFA}
+  .choix button.bon{background:#E3F4E8;color:#2F8A4A;box-shadow:0 3px 0 #BFE3CA}
+  .choix button.faux{background:#FBE6F0;color:#C24D82;opacity:.55;animation:non .45s ease-in-out}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../" aria-label="Volver">‹</a><div class="segs" id="segs"></div><span class="cpt" id="cpt"></span><a class="tag" href="../grille.html?act=La%20espiral" style="text-decoration:none">📋</a></div>
+  <div id="zone"></div>
+</div>
+<script src="../lab.js"></script>
+<script>
+Lab.webAudio();   // activité à micro : sur iPhone, le lecteur <audio> rendait le micro sourd
+// La espiral (Mémorisation) — idée de Julien, 9 décembre 2026 : « la révision en spirale ».
+// Un lot de 4 mots (3 à 5). On présente un mot (image, mot, traduction, son ; 3 s), on en ajoute un deuxième, on refait
+// dire le premier, puis le troisième en redemandant les précédents DANS LE DÉSORDRE, etc. Dernier tour : tous les mots,
+// dans le désordre. Avec 4 mots : 4 présentations et 10 rappels.
+// Rappel : on voit l'image et la traduction, le mot est caché ; on le dit (micro, 5 s sans aide puis la 1re syllabe ;
+// 2 essais, sinon le mot est montré). Le rythme ne s'arrête pas : un rappel réussi enchaîne tout seul.
+// Sans micro (« No puedo hablar », pas de reconnaissance vocale, ou ?modo=mente) : on TOUCHE le bon mot parmi ceux déjà vus
+// (au moins 3 choix : on complète avec des mots du même thème).
+// En haut, « la spirale » : une vignette par mot déjà vu, celle qu'on demande est soulignée.
+// Résultat par mot : « reussi » si tous ses rappels sont justes du premier coup et sans indice, sinon « rate ».
+const Q = new URLSearchParams(location.search);
+const ACT = "espiral";
+const EN = Q.get("langue") === "en";
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let MODE = Q.get("modo") === "mente" || !SR ? "mente" : "micro";
+const T = EN ? {
+  titre: "The spiral", sous: "A new word, then the previous ones again, mixed up. Each word comes back several times: by the end, they're yours.",
+  etape: "Memorization", nouveau: "New word", memo: "Memorize this word", rappel: "Which word was it?", dernier: "Last round: all the words!",
+  dilo: "Say it from memory!", touche: "Tap the right word", tengo: "Got it!", voir: "Show", noParle: "I can't speak", continuer: "Continue", pista: "Hint",
+  pret: "Tap and say it", prep: "One moment…", ecoute: "Speak now!", voix: "I'm listening…", fin: "Tap to finish",
+  noOi: "I didn't hear you<small>Tap and say it again</small>", micKo: "The microphone didn't respond<small>Tap to try again</small>",
+  micPerm: "Allow the microphone and dictation<small>Settings › General › Keyboard › Dictation</small>",
+  ok: ["Good!", "That's it!", "Perfect!", "Great!"], casi: "Almost!", otra: "Try again, you can do it.", asi: "Here it is", dijiste: s => `You said: « ${s} »`,
+  finS: n => `${n} words engraved!`, sansP: "remembered every time", encore: "Again", empezar: "Start" }
+ : {
+  titre: "La espiral", sous: "Una palabra nueva, luego las anteriores otra vez, en desorden. Cada palabra vuelve varias veces: al final, son tuyas.",
+  etape: "Memorización", nouveau: "Palabra nueva", memo: "Memoriza esta palabra", rappel: "¿Qué palabra era?", dernier: "Última vuelta: ¡todas las palabras!",
+  dilo: "¡Dila de memoria!", touche: "Toca la palabra correcta", tengo: "¡Ya la tengo!", voir: "Ver", noParle: "No puedo hablar", continuer: "Continuar", pista: "Pista",
+  pret: "Toca y dila", prep: "Un momento…", ecoute: "¡Habla ahora!", voix: "Te escucho…", fin: "Toca para terminar",
+  noOi: "No te oí<small>Toca y dila otra vez</small>", micKo: "El micrófono no respondió<small>Toca para intentar otra vez</small>",
+  micPerm: "Permite el micrófono y el dictado<small>Ajustes › General › Teclado › Dictado</small>",
+  ok: ["¡Bien!", "¡Eso es!", "¡Perfecto!", "¡Genial!"], casi: "¡Casi!", otra: "Inténtalo otra vez, tú puedes.", asi: "Así se dice", dijiste: s => `Dijiste: « ${s} »`,
+  finS: n => `¡${n} palabras grabadas!`, sansP: "recordadas siempre", encore: "Otra vez", empezar: "Empezar" };
+const N = 4, MEMO_MS = 3000, PISTA_MS = 5000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const tradDe = p => p.trad ?? p.es;
+const ok = p => !!(p && p.fr && tradDe(p) && p.audio && p.who !== "staff" && !p.staff && !/…|\.\.|[()\/]/.test(p.fr) && p.fr.trim().split(/\s+/).length <= 4);
+const tailleFr = s => s.length <= 16 ? "" : s.length <= 28 ? "m" : "l";
+const melange = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const MIC = '<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>';
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.3l-6.4 3.9 1.7-7.3L1.7 9l7.4-.6z"/></svg>';
+const RING = r => `<svg class="ring" viewBox="0 0 110 110"><circle class="f" cx="55" cy="55" r="${r}"/><circle class="v" id="ringv" cx="55" cy="55" r="${r}"/></svg>`;
+
+let theme = "", list = [], k = 0, etapes = [], ei = 0, vus = 0, bilan = [], voisins = [];
+let phase = "", pista = false, essais = 0, t0 = 0, tDilo = 0, dernierDit = "", hMemo = 0, hPista = 0, hCompte = 0, hSuite = 0, tDebut = 0;
+const cibleTxt = () => list[k].fr;
+
+// Le parcours de la spirale : nouveau 0 ; nouveau 1, rappel 0 ; nouveau 2, rappels {0,1} mélangés ; … ; dernier tour : tous, mélangés
+function construire(n){
+  const e = [];
+  for(let i = 0; i < n; i++){
+    e.push({ type: "nouveau", i });
+    if(i > 0){ let r = melange([...Array(i).keys()]); if(r.length > 1 && r[0] === i - 1) r.push(r.shift()); r.forEach(j => e.push({ type: "rappel", i: j })); }
+  }
+  let fin = melange([...Array(n).keys()]);
+  if(fin.length > 1 && fin[0] === e[e.length - 1].i) fin.push(fin.shift());   // pas deux fois de suite le même mot
+  fin.forEach((j, x) => e.push({ type: "rappel", i: j, dernier: true, premier: x === 0 }));
+  return e;
+}
+// ---------- Indice : la première syllabe écrite (comme Dilo de memoria) ----------
+const VOY = "aeiouyàâäéèêëîïôöûùüœæ";
+function premiereSyllabe(fr){
+  const s = fr.trim(), lettre = c => !!c && /[a-zà-ÿœæç]/i.test(c), voy = c => !!c && VOY.includes(c.toLowerCase()), cons = c => lettre(c) && !voy(c);
+  let i = 0;
+  while(cons(s[i])) i++;
+  if(/['’]/.test(s[i] || "")){ i++; while(cons(s[i])) i++; }
+  while(voy(s[i])) i++;
+  let j = i; while(cons(s[j])) j++;
+  if(j > i && !lettre(s[j])) i = j;
+  else if(cons(s[i]) && cons(s[i + 1]) && !/[rlh]/i.test(s[i + 1])) i++;
+  let h = s.slice(0, i) || s.slice(0, 1);
+  if(norm(h) === norm(s)) h = s.slice(0, 1);
+  return h;
+}
+
+
+// ---------- Mode labo ----------
+function accueil(){
+  $("cpt").textContent = ""; $("segs").innerHTML = "";
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo.png" alt=""><h2>🌀 ${T.titre}</h2>
+    <p class="muted">${T.sous}</p>
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">${T.empezar}</button></div>`;
+  Lab.themeSelect($("theme"), v => { theme = v; });
+  $("theme").value = theme;
+  $("go").onclick = start;
+}
+function start(){
+  let pool = Lab.phrases(theme).filter(ok);
+  if(pool.length < 4) pool = Lab.phrases("").filter(ok);
+  pool = melange(pool);
+  const vu = new Set(); list = pool.filter(p => !vu.has(p.fr) && vu.add(p.fr)).slice(0, N);
+  voisins = pool.filter(p => !list.includes(p));
+  lancer0();
+}
+function lancer0(){
+  etapes = construire(list.length); ei = 0; vus = 0; tDebut = Date.now();
+  bilan = list.map(p => ({ id: Lab.idDe(p), ok: true, rappels: 0 }));
+  etape();
+}
+function segments(){ $("segs").innerHTML = etapes.map((_, i) => `<i class="${i < ei ? "vu" : i === ei ? "ici" : ""}"></i>`).join(""); }
+function finSerie(){
+  nettoyer(); $("segs").innerHTML = etapes.map(() => `<i class="vu"></i>`).join(""); $("cpt").textContent = "";
+  const res = bilan.map(b => ({ id: b.id, resultat: b.ok ? "reussi" : "rate" }));
+  if(Lab.enParcours) return Lab.renvoyer(ACT, res);
+  const bons = res.filter(r => r.resultat === "reussi").length;
+  Lab.musique?.("victoire");
+  $("zone").innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt="" onerror="this.src='/img/ui/evo.png'"><h2>${T.finS(list.length)}</h2>
+    <p class="muted">${bons} / ${list.length} ${T.sansP}</p>
+    <div class="liste">${list.map((p, i) => `<button data-i="${i}"><span class="mk">${bilan[i].ok ? "🧠" : "·"}</span><span><b>${esc(p.fr)}</b><small>${esc(tradDe(p))}</small></span><span class="hp">${Lab.SPK}</span></button>`).join("")}</div>
+    <button class="btn" id="encore">${T.encore}</button></div>`;
+  $("zone").querySelectorAll(".liste button").forEach(b => b.onclick = () => Lab.play(list[+b.dataset.i]));
+  $("encore").onclick = start;
+}
+
+// ---------- Une étape ----------
+function visuel(p, t){ return p.icon ? Lab.icon(p, t) : p.num != null ? `<div class="num" style="${t < 60 ? "font-size:18px;margin:0" : ""}">${esc(p.num)}</div>` : `<b>${esc(p.fr.slice(0, 2))}</b>`; }
+function nettoyer(){ clearTimeout(hMemo); clearTimeout(hPista); clearInterval(hCompte); clearTimeout(hSuite); arreter(); }
+function consigne(t){ const c = $("consigne"); if(!c) return; c.textContent = t; c.classList.remove("anim"); void c.offsetWidth; c.classList.add("anim"); }
+function spirale(){
+  return list.map((p, i) => i < vus ? `<div class="vg ${i === k ? "ici" : ""}">${visuel(p, 34)}</div>` : `<div class="vg vide"></div>`).join("");
+}
+function etape(){
+  nettoyer();
+  if(ei >= etapes.length) return finSerie();
+  const e = etapes[ei]; k = e.i; const p = list[k];
+  if(e.type === "nouveau") vus = Math.max(vus, k + 1);
+  t0 = Date.now(); pista = false; essais = 0; dernierDit = "";
+  segments(); $("cpt").textContent = "";
+  $("zone").innerHTML = `<div class="etape"><span>🌀 ${T.etape}</span></div>
+    <div class="spirale" id="spirale">${spirale()}</div>
+    <p class="consigne" id="consigne"></p>
+    <div class="carte" id="carte"><button class="son" id="son" aria-label="Escuchar">${Lab.SPK}</button>
+      ${e.type === "nouveau" ? `<span class="nouveau">✨ ${T.nouveau}</span>` : ""}
+      ${visuel(p, 120)}
+      <div class="motz"><p class="fr ${tailleFr(p.fr)}" id="fr">${esc(p.fr)}</p><div class="trou" id="trou"><div id="trouIn">?</div></div></div>
+      <div class="tr">${esc(tradDe(p))}</div></div>
+    <div class="bas" id="bas"></div>`;
+  $("son").onclick = () => ecouter(p);
+  if(e.type === "nouveau") presenter(p); else rappeler(p, e);
+}
+function vider(el, total, ms){
+  if(!el) return;
+  el.style.transition = "none"; el.style.strokeDashoffset = 0; void el.getBoundingClientRect();
+  el.style.transition = `stroke-dashoffset ${ms}ms linear`; el.style.strokeDashoffset = total;
+}
+// Un mot nouveau : 3 s, entendu une fois
+function presenter(p){
+  phase = "memo"; consigne(T.memo);
+  let reste = MEMO_MS / 1000;
+  $("bas").innerHTML = `<div class="anneau"><svg viewBox="0 0 64 64"><circle class="f" cx="32" cy="32" r="28"/><circle class="v" id="anv" cx="32" cy="32" r="28"/></svg><b id="anb">${reste}</b></div>
+    <button class="lien v" id="tengo">${T.tengo}</button>`;
+  vider($("anv"), 176, MEMO_MS);
+  hCompte = setInterval(() => { reste--; if($("anb")) $("anb").textContent = Math.max(reste, 1); }, 1000);
+  const suite = () => { if(phase !== "memo" || list[k] !== p) return; phase = "x"; ei++; etape(); };
+  hMemo = setTimeout(suite, MEMO_MS);
+  $("tengo").onclick = suite;
+  setTimeout(() => { if(list[k] === p && phase === "memo") ecouter(p); }, 80);
+}
+// Un rappel : le mot est caché
+function rappeler(p, e){
+  phase = "dilo"; tDilo = Date.now();
+  $("fr").classList.add("part"); $("trou").classList.add("on");
+  consigne(e.premier ? T.dernier : T.rappel);
+  bilan[k].rappels++;
+  if(MODE === "mente") return choisir(p);
+  hPista = setTimeout(() => montrerPista(p), PISTA_MS);
+  if(e.premier) setTimeout(() => { if(phase === "dilo" && list[k] === p) consigne(T.dilo); }, 1600);
+  $("bas").innerHTML = `<div class="micbox" id="micbox" data-etat="pret">${RING(50)}
+      <button class="rond" id="mic" aria-label="Hablar">${MIC}<span class="barres"><i></i><i></i><i></i><i></i></span></button></div>
+    <div class="etat" id="etat"></div><div class="bulle" id="bulle"></div>
+    <div class="row" style="justify-content:center;gap:18px"><button class="lien" id="voir">${T.voir}</button><button class="lien" id="noparle">${T.noParle}</button></div>`;
+  vider($("ringv"), 314, PISTA_MS);
+  etat("pret");
+  $("mic").onclick = () => repeter(false);
+  $("voir").onclick = () => { arreter(); reveler(p, "vu"); };
+  $("noparle").onclick = () => { arreter(); clearTimeout(hPista); MODE = "mente"; choisir(p); };
+  setTimeout(() => { if(phase === "dilo" && list[k] === p && MODE === "micro") repeter(true); }, 250);
+}
+function montrerPista(p){
+  if(pista || phase !== "dilo" || list[k] !== p) return;
+  pista = true; clearTimeout(hPista);
+  $("trouIn").innerHTML = `<span class="p"><small>${T.pista}</small>${esc(premiereSyllabe(p.fr))}…</span>`;
+}
+function secouer(){ const t = $("trou"); t.classList.remove("non"); void t.offsetWidth; t.classList.add("non"); }
+// Sans micro : toucher le bon mot parmi ceux déjà vus (au moins 3 choix)
+function choisir(p){
+  consigne(T.touche);
+  let opts = list.slice(0, vus);
+  const extra = melange(voisins.filter(v => !opts.some(o => o.fr === v.fr)));
+  while(opts.length < 3 && extra.length) opts.push(extra.shift());
+  opts = melange(opts);
+  $("bas").innerHTML = `<div class="choix">${opts.map((o, i) => `<button data-i="${i}">${esc(o.fr)}</button>`).join("")}</div>`;
+  $("bas").querySelectorAll(".choix button").forEach(b => b.onclick = () => {
+    if(phase !== "dilo") return;
+    const o = opts[+b.dataset.i];
+    if(o.fr === p.fr){ b.classList.add("bon"); essais++; reussite(p, ""); }
+    else { b.classList.add("faux"); b.disabled = true; essais++; bilan[k].ok = false; secouer(); }
+  });
+}
+
+// ---------- Retours : un rappel réussi enchaîne tout seul ----------
+function remettreMot(cls){
+  const fr = $("fr"); $("trou").classList.remove("on");
+  fr.classList.remove("part"); if(cls) fr.classList.add(cls);
+  fr.classList.remove("revient"); void fr.offsetWidth; fr.classList.add("revient");
+}
+function briller(n = 10){
+  const c = $("carte"); c.classList.remove("gagne"); void c.offsetWidth; c.classList.add("gagne");
+  const W = c.clientWidth, H = c.clientHeight;
+  for(let i = 0; i < n; i++){
+    const e = document.createElement("span"); e.className = "etoile"; e.innerHTML = STAR;
+    const a = Math.random() * Math.PI * 2, bord = Math.random() < .5;
+    e.style.left = (bord ? (Math.random() < .5 ? 6 : W - 28) : Math.random() * (W - 22)) + "px";
+    e.style.top = (bord ? Math.random() * (H - 22) : (Math.random() < .5 ? 6 : H - 28)) + "px";
+    e.style.animationDelay = Math.random() * .3 + "s"; e.style.setProperty("--dx", Math.cos(a) * 30 + "px"); e.style.setProperty("--dy", Math.sin(a) * 30 + "px");
+    const t = 12 + Math.random() * 14; e.style.width = e.style.height = t + "px";
+    c.appendChild(e); setTimeout(() => e.remove(), 1600);
+  }
+}
+function reussite(p, dit){
+  phase = "fin"; clearTimeout(hPista);
+  if(pista || essais > 1) bilan[k].ok = false;
+  remettreMot("juste"); briller(); Lab.ding?.();
+  consigne(T.ok[ei % T.ok.length]);
+  if(MODE === "micro") $("bas").innerHTML = dit ? `<div class="retour"><p>${esc(T.dijiste(dit))}</p></div>` : "";
+  setTimeout(() => { if(list[k] === p) ecouter(p); }, 350);
+  hSuite = setTimeout(() => { if(list[k] === p && phase === "fin"){ ei++; etape(); } }, 1500);
+}
+function reveler(p, cls, dit){
+  phase = "fin"; clearTimeout(hPista); bilan[k].ok = false;
+  remettreMot("vu"); ecouter(p);
+  consigne(T.asi);
+  $("bas").innerHTML = `${dit ? `<div class="retour"><p>${esc(T.dijiste(dit))}</p></div>` : ""}<button class="okb next" id="cont">${T.continuer}</button>`;
+  $("cont").onclick = () => { ei++; etape(); };
+}
+async function ecouter(p){
+  const b = $("son"); if(b) b.classList.add("joue");
+  await Lab.playToEnd(p);
+  if($("son") === b && b) b.classList.remove("joue");
+}
+
+// ---------- Micro (même moteur qu'Escucha y repite : un seul objet, refermé proprement) ----------
+const ETATS = { pret: () => T.pret, prep: () => T.prep, ecoute: () => `${T.ecoute}<small>${T.fin}</small>`, voix: () => `${T.voix}<small>${T.fin}</small>` };
+function etat(e, msg){
+  const box = $("micbox"); if(!box) return;
+  box.dataset.etat = e; $("etat").innerHTML = msg || ETATS[e]();
+  $("etat").classList.toggle("rouge", e === "ecoute" || e === "voix");
+}
+let R = null, actif = false, enCours = false, auto = false;
+let entendu = "", alts = [], fini = true, tSilence = null, tMax = null, tPrep = null, debut = 0, voix = false, relance = 0;
+function reco(){
+  if(R) return R;
+  R = new SR(); R.lang = "fr-FR"; R.continuous = false; R.interimResults = true; R.maxAlternatives = 3;
+  R.onstart = () => { actif = true; };
+  R.onaudiostart = () => { if(enCours) ecoute(); };
+  R.onspeechstart = () => { if(!enCours) return; voix = true; etat("voix"); };
+  R.onresult = e => {
+    if(!enCours) return;
+    if(!voix){ voix = true; etat("voix"); }
+    entendu = [...e.results].map(r => r[0].transcript).join(" ").replace(/\s+/g, " ").trim();
+    const der = e.results[e.results.length - 1], avant = [...e.results].slice(0, -1).map(r => r[0].transcript).join(" ");
+    alts = [...der].map(x => (avant + " " + x.transcript).trim());
+    if($("bulle")) $("bulle").textContent = entendu;
+    if(meilleur().ok) return terminer();
+    clearTimeout(tSilence); tSilence = setTimeout(terminer, 1300);
+  };
+  R.onerror = e => {
+    if(!enCours) return;
+    if(e.error === "no-speech" || e.error === "aborted") return;
+    const etaitAuto = auto;
+    fini = true; arreter();
+    // ouverture automatique refusée (iPhone sans toucher) : on attend simplement un toucher, sans message d'erreur
+    if(etaitAuto && (e.error === "not-allowed" || e.error === "service-not-allowed")) return etat("pret");
+    if(e.error === "not-allowed" || e.error === "service-not-allowed") etat("pret", T.micPerm);
+    else etat("pret", T.micKo);
+  };
+  R.onend = () => {
+    actif = false;
+    if(!enCours || fini) return;
+    if(!entendu && !voix && Date.now() - debut < 1500 && relance < 1){ relance++; return lancer(); }
+    terminer();
+  };
+  return R;
+}
+const ecoute = () => { clearTimeout(tPrep); if(!fini && !voix) etat("ecoute"); };
+function repeter(estAuto){
+  if(phase !== "dilo") return;
+  if(enCours && !fini){ terminer(); return; }     // 2e appui : on arrête et on évalue
+  auto = estAuto;
+  Lab.stop();
+  entendu = ""; alts = []; voix = false; relance = 0; if($("bulle")) $("bulle").textContent = "";
+  lancer();
+}
+function lancer(){
+  const r = reco();
+  fini = false; enCours = true; debut = Date.now(); etat("prep");
+  clearTimeout(tPrep); tPrep = setTimeout(ecoute, 1200);
+  clearTimeout(tMax); tMax = setTimeout(terminer, 8000);
+  try{ r.start(); }
+  catch(e){
+    try{ r.abort(); }catch(_){}
+    setTimeout(() => { try{ r.start(); }catch(_){ fini = true; arreter(); etat("pret", auto ? "" : T.micKo); } }, 400);
+  }
+}
+function terminer(){
+  if(fini) return; fini = true;
+  const p = list[k], { ok: juste, dit } = meilleur(), etaitAuto = auto;
+  arreter(); auto = false;
+  if($("bulle")) $("bulle").textContent = "";
+  if(phase !== "dilo") return;
+  if(!dit){ etat("pret", etaitAuto ? "" : T.noOi); return; }   // rien entendu : ça ne compte pas comme un essai
+  essais++; dernierDit = dit;
+  if(juste) return reussite(p, dit);
+  if(essais >= 2) return reveler(p, "vu", dit);
+  // premier essai raté : le trou frétille, ce qui a été dit s'affiche, et l'indice arrive
+  secouer();
+  montrerPista(p);
+  etat("pret", `${T.casi} ${esc(T.dijiste(dit))}<small>${T.otra}</small>`);
+}
+function arreter(){
+  clearTimeout(tSilence); clearTimeout(tMax); clearTimeout(tPrep);
+  enCours = false;
+  if(R && actif){ try{ R.stop(); }catch(e){} }
+  if($("micbox")) etat("pret");
+}
+
+// Évaluation mot par mot (comme Escucha y repite) : chaque mot doit avoir été dit, dans l'ordre ; un mot long peut être
+// approximatif, un mot court doit être exact. Les nombres peuvent arriver en chiffres.
+const HOMO = [["et","est","ai","es","e"],["a","as","ah"],["ou"],["la","las"],["son","sont"],["on","ont"],["mes","mais","mai","met","mets"],["ce","se"],["cest","ces","ses","sest","sait","sais"],["vert","verre","vers","ver"],["un","hein"]];
+function memeMot(cible, dit){
+  if(cible === dit) return true;
+  if(HOMO.some(g => g.includes(cible) && g.includes(dit))) return true;
+  return cible.length >= 4 && ressemblance(cible, dit) >= 0.75;
+}
+const NOMBRES = { zero:0, un:1, une:1, deux:2, trois:3, quatre:4, cinq:5, six:6, sept:7, huit:8, neuf:9, dix:10, onze:11, douze:12, treize:13, quatorze:14, quinze:15, seize:16, vingt:20, vingts:20, trente:30, quarante:40, cinquante:50, soixante:60 };
+function valeurNombre(fr){
+  const t = norm(fr.replace(/-/g, " ")).split(" ").filter(Boolean);
+  if(!t.length) return null;
+  let total = 0, dernier = 0;
+  for(const m of t){
+    if(m === "et") continue;
+    if(m === "cent" || m === "cents"){ total = (total - dernier) + (dernier || 1) * 100; dernier = 0; continue; }
+    if(m === "mille"){ total = (total || 1) * 1000; dernier = 0; continue; }
+    if(!(m in NOMBRES)) return null;
+    if((m === "vingt" || m === "vingts") && dernier === 4){ total += 76; dernier = 80; continue; }
+    total += NOMBRES[m]; dernier = NOMBRES[m];
+  }
+  return total;
+}
+const chiffresDits = texte => (texte.match(/\d+/g) || []).map(Number);
+function evaluer(texte){
+  const txt = cibleTxt();
+  const v = valeurNombre(txt); if(v !== null && chiffresDits(texte).includes(v)) return { manque: [], ok: true };
+  const cible = norm(txt).split(" ").filter(Boolean), dit = norm(texte).split(" ").filter(Boolean);
+  let j = 0; const manque = [];
+  cible.forEach(m => {
+    let t = dit.findIndex((d, i) => i >= j && memeMot(m, d)), pas = 1;
+    if(t < 0){ t = dit.findIndex((d, i) => i >= j && i + 1 < dit.length && memeMot(m, d + dit[i + 1])); pas = 2; }
+    if(t < 0) manque.push(m); else j = t + pas;
+  });
+  return { manque, ok: !manque.length && dit.length > 0 };
+}
+function meilleur(){
+  const cands = [entendu, ...alts].filter(Boolean);
+  if(!cands.length) return { ok: false, dit: "", manque: [] };
+  return cands.map(t => ({ dit: t, ...evaluer(t) })).sort((x, y) => x.manque.length - y.manque.length)[0];
+}
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function ressemblance(a, b){
+  a = norm(a); b = norm(b); if(!a || !b) return 0; if(a === b) return 1;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++) for(let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return 1 - d[a.length][b.length] / Math.max(a.length, b.length);
+}
+
+// ---------- Mode parcours : reçoit {lot} (3 à 5 mots) ; lot trop petit : « passe » pour chaque mot ----------
+const PARC = Lab.parcours(ACT, d => {
+  const mots = (d.lot?.length ? d.lot : [d.mot]).filter(Boolean);
+  const bons = mots.filter(ok).slice(0, 5);
+  if(bons.length < 3) return Lab.renvoyer(ACT, mots.map(p => ({ id: Lab.idDe(p), resultat: "passe" })));
+  list = bons; voisins = (d.voisins || []).filter(ok); lancer0();
+});
+if(!PARC) Lab.load().then(accueil);
+</script>
+</body>
+</html>
