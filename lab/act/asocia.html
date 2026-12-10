@@ -18,6 +18,10 @@
   .w.bad{border-color:var(--red)!important;background:#FDECEF!important;animation:sh .35s}
   .w .mark{position:absolute;top:-9px;left:-9px;width:24px;height:24px;border-radius:50%;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
   .w.good .mark{background:#1F8A70}.w.bad .mark{background:var(--red)}
+  .w.aud .haut{width:64px;height:64px;border-radius:50%;background:#ECE8FC;display:grid;place-items:center}
+  .w.aud .haut svg{width:30px;height:30px;fill:#6C4FE0}
+  .w.aud.joue .haut{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,79,224,.35)}50%{box-shadow:0 0 0 12px rgba(108,79,224,0)}}
   @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 </style>
 </head>
@@ -25,7 +29,7 @@
 <div class="wrap">
   <div class="top"><a class="back" href="../">‹</a><div class="prog" style="flex:1;margin:0"><i id="bar"></i></div></div>
   <div class="card row" style="margin-bottom:10px"><select id="theme"></select></div>
-  <div class="ttl">Asocia las palabras</div>
+  <div class="ttl" id="ttl">Asocia las palabras</div>
   <div class="cols"><div class="col" id="L"></div><div class="col" id="R"></div></div>
   <div class="fb" id="fb"></div>
   <button class="okb" id="ok" disabled>Confirmar</button>
@@ -35,26 +39,40 @@
 // Asocia las palabras : 4 mots en français à gauche, 4 traductions à droite.
 // Un clic à gauche puis un clic à droite (ou l'inverse) : la paire prend une couleur (4 couleurs).
 // Toucher une carte déjà colorée défait sa paire. « Confirmar » s'allume quand les 4 paires sont faites.
+// Deux autres versions (Compréhension, demande de Julien, 10 déc.) — mêmes gestes, mêmes couleurs :
+//   ?mode=son      : les AUDIOS en français à gauche (sans texte ni image), les mots en français écrits à droite ;
+//   ?mode=sontrad  : la traduction (espagnol / anglais) à gauche, les AUDIOS en français à droite.
+// Toucher une carte-audio la fait entendre (et la sélectionne).
+const MODE = new URLSearchParams(location.search).get("mode") || "";
+const ACT = MODE === "son" ? "asocia-son" : MODE === "sontrad" ? "asocia-sontrad" : "asocia";
 let ROUNDS = 5; const PAIRS = 4;
 let FIXE = null, LOT = [], bons = new Set();   // mode parcours : les 4 paires imposées, les mots du lot, les paires justes
 let theme = "", round = 0, score = 0, set = [], pairs = {}, sel = null, checked = false;   // pairs : index gauche -> { r, c }
 const $ = id => document.getElementById(id);
+const okMode = p => p.es && p.es.trim().toLowerCase() !== p.fr.trim().toLowerCase() && (!MODE || (p.audio && !/…|\.\.\./.test(p.fr)));
 function start(){ round = 0; score = 0; next(); }
 function next(){
   $("bar").style.width = (round / ROUNDS * 100) + "%";
   if(round >= ROUNDS && PARC){ $("ok").style.display = "none";
-    return Lab.renvoyer("asocia", LOT.map(p => ({ id: Lab.idDe(p), resultat: bons.has(Lab.idDe(p)) ? "reussi" : "rate" }))); }
+    return Lab.renvoyer(ACT, LOT.map(p => ({ id: Lab.idDe(p), resultat: bons.has(Lab.idDe(p)) ? "reussi" : "rate" }))); }
   if(round >= ROUNDS){ $("L").parentElement.outerHTML; document.querySelector(".cols").innerHTML = `<div class="card end" style="grid-column:1/-1"><img src="/img/ui/evo.png" alt=""><h2>${score} / ${ROUNDS * PAIRS}</h2><p class="muted">parejas correctas</p><button class="btn" onclick="location.reload()">Otra vez</button></div>`; $("ok").style.display = "none"; $("fb").textContent = ""; return; }
-  set = FIXE ? Lab.shuffle(FIXE) : Lab.phrases(theme).filter(p => p.es && p.es.trim().toLowerCase() !== p.fr.trim().toLowerCase()).slice(0, PAIRS);
+  set = FIXE ? Lab.shuffle(FIXE) : Lab.phrases(theme).filter(okMode).slice(0, PAIRS);
   const right = Lab.shuffle(set.map((p, i) => i));
   pairs = {}; sel = null; checked = false; $("fb").textContent = ""; $("fb").className = "fb";
+  const AUD = i => `<button class="w aud" data-side="${MODE === "son" ? "L" : "R"}" data-i="${i}"><span class="haut">${Lab.SPK}</span><span class="mark"></span></button>`;
+  const TXT = (side, i, t) => `<button class="w" data-side="${side}" data-i="${i}"><span>${t}</span><span class="mark"></span></button>`;
+  const left = MODE ? Lab.shuffle(set.map((p, i) => i)) : set.map((p, i) => i);
+  if(MODE === "son"){ $("L").innerHTML = left.map(AUD).join(""); $("R").innerHTML = right.map(i => TXT("R", i, set[i].fr)).join(""); }
+  else if(MODE === "sontrad"){ $("L").innerHTML = left.map(i => TXT("L", i, set[i].es)).join(""); $("R").innerHTML = right.map(AUD).join(""); }
+  else {
   $("L").innerHTML = set.map((p, i) => `<button class="w" data-side="L" data-i="${i}">${p.audio ? '<span class="spkb">' + Lab.SPK + '</span>' : ""}${Lab.icon(p, 52)}<span>${p.fr}</span><span class="mark"></span></button>`).join("");
   $("R").innerHTML = right.map(i => `<button class="w" data-side="R" data-i="${i}"><span>${set[i].es}</span><span class="mark"></span></button>`).join("");
+  }
   $("ok").textContent = "Confirmar"; $("ok").classList.remove("next"); paint();
 }
 const usedColors = () => Object.values(pairs).map(x => x.c);
 function paint(){
-  document.querySelectorAll(".w").forEach(w => { w.className = "w"; });
+  document.querySelectorAll(".w").forEach(w => { w.className = "w" + (w.classList.contains("aud") ? " aud" : "") + (w.classList.contains("joue") ? " joue" : ""); });
   Object.entries(pairs).forEach(([l, { r, c }]) => { q("L", l).classList.add("c" + c); q("R", r).classList.add("c" + c); });
   if(sel){ const c = [0, 1, 2, 3].find(x => !usedColors().includes(x)); q(sel.side, sel.i).classList.add("c" + c, "sel"); }
   $("ok").disabled = Object.keys(pairs).length !== PAIRS;
@@ -63,7 +81,8 @@ const q = (side, i) => document.querySelector(`.w[data-side="${side}"][data-i="$
 document.querySelector(".cols").onclick = e => {
   const w = e.target.closest(".w"); if(!w || checked) return;
   const side = w.dataset.side, i = w.dataset.i;
-  if(side === "L" && set[i]) Lab.play(set[i]);
+  const audio = MODE ? w.classList.contains("aud") : side === "L";
+  if(audio && set[i]){ document.querySelectorAll(".w.joue").forEach(x => x.classList.remove("joue")); w.classList.add("joue"); Lab.playToEnd(set[i]).then(() => w.classList.remove("joue")); }
   // carte déjà associée : on défait sa paire
   const owner = side === "L" ? (pairs[i] ? i : null) : Object.keys(pairs).find(l => pairs[l].r === i);
   if(owner != null){ delete pairs[owner]; sel = { side, i }; return paint(); }
@@ -86,14 +105,15 @@ $("ok").onclick = () => {
 };
 // Mode parcours : une seule manche avec les mots du lot, complétée à 4 paires par des mots du même thème ;
 // un résultat par mot du lot (juste si sa paire est juste)
-const PARC = Lab.parcours("asocia", d => {
-  const diff = p => p.es && p.es.trim().toLowerCase() !== p.fr.trim().toLowerCase();
+const PARC = Lab.parcours(ACT, d => {
+  const diff = okMode;
   LOT = d.lot.filter(diff).slice(0, PAIRS);
   const pris = new Set(LOT.map(p => p.es));
   FIXE = [...LOT, ...Lab.voisins(LOT[0] || d.mot, PAIRS - LOT.length, x => diff(x) && !pris.has(x.es) && (pris.add(x.es), true))];
-  if(!LOT.length) return Lab.renvoyer("asocia", d.lot.map(p => ({ id: Lab.idDe(p), resultat: "passe" })));
+  if(!LOT.length) return Lab.renvoyer(ACT, d.lot.map(p => ({ id: Lab.idDe(p), resultat: "passe" })));
   ROUNDS = 1; round = 0; score = 0; bons = new Set(); next();
 });
+if(MODE) $("ttl").textContent = MODE === "son" ? "Une cada audio con su palabra" : "Une cada traducción con su audio";
 if(!PARC) Lab.load().then(() => { Lab.themeSelect($("theme"), v => { theme = v; start(); }); start(); });
 </script>
 </body>

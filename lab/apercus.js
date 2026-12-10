@@ -213,5 +213,18 @@ const Apercu = (() => {
   S.donde = () => r(28, 4, 64, 14, W, 5) + ligne(40, 11, 30, "#2C2740", 4)
     + [[24, 24], [62, 24], [24, 60]].map(([x, y]) => r(x, y, 34, 32, V, 6) + `<text x="${x + 17}" y="${y + 20}" text-anchor="middle" font-size="11" font-weight="700" fill="rgba(255,255,255,.9)" font-family="Poppins, sans-serif">?</text>`).join("")
     + r(62, 60, 34, 32, W, 6) + `<rect x="62" y="60" width="34" height="32" rx="6" fill="none" stroke="#7CCB93" stroke-width="1.6"/>` + img(70, 64, 18, 14) + ligne(68, 84, 22);
+  // Asocia · Audio y palabra / Audio y traducción : une colonne de cartes-audio (haut-parleur), une colonne de texte
+  const asoAud = audGauche => () => {
+    const col = ["#F5B946", "#3E9BD6", "#D9659B"]; let s = "";
+    [0, 1, 2, 3].forEach(i => {
+      const y = 12 + i * 17, f = i < 3 ? col[i] : null, j = [2, 0, 3, 1][i], yy = 12 + j * 17, ff = j < 3 ? col[j] : null;
+      const aud = (x, yv, c) => carte(x, yv, 38, 13, c ? c + "33" : W, c || "#E6E2F0") + c_(x + 19, yv + 6.5, 4.2, "#ECE8FC") + `<path d="M${x + 17.2} ${yv + 5}h1.4l2-1.6v6.2l-2-1.6h-1.4z" fill="${V}"/>`;
+      const txt = (x, yv, c) => carte(x, yv, 38, 13, c ? c + "33" : W, c || "#E6E2F0") + ligne(x + 7, yv + 4.5, 22, c || T);
+      s += audGauche ? aud(14, y, f) + txt(68, yy, ff) : txt(14, y, f) + aud(68, yy, ff);
+    });
+    return s;
+  };
+  const c_ = (x, y, r, f) => c(x, y, r, f);
+  S.asociaSon = asoAud(true); S.asociaTrad = asoAud(false);
   return nom => S[nom] ? `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${S[nom]()}</svg>` : "";
 })();
