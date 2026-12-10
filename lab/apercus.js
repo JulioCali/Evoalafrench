@@ -209,5 +209,9 @@ const Apercu = (() => {
   S.reconstruye = () => carte(18, 6, 84, 50) + img(48, 10, 24, 16) + ligne(26, 37, 16, V, 5) + ligne(46, 37, 12, V, 5)
     + `<rect x="62" y="32" width="14" height="10" rx="3" fill="#ECE8FC" stroke="${M}" stroke-width="1.2" stroke-dasharray="2.5 2"/><rect x="80" y="32" width="14" height="10" rx="3" fill="#FBFAFF" stroke="#E4DEFA" stroke-width="1.1" stroke-dasharray="2.5 2"/>`
     + ligne(42, 48, 36) + r(20, 64, 24, 14, W, 4) + ligne(25, 71, 14, "#2C2740", 4) + r(48, 68, 24, 14, W, 4) + ligne(53, 75, 14, "#2C2740", 4) + r(76, 63, 24, 14, W, 4) + ligne(81, 70, 14, "#2C2740", 4);
+  // ¿Dónde estaba? : le mot en haut, 4 cartes dont 3 retournées (violettes « ? ») et 1 montrée en vert
+  S.donde = () => r(28, 4, 64, 14, W, 5) + ligne(40, 11, 30, "#2C2740", 4)
+    + [[24, 24], [62, 24], [24, 60]].map(([x, y]) => r(x, y, 34, 32, V, 6) + `<text x="${x + 17}" y="${y + 20}" text-anchor="middle" font-size="11" font-weight="700" fill="rgba(255,255,255,.9)" font-family="Poppins, sans-serif">?</text>`).join("")
+    + r(62, 60, 34, 32, W, 6) + `<rect x="62" y="60" width="34" height="32" rx="6" fill="none" stroke="#7CCB93" stroke-width="1.6"/>` + img(70, 64, 18, 14) + ligne(68, 84, 22);
   return nom => S[nom] ? `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${S[nom]()}</svg>` : "";
 })();
