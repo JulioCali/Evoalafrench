@@ -94,7 +94,12 @@
   .ligne .c.esp{margin-right:4px}
   .ligne .c.pt{min-width:24px;padding:0 4px}
   .tu.pt{min-width:44px;padding:0 10px}
-  .ligne.mot{gap:6px 0}
+  .ligne.mot,.ligne.lettres{gap:6px 0}
+  .ligne.lettres{flex-wrap:nowrap}
+  .ligne.lettres .c{min-width:20px;height:36px;padding:0 1px;margin:0 1px;border-radius:8px}
+  .ligne.lettres .c.plein{margin:0;padding:0;min-width:0;border-width:0}
+  .ligne.lettres .c.plein.esp{margin-right:.35em}
+  .ligne .c.fixe{color:#2C2740;animation:none}
   .ligne.mot .c{margin:0 2px}
   .ligne.mot .c.plein{margin:0;padding:0;min-width:0}
   .ligne.mot .c.plein.esp{margin-right:.3em}
@@ -127,6 +132,7 @@
 // le prochain cadre de la ligne ; une mauvaise frétille (on n'est jamais bloqué ; 6 s sans toucher : la bonne sautille).
 // Plusieurs mots : une tuile par mot, la ponctuation à part (« On / peut / mettre / le / chauffage / ? »).
 // Un mot seul : une tuile par syllabe écrite (« ba·guet·te »). Pas de tuile piège (retirée le 10 déc.).
+// Déterminant + nom (« Une casquette ») : le déterminant reste posé, une tuile par LETTRE du nom (3 à 10 lettres).
 // À la fin, le mot complet scintille et on l'entend. Résultat : « reussi » sans erreur, sinon « rate ».
 const Q = new URLSearchParams(location.search);
 const ACT = "reconstruye";
@@ -214,8 +220,18 @@ function tuilesSyllabes(fr){
 // Les tuiles (demande de Julien, 10 déc.) : une phrase ou une expression de plusieurs mots → UNE TUILE PAR MOT, et la
 // ponctuation (? ! , . : ;) en tuile à part (pour que « ? » ne trahisse pas le dernier mot) ; un mot seul → ses syllabes.
 // Plus de tuile piège : après l'explosion sous nos yeux, elle ajoutait de la confusion, pas de la difficulté.
+const DETS = new Set("un une le la les du des mon ma mes ton ta tes son sa ses notre votre nos vos leur leurs ce cet cette ces".split(" "));
 function tuilesDe(p){
   const mots = p.fr.trim().split(/\s+/);
+  // « Une casquette » (demande de Julien, 10 déc.) : le déterminant reste posé, ce sont les LETTRES du nom qui explosent
+  if(mots.length === 2 && DETS.has(mots[0].toLowerCase())){
+    const m = mots[1].match(/^(.*?)([?!.,:;…]*)$/), nom = m[1];
+    if(nom.length >= 3 && nom.length <= 10 && /^[a-zà-ÿœæç]+$/i.test(nom)){
+      const tu = [{ t: mots[0], fin: true, fixe: true }, ...[...nom].map((c, i) => ({ t: c, fin: i === nom.length - 1 && !m[2] }))];
+      if(m[2]) tu.push({ t: m[2], fin: true, ponct: true });
+      return { mode: "lettres", tu };
+    }
+  }
   if(mots.length >= 2){
     const tu = [];
     mots.forEach(w => {
@@ -234,9 +250,9 @@ function tuilesDe(p){
 }
 const ok = p => {
   if(!(p && p.fr && tradDe(p) && p.num == null && p.who !== "staff" && !p.staff && !/…|\.\.|[()\/]/.test(p.fr))) return false;
-  const { mode, tu } = tuilesDe(p); return mode === "phrase" ? tu.length >= 3 && tu.length <= 10 : tu.length >= 2 && tu.length <= 7;
+  const { mode, tu } = tuilesDe(p); if(mode === "lettres") return true; return mode === "phrase" ? tu.length >= 3 && tu.length <= 10 : tu.length >= 2 && tu.length <= 7;
 };
-const fsDe = (s, mode) => mode === "mot" ? (s.length <= 12 ? "30px" : "24px") : s.length <= 22 ? "22px" : s.length <= 34 ? "19px" : "17px";
+const fsDe = (s, mode) => mode === "lettres" ? "26px" : mode === "mot" ? (s.length <= 12 ? "30px" : "24px") : s.length <= 22 ? "22px" : s.length <= 34 ? "19px" : "17px";
 
 let theme = "", list = [], k = 0, resultats = [], voisins = [];
 let tuiles = [], mode = "", bonnes = [], pos = 0, erreurs = 0, phase = "", t0 = 0, hMemo = 0, hCompte = 0, hAide = 0, hSuite = 0;
@@ -320,14 +336,16 @@ function exploser(p){
   const src = [...$("texte").children].map(s => s.getBoundingClientRect());
   const c = $("carte"), rc = c.getBoundingClientRect();
   // petites étincelles depuis le texte
-  src.forEach(r => { for(let n = 0; n < 4; n++){ const e = document.createElement("span"); e.className = "boom"; const a = Math.random() * 6.28;
+  src.forEach((r, i) => { if(tuiles[i].fixe) return; for(let n = 0; n < 4; n++){ const e = document.createElement("span"); e.className = "boom"; const a = Math.random() * 6.28;
     e.style.left = (r.left - rc.left + r.width / 2) + "px"; e.style.top = (r.top - rc.top + r.height / 2) + "px";
     e.style.setProperty("--dx", Math.cos(a) * 40 + "px"); e.style.setProperty("--dy", Math.sin(a) * 40 + "px"); c.appendChild(e); setTimeout(() => e.remove(), 700); } });
   // la ligne de réponse prend la place du texte
   $("texte").outerHTML = `<div class="ligne ${mode}" id="ligne">${tuiles.map((x, i) => `<span class="c ${x.fin && i < tuiles.length - 1 ? "esp" : ""} ${x.ponct ? "pt" : ""}" data-i="${i}"></span>`).join("")}</div>`;
   // le plateau : les tuiles mélangées (+ 1 piège pour un mot) ; jamais dans l'ordre de départ
   bonnes = tuiles.map(x => x.t);
-  let jeu = tuiles.map((x, i) => ({ t: x.t, i }));
+  let jeu = tuiles.map((x, i) => ({ t: x.t, i })).filter(x => !tuiles[x.i].fixe);
+  tuiles.forEach((x, i) => { if(x.fixe){ const c = $("ligne").querySelector(`.c[data-i="${i}"]`); c.textContent = x.t; c.classList.add("plein", "fixe"); } });
+  sauter();
 
   do { jeu = melange(jeu); } while(jeu.length > 1 && jeu.every((x, n) => x.i === n));
   consigne(T.recon);
@@ -345,6 +363,7 @@ function exploser(p){
   });
   marquer(); aide();
 }
+function sauter(){ while(pos < tuiles.length && tuiles[pos].fixe) pos++; }
 function marquer(){ $("ligne").querySelectorAll(".c").forEach((c, i) => c.classList.toggle("ici", i === pos)); }
 function aide(){
   clearTimeout(hAide);
@@ -365,7 +384,7 @@ function toucher(p, b, x){
     c.style.transition = "none"; c.style.transform = `translate(${rb.left + rb.width / 2 - r1.left - r1.width / 2}px, ${rb.top + rb.height / 2 - r1.top - r1.height / 2}px)`;
     void c.offsetWidth; c.style.transition = "transform .35s cubic-bezier(.2,1.2,.4,1)"; c.style.transform = "";
     b.classList.add("part"); b.disabled = true;
-    pos++;
+    pos++; sauter();
     if(pos >= bonnes.length) return gagne(p);
     marquer();
   } else {
