@@ -200,5 +200,10 @@ const Apercu = (() => {
     + r(44, 6, 14, 14, W, 4) + c(51, 13, 4, "#FFC93C") + r(62, 6, 14, 14, L, 4) + r(80, 6, 14, 14, L, 4)
     + carte(26, 26, 68, 40) + img(50, 30, 20, 14) + `<rect x="42" y="47" width="36" height="9" rx="3" fill="#F8F6FE" stroke="${M}" stroke-width="1.1" stroke-dasharray="2.5 2"/><text x="60" y="54" text-anchor="middle" font-size="7" font-weight="700" fill="${V}" font-family="Poppins, sans-serif">?</text>`
     + ligne(46, 60, 28) + c(60, 80, 8, V) + `<rect x="58.4" y="75.5" width="3.2" height="5.5" rx="1.6" fill="${W}"/><path d="M56.5 79.8a3.5 3.5 0 0 0 7 0" stroke="${W}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  // La frase que se borra : la carte, la phrase avec 2 mots effacés (un trou souligné), l'éponge, deux choix dessous
+  S.borra = () => carte(18, 6, 84, 52) + img(48, 10, 24, 16) + ligne(22, 36, 18, "#2C2740", 5)
+    + `<rect x="44" y="32" width="20" height="9" rx="3" fill="#ECE8FC" stroke="${M}" stroke-width="1.2" stroke-dasharray="2.5 2"/><rect x="68" y="32" width="30" height="9" rx="3" fill="#F8F6FE" stroke="#C9C0F2" stroke-width="1.1" stroke-dasharray="2.5 2"/>`
+    + `<text x="92" y="31" font-size="9">🧽</text>` + ligne(40, 49, 40) + r(40, 53, 40, 3, L, 1.5) + r(40, 53, 20, 3, M, 1.5)
+    + r(18, 66, 40, 16, W, 6) + ligne(28, 74, 20, "#2C2740", 4) + r(62, 66, 40, 16, W, 6) + ligne(72, 74, 20, "#2C2740", 4);
   return nom => S[nom] ? `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${S[nom]()}</svg>` : "";
 })();
