@@ -78,5 +78,6 @@ const ACTS = [
   { href: "act/dictee.html?mode=traduce", etape: "pratique", em: "🔤", title: "Traduce la frase", desc: "Una frase en francés con su imagen y su audio: la traduces con las palabras en español.", apercu: "traduce", status: "proto" },
   { href: "act/memoriza.html", etape: "memorisation", em: "🧠", title: "Dilo de memoria", desc: "Miras la palabra 4 segundos; desaparece y la dices de memoria. A los 5 segundos, una pista: la primera sílaba. Sin micrófono: la dices en tu cabeza y compruebas.", apercu: "memoriza", status: "proto" },
   { href: "act/frase.html", etape: "memorisation", em: "🧩", title: "Frase por partes", desc: "Una frase en 2 o 3 partes: memorizas cada parte y la dices de memoria, luego dices la frase entera. Pista a los 5 segundos. Sin micrófono: en tu cabeza.", apercu: "frase", status: "proto" },
+  { href: "act/ritmo.html", etape: "memorisation", em: "🥁", title: "Palabra a palabra", desc: "Al ritmo: cada palabra aparece, desaparece y la repites; luego dices la frase entera de memoria. Sin micrófono: en tu cabeza.", apercu: "ritmo", status: "proto" },
   { href: "act/clasifica.html", etape: "memorisation", em: "🗂️", title: "Clasifica las palabras", desc: "Dos temas y las palabras (o frases) mezcladas: arrastras cada una a su caja.", apercu: "clasifica", status: "proto" }
 ];

@@ -191,5 +191,9 @@ const Apercu = (() => {
     + `<rect x="76" y="31" width="22" height="11" rx="4" fill="#FBFAFF" stroke="#E4DEFA" stroke-width="1.2" stroke-dasharray="2.5 2"/>` + ligne(42, 49, 36)
     + `<circle cx="60" cy="76" r="11" fill="none" stroke="${L}" stroke-width="2.4"/><path d="M60 65a11 11 0 1 1 -10.4 7.4" fill="none" stroke="#7B66D9" stroke-width="2.4" stroke-linecap="round"/>`
     + c(60, 76, 7.5, V) + `<rect x="58.4" y="71.5" width="3.2" height="5.5" rx="1.6" fill="${W}"/><path d="M56.5 75.8a3.5 3.5 0 0 0 7 0M60 79.3v1.6" stroke="${W}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  // Palabra a palabra : la carte, un mot au centre qui « pop », les points du rythme, la barre « ¡Repite! »
+  S.ritmo = () => carte(18, 4, 84, 62) + img(48, 9, 24, 17) + ligne(40, 31, 40) + `<text x="60" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#2C2740" font-family="Poppins, sans-serif">sac</text>`
+    + c(53, 59, 1.8, "#C4BAF4") + c(60, 59, 2.3, M) + c(67, 59, 1.8, L)
+    + r(40, 74, 40, 4, L, 2) + r(40, 74, 22, 4, M, 2) + `<text x="60" y="88" text-anchor="middle" font-size="9">🗣️</text>`;
   return nom => S[nom] ? `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${S[nom]()}</svg>` : "";
 })();
