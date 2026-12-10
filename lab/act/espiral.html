@@ -139,7 +139,7 @@
 Lab.webAudio();   // activité à micro : sur iPhone, le lecteur <audio> rendait le micro sourd
 // La espiral (Mémorisation) — idée de Julien, 9 décembre 2026 : « la révision en spirale ».
 // Un lot de 4 mots (3 à 5). On présente un mot (image, mot, traduction, son ; 3 s), on en ajoute un deuxième, on refait
-// dire le premier, puis le troisième en redemandant les précédents DANS LE DÉSORDRE, etc. Dernier tour : tous les mots,
+// dire le premier, puis le troisième en redemandant D'ABORD le mot d'avant, puis les plus anciens dans le désordre, etc. Dernier tour : tous les mots,
 // dans le désordre. Avec 4 mots : 4 présentations et 10 rappels.
 // Rappel : on voit l'image et la traduction, le mot est caché ; on le dit (micro, 5 s sans aide puis la 1re syllabe ;
 // 2 essais, sinon le mot est montré). Le rythme ne s'arrête pas : un rappel réussi enchaîne tout seul.
@@ -190,7 +190,8 @@ function construire(n){
   const e = [];
   for(let i = 0; i < n; i++){
     e.push({ type: "nouveau", i });
-    if(i > 0){ let r = melange([...Array(i).keys()]); if(r.length > 1 && r[0] === i - 1) r.push(r.shift()); r.forEach(j => e.push({ type: "rappel", i: j })); }
+    // d'abord le mot d'avant (demande de Julien, 10 déc.), puis les plus anciens dans le désordre
+    if(i > 0){ [i - 1, ...melange([...Array(i - 1).keys()])].forEach(j => e.push({ type: "rappel", i: j })); }
   }
   let fin = melange([...Array(n).keys()]);
   if(fin.length > 1 && fin[0] === e[e.length - 1].i) fin.push(fin.shift());   // pas deux fois de suite le même mot
