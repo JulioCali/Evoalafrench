@@ -96,6 +96,10 @@ const Apercu = (() => {
     traduccion: () => carte(24, 4, 72, 46) + img(48, 9, 24, 18) + ligne(34, 38, 52, "#3B3550", 5)
       + `<rect x="24" y="56" width="72" height="13" rx="4" fill="#fff" stroke="#C4BAF4" stroke-width="1.5" stroke-dasharray="3 2"/>` + ligne(38, 62.5, 44, T, 3.5)
       + r(24, 76, 34, 14, "#E8F6EC", 4) + r(62, 76, 34, 14, "#FBE6F0", 4) + ligne(36, 83, 10, "#2F8A4A", 4) + ligne(74, 83, 10, "#C24D82", 4),
+    // une carte qui sort par le haut d'une imprimante violette, manivelle jaune sur le côté
+    manivela: () => r(32, 10, 44, 50, W, 5) + img(42, 15, 24, 16) + ligne(38, 38, 32, "#3B3550", 4) + ligne(42, 46, 24, T, 3)
+      + r(22, 58, 66, 26, V, 7) + r(26, 60, 58, 3.5, "#3A2894", 1.5) + ligne(32, 72, 30, "#8A73EA", 4)
+      + c(94, 70, 11, "#E4DEFA") + `<path d="M94 70l5-8" stroke="#4A33B0" stroke-width="3" stroke-linecap="round"/>` + c(99, 62, 3.8, "#FFC93C") + c(94, 70, 2.6, "#4A33B0"),
     // 3 gobelets rouges sur une table, celui du milieu soulevé sur la carte retournée « ? »
     vasos: () => r(20, 74, 80, 4, L, 2) + `<rect x="54" y="52" width="12" height="16" rx="2" fill="${V}"/><text x="60" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#FFC93C" font-family="Poppins, sans-serif">?</text>`
       + [[33, 52], [60, 20], [87, 52]].map(([x, y]) => `<path d="M${x - 11} ${y}h22l-3 22h-16z" fill="#E5484D"/><rect x="${x - 12.5}" y="${y - 2}" width="25" height="4" rx="2" fill="#C4313A"/>`).join(""),
