@@ -903,7 +903,7 @@ function ecranSobre(){
     <div class="pk" id="pk">
       <div class="pile" id="pile">${keys.map(k => `<div class="pc">${carteHtml(k, { best: Math.max(1, etat(k).best), num: numDe(sec, k),
         etiq: s.avant[k].best === 0 ? `<span class="etiq nueva">Nueva</span>` : `<span class="etiq rep">Repasada</span>`, bas: `<span class="niv">${NIV[Math.max(1, etat(k).best)].court}</span>` }).replace(/<\/div>$/, '<span class="eclat"></span></div>')}</div>`).join("")}</div>
-      <div class="pk-sac" id="pk-sac"><div class="corps"><span class="rond-ic">${EVO_MINI}</span><b>${esc(sec.name)}</b><span class="nb">${keys.length} carta${keys.length > 1 ? "s" : ""}</span><span class="marque">EVOALA</span></div><div class="dents"></div></div>
+      <div class="pk-sac" id="pk-sac"><div class="corps"><span class="rond-ic"><img src="${sec.icon}" alt=""></span><b>${esc(sec.name)}</b><span class="nb">${keys.length} carta${keys.length > 1 ? "s" : ""}</span><span class="marque">EVOALA</span></div><div class="dents"></div></div>
       <div class="pk-bande" id="pk-bande"><div class="m ar" id="pk-ar">EVOALA</div><div class="m re" id="pk-re">EVOALA</div></div>
       <div class="pk-ligne"></div><div class="pk-lueur" id="pk-lueur"></div><div class="pk-flash"></div><div class="pk-doigt"></div>
     </div>
