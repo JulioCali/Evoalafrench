@@ -105,20 +105,20 @@
   /* le paquet de fin de série (Julien, 12 décembre : plus pro, inspiré de « Abre el paquete » et de Pokémon TCG Pocket) :
      les cartes sont dans le sachet ; on déchire la bande du haut en suivant la ligne (une lueur suit le doigt),
      éclair, la bande s'envole en tournant, le sachet tombe et la première carte sort de l'ouverture. */
-  .pk{position:relative;width:290px;height:470px;margin-top:4px;perspective:900px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .pk{position:relative;width:290px;height:516px;margin-top:4px;perspective:900px;touch-action:none;user-select:none;-webkit-user-select:none}
   .pk.fin-pk{touch-action:auto}
-  .pk-sac{position:absolute;left:0;right:0;top:54px;height:400px;z-index:3;transition:transform 1s cubic-bezier(.55,0,.8,.2) .35s}
+  .pk-sac{position:absolute;left:0;right:0;top:54px;height:430px;z-index:3;transition:transform 1s cubic-bezier(.55,0,.8,.2) .35s}
   .pk-sac .corps{position:absolute;inset:0;border-radius:4px 4px 10px 10px;background:#7B66D9;box-shadow:0 14px 30px rgba(60,40,140,.25);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff}
   .pk-sac .corps::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:30px;background:#8D7AE6}
   .pk-sac .corps::after{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:#5B47B8}
   .pk-sac .rond-ic{position:relative;width:118px;height:118px;border-radius:50%;background:#FFC93C;display:grid;place-items:center;box-shadow:0 0 0 10px #6A55CC}
   .pk-sac .rond-ic img{width:70px;height:70px;border-radius:18px;border:3px solid #fff;object-fit:cover;background:#fff}
+  .pk-sac .rond-ic .evo-mini{width:92px;height:92px}
   .pk-sac b{position:relative;font-size:22px}.pk-sac .nb{position:relative;font-size:13px;font-weight:600;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px}
   .pk-sac .marque{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;letter-spacing:.2em;opacity:.75}
-  .pk-sac .dents{position:absolute;left:0;right:0;bottom:-10px;height:10px;background:conic-gradient(from 135deg at 50% 0,#7B66D9 90deg,transparent 0) 0 0/14px 10px repeat-x}
+  .pk-sac .dents{position:absolute;left:-4px;right:-4px;bottom:-22px;height:24px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 3px,transparent 3px 9px) 6px 5px/calc(100% - 12px) 14px no-repeat,#6A55CC}
   .pk-bande{position:absolute;left:0;right:0;top:0;height:54px;z-index:4;pointer-events:none;transform-style:preserve-3d}
-  .pk-bande .m{position:absolute;inset:0;background:#6A55CC;border-radius:10px 10px 0 0;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;letter-spacing:.2em}
-  .pk-bande .m::after{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:conic-gradient(from -45deg at 50% 100%,#6A55CC 90deg,transparent 0) 0 0/14px 10px repeat-x}
+  .pk-bande .m{position:absolute;inset:0 -4px;border-radius:3px 3px 0 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 3px,transparent 3px 9px) 10px 6px/calc(100% - 20px) 20px no-repeat,#6A55CC;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;box-sizing:border-box;color:#fff;font-size:10px;font-weight:700;letter-spacing:.22em}
   .pk-bande .m.ar::before{content:"";position:absolute;left:0;bottom:-7px;border:7px solid transparent;border-left-color:#F6F4FF}
   .pk.ouvert .pk-bande{animation:pk-vole 1.2s cubic-bezier(.25,.6,.4,1) forwards}
   @keyframes pk-vole{0%{transform:none;opacity:1}25%{transform:translate(40px,-70px) rotateZ(14deg) rotateX(25deg);opacity:1}70%{opacity:.9}100%{transform:translate(110px,-170px) rotateZ(28deg) rotateX(75deg) rotateY(-35deg) scale(.6);opacity:0}}
@@ -140,8 +140,10 @@
   .voile{position:fixed;inset:0;z-index:0;background:#1d1640;opacity:0;pointer-events:none;transition:opacity .4s}
   .fin > *:not(.voile){position:relative;z-index:1}
   /* les cartes dans le sachet, puis une par une */
-  .pile{position:absolute;left:50%;top:22px;width:150px;height:220px;margin-left:-75px;z-index:2;transform:translateY(118px) scale(1.42);transform-origin:50% 0;pointer-events:none;transition:transform .9s cubic-bezier(.3,1.15,.45,1) .4s}
-  .pk.sort .pile{transform:scale(1.42)}
+  .pile{position:absolute;left:50%;top:14px;width:150px;height:220px;margin-left:-75px;z-index:2;transform:translateY(54px) scale(1.85);transform-origin:50% 0;pointer-events:none;transition:transform .9s cubic-bezier(.3,1.15,.45,1) .4s}
+  .pk.sort .pile{transform:scale(1.85)}
+  .pk:not(.sort) .pile .etiq{opacity:0}
+  .pile .etiq{transition:opacity .3s .5s}
   .pile .pc{position:absolute;inset:0;opacity:0;transform:translateY(16px) scale(.86);transition:transform .55s cubic-bezier(.3,1.25,.5,1),opacity .35s}
   .pile .pc .carte{width:100%;box-shadow:0 10px 26px rgba(60,40,140,.22)}
   .pile.on{pointer-events:auto}
@@ -885,6 +887,14 @@ function finRepaso(){
 }
 
 // ---------- Fin de série 1 : el sobre ----------
+// Evo en version très simple (flat) pour le paquet : tête orange, feuille, yeux, sourire, bulle violette
+const EVO_MINI = `<svg class="evo-mini" viewBox="0 0 100 100" role="img" aria-label="Evo">
+  <path d="M51 22c2-9 9-15 19-16-1 10-8 17-19 16z" fill="#5DBB63"/><path d="M50 26v-6" stroke="#4E8F3A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="50" cy="54" r="30" fill="#F6A76B"/>
+  <path d="M18 62c4 18 18 28 34 28h30l-8-9c6-6 8-13 8-21-8 10-20 15-32 15S27 72 18 62z" fill="#7B5CE0"/>
+  <circle cx="39" cy="54" r="5" fill="#2B2340"/><circle cx="61" cy="54" r="5" fill="#2B2340"/>
+  <circle cx="40.5" cy="52.5" r="1.6" fill="#fff"/><circle cx="62.5" cy="52.5" r="1.6" fill="#fff"/>
+  <path d="M44 64q6 5 12 0" fill="none" stroke="#2B2340" stroke-width="3" stroke-linecap="round"/></svg>`;
 function ecranSobre(){
   const s = SER, sec = SECS[s.lot.sec], keys = s.lot.mots;
   $("#app").innerHTML = `<div class="fin"><div class="voile" id="voile"></div><button class="saltar" id="b-saltar">Saltar${SVG.skip}</button>
@@ -893,7 +903,7 @@ function ecranSobre(){
     <div class="pk" id="pk">
       <div class="pile" id="pile">${keys.map(k => `<div class="pc">${carteHtml(k, { best: Math.max(1, etat(k).best), num: numDe(sec, k),
         etiq: s.avant[k].best === 0 ? `<span class="etiq nueva">Nueva</span>` : `<span class="etiq rep">Repasada</span>`, bas: `<span class="niv">${NIV[Math.max(1, etat(k).best)].court}</span>` }).replace(/<\/div>$/, '<span class="eclat"></span></div>')}</div>`).join("")}</div>
-      <div class="pk-sac" id="pk-sac"><div class="corps"><span class="rond-ic"><img src="${sec.icon}" alt=""></span><b>${esc(sec.name)}</b><span class="nb">${keys.length} carta${keys.length > 1 ? "s" : ""}</span><span class="marque">EVOALA</span></div><div class="dents"></div></div>
+      <div class="pk-sac" id="pk-sac"><div class="corps"><span class="rond-ic">${EVO_MINI}</span><b>${esc(sec.name)}</b><span class="nb">${keys.length} carta${keys.length > 1 ? "s" : ""}</span><span class="marque">EVOALA</span></div><div class="dents"></div></div>
       <div class="pk-bande" id="pk-bande"><div class="m ar" id="pk-ar">EVOALA</div><div class="m re" id="pk-re">EVOALA</div></div>
       <div class="pk-ligne"></div><div class="pk-lueur" id="pk-lueur"></div><div class="pk-flash"></div><div class="pk-doigt"></div>
     </div>
