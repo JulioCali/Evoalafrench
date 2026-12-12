@@ -133,6 +133,8 @@
   .pk-doigt{position:absolute;left:12px;top:40px;z-index:8;width:34px;height:34px;border-radius:50%;background:#FFB547;box-shadow:0 0 0 7px rgba(255,181,71,.3);opacity:0;pointer-events:none}
   .pk.aide .pk-doigt{animation:geste 1.6s ease-in-out infinite}
   @keyframes geste{0%{opacity:0;transform:translateX(0)}15%{opacity:1}85%{opacity:1;transform:translateX(220px)}100%{opacity:0;transform:translateX(220px)}}
+  .pk.aide .pk-doigt{animation:geste2 3.2s ease-in-out infinite}
+  @keyframes geste2{0%{opacity:0;transform:translateX(0)}8%{opacity:1}42%{opacity:1;transform:translateX(220px)}50%{opacity:0;transform:translateX(220px)}58%{opacity:1;transform:translateX(220px)}92%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(0)}}
   .pk-miette{position:absolute;z-index:7;width:6px;height:4px;background:#6A55CC;border-radius:1px;pointer-events:none;animation:pk-miette .5s ease-out forwards}
   @keyframes pk-miette{to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(120deg)}}
   .voile{position:fixed;inset:0;z-index:0;background:#1d1640;opacity:0;pointer-events:none;transition:opacity .4s}
@@ -885,23 +887,28 @@ function ecranSobre(){
       <div class="pk-bande" id="pk-bande"><div class="m ar" id="pk-ar">EVOALA</div><div class="m re" id="pk-re">EVOALA</div></div>
       <div class="pk-ligne"></div><div class="pk-lueur" id="pk-lueur"></div><div class="pk-flash"></div><div class="pk-doigt"></div>
     </div>
-    <div class="consigne" id="consigne">Desliza el dedo sobre la línea${SVG.fleche}</div>
+    <div class="consigne" id="consigne">Desliza el dedo sobre la línea <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></div>
     <button class="lien-ouvrir" id="b-ouvrir">o toca aquí para abrir</button></div>`;
   verifierHd($("#pile"));
   $("#b-saltar").onclick = () => { location.hash = "#"; };
   const pk = $("#pk"), ar = $("#pk-ar"), re = $("#pk-re"), lu = $("#pk-lueur"), voile = $("#voile");
   const W = 290, X0 = 22, L = W - 2 * X0, LIGNE = 54, TOL = 70;
   const pcs = [...document.querySelectorAll("#pile .pc")];
+  // on peut déchirer de gauche à droite ou de droite à gauche : le sens est fixé par le premier mouvement
+  const X1 = X0 + L;
+  let sens = 0, x0Geste = 0;
   let fait = 0, actif = false, dernierX = null, ouvert = false, i = 0, tAide = setTimeout(() => pk.classList.add("aide"), 2500);
   pcs.forEach((c, j) => { c.className = "pc" + (j === 0 ? " haut" : j === 1 ? " d1" : j === 2 ? " d2" : ""); });
   // la bande se déchire jusqu'au doigt : la partie déchirée se soulève, une lueur suit la découpe, le fond s'assombrit un peu
   const dessiner = () => {
-    const x = X0 + fait * L;
-    ar.style.clipPath = `polygon(0 -12px, ${x}px -12px, ${x}px 100%, 0 100%)`;
-    re.style.clipPath = `polygon(${x}px -12px, 100% -12px, 100% 100%, ${x}px 100%)`;
+    const d = sens < 0 ? -1 : 1, x = d > 0 ? X0 + fait * L : X1 - fait * L;
+    const [g, h] = d > 0 ? [0, x] : [x, W];                     // la partie déchirée (de g à h) se soulève
+    ar.style.clipPath = `polygon(${g}px -12px, ${h}px -12px, ${h}px 100%, ${g}px 100%)`;
+    re.style.clipPath = d > 0 ? `polygon(${x}px -12px, 100% -12px, 100% 100%, ${x}px 100%)` : `polygon(0 -12px, ${x}px -12px, ${x}px 100%, 0 100%)`;
     ar.style.transformOrigin = `${x}px 100%`;
-    ar.style.transform = `rotate(${-Math.min(12, fait * 16)}deg) translateY(${-fait * 8}px)`;
-    lu.style.width = (fait * L) + "px";
+    ar.style.transform = `rotate(${-d * Math.min(12, fait * 16)}deg) translateY(${-fait * 8}px)`;
+    lu.style.width = (fait * L) + "px"; lu.style.left = (d > 0 ? X0 : x) + "px";
+    lu.style.background = `linear-gradient(${d > 0 ? 90 : 270}deg,rgba(196,186,244,0),#fff 70%,#E7E1FF)`;
     voile.style.opacity = (fait * .28).toFixed(3);
   };
   dessiner();
@@ -926,13 +933,16 @@ function ecranSobre(){
   pk.addEventListener("pointerdown", e => {
     if(ouvert) return; const q = pos(e);
     if(Math.abs(q.y - LIGNE) > TOL) return;
-    actif = true; dernierX = q.x; pk.setPointerCapture(e.pointerId); pk.classList.remove("aide"); clearTimeout(tAide); e.preventDefault();
+    actif = true; dernierX = q.x; x0Geste = q.x; pk.setPointerCapture(e.pointerId); pk.classList.remove("aide"); clearTimeout(tAide); e.preventDefault();
   });
   pk.addEventListener("pointermove", e => {
     if(!actif || ouvert) return; const q = pos(e);
     if(Math.abs(q.y - LIGNE) > TOL * 1.6) return;
-    const avant = X0 + fait * L;
-    if(q.x > avant && dernierX <= avant + 40){ fait = Math.min(1, (q.x - X0) / L); dessiner(); if(Math.random() < .5) miette(q.x); }
+    if(!sens && !fait){ if(Math.abs(q.x - x0Geste) < 8) return; sens = q.x > x0Geste ? 1 : -1; }
+    if(sens > 0){ const avant = X0 + fait * L;
+      if(q.x > avant && dernierX <= avant + 40){ fait = Math.min(1, (q.x - X0) / L); dessiner(); if(Math.random() < .5) miette(q.x); } }
+    else { const avant = X1 - fait * L;
+      if(q.x < avant && dernierX >= avant - 40){ fait = Math.min(1, (X1 - q.x) / L); dessiner(); if(Math.random() < .5) miette(q.x); } }
     dernierX = q.x;
     if(fait >= .85) ouvrir();
   });
@@ -940,7 +950,7 @@ function ecranSobre(){
   pk.addEventListener("pointerup", lever); pk.addEventListener("pointercancel", lever);
   $("#b-ouvrir").onclick = () => { if(ouvert) return;
     const t0 = performance.now(), f0 = fait;
-    const pas = t => { fait = Math.min(1, f0 + (t - t0) / 450 * (1 - f0)); dessiner(); if(Math.random() < .4) miette(X0 + fait * L); fait < .99 ? requestAnimationFrame(pas) : ouvrir(); };
+    const pas = t => { fait = Math.min(1, f0 + (t - t0) / 450 * (1 - f0)); dessiner(); if(Math.random() < .4) miette(sens < 0 ? X1 - fait * L : X0 + fait * L); fait < .99 ? requestAnimationFrame(pas) : ouvrir(); };
     requestAnimationFrame(pas); };
   // toucher la carte : elle part vers le bas, la suivante passe devant
   $("#pile").addEventListener("click", e => {
