@@ -142,8 +142,10 @@
   /* les cartes dans le sachet, puis une par une */
   .pile{position:absolute;left:50%;top:14px;width:150px;height:220px;margin-left:-75px;z-index:2;transform:translateY(54px) scale(1.85);transform-origin:50% 0;pointer-events:none;transition:transform .9s cubic-bezier(.3,1.15,.45,1) .4s}
   .pk.sort .pile{transform:scale(1.85)}
-  .pk:not(.sort) .pile .etiq{opacity:0}
-  .pile .etiq{transition:opacity .3s .5s}
+  /* « Nueva » / « Repasada » : apparaît juste après la carte, en petit rebond */
+  .pile .etiq{opacity:0}
+  .pile.on .pc.haut .etiq{animation:etiq-pop .45s cubic-bezier(.3,1.6,.5,1) .45s both}
+  @keyframes etiq-pop{from{opacity:0;transform:translateX(-50%) scale(.3)}to{opacity:1;transform:translateX(-50%) scale(1)}}
   .pile .pc{position:absolute;inset:0;opacity:0;transform:translateY(16px) scale(.86);transition:transform .55s cubic-bezier(.3,1.25,.5,1),opacity .35s}
   .pile .pc .carte{width:100%;box-shadow:0 10px 26px rgba(60,40,140,.22)}
   .pile.on{pointer-events:auto}
