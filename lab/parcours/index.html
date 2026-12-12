@@ -118,15 +118,18 @@
   .lien-ouvrir{font-size:13px;color:var(--gray);text-decoration:underline;background:none}
   /* les cartes */
   .grille3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
-  .carte{position:relative;border-radius:16px;background:#fff;border:2px solid #C4BAF4;padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;text-align:center}
-  .carte .num{align-self:flex-start;font-size:10px;color:var(--gray);line-height:1}
-  .carte .ic,.carte .chiffre{border-radius:12px}
-  .carte .fr{font-size:13px;font-weight:700;line-height:1.2;word-break:break-word}
-  .carte .tr{font-size:10.5px;color:var(--gray);line-height:1.2}
+  /* carte de collection, style A « Classique » (Julien, 12 décembre) : bordure de la couleur du niveau, médaille en haut */
+  .carte{position:relative;box-sizing:border-box;aspect-ratio:112/164;min-width:0;border-radius:14px;background:#fff;border:2px solid #C4BAF4;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;box-shadow:0 3px 10px rgba(60,40,140,.08)}
+  .carte .num{position:absolute;top:6px;left:8px;font-size:9.5px;color:var(--gray);line-height:1}
+  .carte .ic,.carte .chiffre{border-radius:12px;margin-top:16px;flex:none}
+  .carte .fr{font-size:12.5px;font-weight:700;line-height:1.15;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .carte .tr{font-size:10px;color:var(--gray);line-height:1.2;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pts{display:flex;gap:4px;margin-top:auto}.pts i{width:9px;height:9px;border-radius:50%;background:#E6E1F7}
-  .carte.dom{background:var(--gold-f);border:3px solid var(--gold);box-shadow:0 0 0 3px rgba(233,169,46,.18)}
-  .carte.mae{border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(#FF8FB1,#FFD25E,#7DE2C3,#8FB8FF,#C79BFF,#FF8FB1) border-box;box-shadow:0 0 0 3px rgba(199,155,255,.2)}
-  .carte.vide{background:rgba(237,233,255,.5);border:2px dashed #C4BAF4;justify-content:center}
+  .carte.n2{border-color:#C77B3B}.carte.n3{border-color:#9AA5B4}
+  .carte.dom{background:var(--gold-f);border:3px solid var(--gold)}
+  .carte.mae{border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(#FF8FB1,#FFD25E,#7DE2C3,#8FB8FF,#C79BFF,#FF8FB1) border-box}
+  .carte.n2 .niv{color:#9A5523}.carte.n3 .niv{color:#5F6B7A}.carte.dom .niv{color:#9A6A0C}.carte.mae .niv{color:#7A4FD0}
+  .carte.vide{background:rgba(237,233,255,.6);border:2px dashed #C4BAF4;justify-content:center;box-shadow:none}
   .carte.vide .n{font-size:20px;font-weight:600;color:#B9B0DE}
   .etiq{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:#fff;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--violet)}
   .etiq.nueva{background:var(--green)}.etiq.dom{background:var(--gold)}.etiq.mae{background:linear-gradient(90deg,#E86FA0,#8B6FE8)}.etiq.rep{background:#9A90C8}
@@ -171,7 +174,40 @@
   /* médailles et repaso */
   .carte .med{position:absolute;top:4px;right:4px}
   .carte .niv{margin-top:auto;font-size:10px;font-weight:600;color:var(--violet-dark)}
-  .carte .niv.due{color:#1F6FA8}
+  .carte .niv.due,.carte.n2 .niv.due,.carte.n3 .niv.due,.carte.dom .niv.due,.carte.mae .niv.due{color:#1F6FA8}
+  /* collection : barre d'outils, interrupteur « Mostrar todas », catégorie vide */
+  .c-outils{margin:10px 16px 0;background:#fff;border-radius:18px;padding:6px 6px 6px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(60,40,140,.08)}
+  .c-outils .cp{display:flex;align-items:center;gap:6px;background:#F1EEFB;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--violet-dark)}
+  .c-outils .cp svg{width:16px;height:16px}
+  .c-outils label{margin-left:auto;font-size:12.5px;font-weight:600;color:#4A3F66}
+  .sw{position:relative;width:50px;height:30px;flex:none;border-radius:999px;background:#D9D3EE;transition:background .25s;margin-right:4px}
+  .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:left .25s}
+  .sw.on{background:var(--green)}.sw.on i{left:23px}
+  .reste{margin:10px 16px 0;text-align:center;font-size:12px;color:var(--gray)}
+  .vide-coll{margin:12px 16px 0;background:#fff;border-radius:18px;padding:10px 14px 10px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(60,40,140,.08);font-size:12px;color:var(--gray);line-height:1.35}
+  .vide-coll img{width:46px;flex:none}.vide-coll b{display:block;font-size:13.5px;color:var(--ink)}
+  /* fin de série : les cartes entrent dans l'album */
+  .alb .hdr{gap:10px;transition:background .6s,color .6s}
+  .alb .hdr .l1 img{width:40px;height:40px;border-radius:11px;border:2px solid #fff;background:#fff;object-fit:cover}
+  .alb .hdr .tt{flex:1;display:flex;flex-direction:column;min-width:0}.alb .hdr .tt small{font-size:12px;opacity:.9}.alb .hdr .tt b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .alb .hdr .cpt-a{font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:#fff;color:var(--violet-dark);white-space:nowrap}
+  .alb .hdr .barre i{background:#fff;transition:width .6s ease-out}
+  .alb .hdr .saltar{height:40px;padding:0 12px;box-shadow:none}
+  .alb .hdr.complet{background:linear-gradient(135deg,#E2A024,#FCE38A,#E9A92E);color:#4A2E00}
+  .alb .hdr.complet .cpt-a{color:#9A6A0C}.alb .hdr.complet .saltar{display:none}
+  .alb .intro{margin:12px 16px 10px;font-size:13px;font-weight:600;color:var(--green)}
+  .alb .coll-g{padding-bottom:var(--bas,300px)}
+  .vol{position:fixed;z-index:20;transition:left .8s cubic-bezier(.55,0,.2,1),top .8s cubic-bezier(.55,0,.2,1),transform .8s cubic-bezier(.55,0,.2,1),box-shadow .45s}
+  .vol .carte{width:100%;box-shadow:0 10px 24px rgba(60,40,140,.22)}
+  .carte.pose{animation:halo .9s ease-out}
+  @keyframes halo{0%{box-shadow:0 0 0 0 rgba(108,79,224,.45)}40%{box-shadow:0 0 0 8px rgba(108,79,224,.3)}100%{box-shadow:0 3px 10px rgba(60,40,140,.08)}}
+  .alb.complet .coll-g .carte:not(.vide){box-shadow:0 0 0 3px #FCE38A,0 3px 10px rgba(60,40,140,.1)}
+  .reflet{position:fixed;top:0;bottom:0;width:260px;left:-300px;z-index:15;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,246,200,.75),transparent)}
+  .reflet.go{left:110%;transition:left 1.2s ease-in-out .15s}
+  .alb-pied{position:fixed;left:0;right:0;bottom:0;z-index:12;padding:10px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(246,244,255,0),var(--lav2) 26%)}
+  .alb-pied .in{max-width:448px;margin:0 auto;display:grid;gap:10px}
+  .fin-ok{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(60,40,140,.18);opacity:0;transform:translateY(20px);transition:opacity .5s .9s,transform .5s .9s cubic-bezier(.3,1.4,.5,1)}
+  .fin-ok.on{opacity:1;transform:none}.fin-ok img,.fin-ok .med{width:62px;flex:none}.fin-ok .med{width:30px}.fin-ok b{display:block;font-size:14px}.fin-ok span{font-size:12px;color:var(--gray);line-height:1.35}
   .etiq.vers{background:#1F6FA8}.etiq.m2{background:#C77B3B}.etiq.m3{background:#7D8898}.etiq.m4{background:var(--gold)}.etiq.m5{background:linear-gradient(90deg,#E86FA0,#8B6FE8)}
   .gros.sec{flex-direction:row;gap:8px;min-height:52px;margin-bottom:10px;background:#fff;color:#1F6FA8;border:2px solid #3BA7E8;box-shadow:0 4px 0 #9ED3F4;font-size:16px}
   .gros.sec svg{width:20px;height:20px}
@@ -375,8 +411,8 @@ function carteHtml(k, opts = {}){
   const p = MOTS[k], e = etat(k), b = opts.best ?? e.best, cl = classeCarte(b);
   if(cl === "vide") return `<div class="carte vide"><span class="n">${opts.num || ""}</span></div>`;
   const bas = opts.bas ?? (e.due <= jour() ? `<span class="niv due">Repasar hoy</span>` : `<span class="niv">${NIV[b].court}</span>`);
-  return `<div class="carte ${cl === "vu" ? "" : cl}" data-k="${esc(k)}" ${opts.delai != null ? `style="animation-delay:${opts.delai}ms"` : ""}>
-    ${opts.etiq || ""}${opts.num ? `<span class="num">${opts.num}</span>` : ""}${medaille(b)}${illu(p, 54)}
+  return `<div class="carte ${cl === "vu" ? "" : cl} n${b}" data-k="${esc(k)}" ${opts.delai != null ? `style="animation-delay:${opts.delai}ms"` : ""}>
+    ${opts.etiq || ""}${opts.num ? `<span class="num">${opts.num}</span>` : ""}${medaille(b, 22)}${illu(p, 62)}
     <span class="fr">${esc(p.fr)}</span><span class="tr">${esc(p.es)}</span>${bas}</div>`;
 }
 
@@ -789,8 +825,75 @@ function ecranSobre(){
   $("#b-ouvrir").onclick = ouvrir;
 }
 
-// ---------- Fin de série 2 : las cartas ----------
+// ---------- Fin de série 2 : las cartas entran en el álbum ----------
+// Maquette du chantier B (12 décembre) : l'album de la sous-catégorie, net ; les cartes nouvelles en éventail
+// en bas, qui volent une par une dans leur case ; sous-catégorie complète = en-tête doré, reflet, Evo.
+let ALB_T = [];
 function ecranCartas(){
+  ALB_T.forEach(clearTimeout); ALB_T = [];
+  const s = SER, sec = SECS[s.lot.sec], tab = sec.tabs.find(t => t.lots.includes(s.lot));
+  const nouv = s.lot.mots.filter(k => s.avant[k].best === 0);
+  if(!tab || !nouv.length) return ecranCartasListe();
+  let n = appris(tab.mots) - nouv.length;
+  const complet = appris(tab.mots) === tab.mots.length;
+  const pct = x => Math.round(x * 100 / tab.mots.length);
+  const grille = tab.mots.map(k => nouv.includes(k)
+    ? `<div class="slot" data-slot="${esc(k)}">${carteHtml(k, { best: 0, num: numDe(sec, k) })}</div>`
+    : carteHtml(k, { num: numDe(sec, k) })).join("");
+  $("#app").innerHTML = `<div class="alb"><header class="hdr" id="alb-h"><div class="l1"><img src="${sec.icon}" alt="">
+      <span class="tt"><small>Mi colección · ${esc(sec.name)}</small><b id="alb-t">${esc(tab.name)}</b></span>
+      <span class="cpt-a" id="alb-c">${n} / ${tab.mots.length}</span><button class="saltar" id="b-saltar">Saltar${SVG.skip}</button></div>
+      <div class="barre"><i id="alb-b" style="width:${pct(n)}%"></i></div></header>
+    <p class="intro">${nouv.length} carta${nouv.length > 1 ? "s" : ""} nueva${nouv.length > 1 ? "s" : ""} · ${esc(s.lot.titre)}</p>
+    <div class="coll-g grille3" id="alb-g">${grille}</div>
+    <div class="reflet" id="alb-r"></div>
+    <div class="alb-pied"><div class="in"><div class="fin-ok" id="alb-ok">${complet
+        ? `<img src="/img/ui/evo-happy.png" alt="Evo"><div><b>¡${esc(tab.name)} completa!</b><span>${tab.mots.length} cartas. Mañana, Evo te propondrá repasarlas para ganar medallas.</span></div>`
+        : `${medaille(2, 30)}<div><b>${appris(tab.mots)} / ${tab.mots.length} en ${esc(tab.name)}</b><span>Mañana, Evo te propondrá repasarlas: cada repaso logrado te da una medalla.</span></div>`}</div>
+      <a class="gros" href="#">Continuar</a></div></div></div>`;
+  verifierHd($("#app"));
+  $("#b-saltar").onclick = () => { ALB_T.forEach(clearTimeout); location.hash = "#"; };
+  const slots = nouv.map(k => $("#alb-g").querySelector(`[data-slot="${CSS.escape(k)}"]`));
+  const w = slots[0].getBoundingClientRect().width, hC = slots[0].getBoundingClientRect().height;
+  const pied = document.querySelector(".alb-pied");
+  // les cartes nouvelles, en éventail au-dessus du bouton
+  const W = Math.min(innerWidth, 480), x0 = (innerWidth - W) / 2, pas = nouv.length > 1 ? Math.min(w * .72, (W - 32 - w) / (nouv.length - 1)) : 0;
+  const gauche = x0 + (W - (w + pas * (nouv.length - 1))) / 2, yE = innerHeight - pied.offsetHeight - hC - 6;
+  $("#alb-g").style.setProperty("--bas", (innerHeight - yE + 20) + "px");
+  const rot = i => nouv.length === 1 ? 0 : -10 + 20 * i / (nouv.length - 1);
+  const vols = nouv.map((k, i) => {
+    const v = document.createElement("div"); v.className = "vol";
+    v.innerHTML = carteHtml(k, { best: 1, num: numDe(sec, k), etiq: `<span class="etiq nueva">Nueva</span>`, bas: `<span class="niv">Nivel 1</span>` });
+    Object.assign(v.style, { width: w + "px", left: (gauche + pas * i) + "px", top: (yE + Math.abs(rot(i)) * 1.2) + "px", transform: `rotate(${rot(i)}deg) scale(1.04)`, zIndex: 20 + i });
+    v.onclick = () => Lab.play(MOTS[k]);
+    document.querySelector(".alb").appendChild(v); return v;
+  });
+  verifierHd(document.querySelector(".alb"));
+  // la première case visible sous l'en-tête
+  const hH = $("#alb-h").offsetHeight;
+  scrollTo(0, Math.max(0, slots[0].getBoundingClientRect().top + scrollY - hH - 40));
+  const voler = i => {
+    const v = vols[i], r = slots[i].getBoundingClientRect();
+    Object.assign(v.style, { left: r.left + "px", top: r.top + "px", transform: "none" });
+    ALB_T.push(setTimeout(() => {
+      slots[i].innerHTML = carteHtml(nouv[i], { num: numDe(sec, nouv[i]) });
+      const c = slots[i].firstElementChild; c.classList.add("pose"); c.onclick = () => Lab.play(MOTS[nouv[i]]);
+      verifierHd(slots[i]); v.remove();
+      n++; $("#alb-c").textContent = `${n} / ${tab.mots.length}`; $("#alb-b").style.width = pct(n) + "%";
+      Lab.ding();
+      if(i === nouv.length - 1) ALB_T.push(setTimeout(complet ? fete : () => $("#alb-ok").classList.add("on"), complet ? 450 : 0));
+    }, 820));
+  };
+  const fete = () => {
+    $("#alb-h").classList.add("complet"); document.querySelector(".alb").classList.add("complet");
+    $("#alb-c").textContent = `${tab.mots.length} / ${tab.mots.length} ✓`; $("#alb-t").textContent = `¡${tab.name} completa!`;
+    $("#alb-r").classList.add("go"); $("#alb-ok").classList.add("on");
+  };
+  nouv.forEach((k, i) => ALB_T.push(setTimeout(() => voler(i), 1100 + i * 1000)));
+  $("#app").querySelectorAll(".carte[data-k]").forEach(c => c.onclick = () => Lab.play(MOTS[c.dataset.k]));
+}
+// Cartes seulement repasées (aucune nouvelle) : l'ancien écran « Tus cartas »
+function ecranCartasListe(){
   const s = SER, sec = SECS[s.lot.sec], keys = s.lot.mots;
   const nNew = keys.filter(k => s.avant[k].best === 0).length;
   const cartes = keys.map((k, i) => carteHtml(k, {
@@ -866,23 +969,35 @@ function ecranRepasoFin(){
 }
 
 // ---------- La colección ----------
-function coleccion(si){
-  const sec = SECS[si] || SECS[0];
+// « Mostrar todas » : cartes gagnées + cases à découvrir (par défaut), ou seulement les cartes gagnées
+const TOUTES = "evolab-coll-todas";
+const montrerToutes = () => { try { return localStorage.getItem(TOUTES) !== "0"; } catch(e) { return true; } };
+const numDe = (sec, k) => String(sec.mots.indexOf(k) + 1).padStart(3, "0");
+const ICO_CARTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/></svg>';
+function coleccion(si, garderScroll){
+  const sec = SECS[si] || SECS[0], tout = montrerToutes(), nApp = appris(sec.mots);
   const nb = n => sec.mots.filter(k => etat(k).best === n).length;
-  let num = 0, h = `<header class="hdr"><div class="l1"><a class="rond" href="#" aria-label="Volver al camino">${SVG.back}</a><span class="titre">Mi colección</span></div>
+  let h = `<header class="hdr"><div class="l1"><a class="rond" href="#" aria-label="Volver al camino">${SVG.back}</a><span class="titre">Mi colección</span></div>
     <div class="ext"><div class="l"><img src="${sec.icon}" alt=""><b>${esc(sec.name)}</b></div>
-      <div class="cpt"><span>${appris(sec.mots)} / ${sec.mots.length} cartas</span><span class="m">${medaille(2, 18)}${nb(2)} ${medaille(3, 18)}${nb(3)} ${medaille(4, 18)}${nb(4)} ${medaille(5, 18)}${nb(5)}</span></div></div></header>
-    <nav class="chips">${SECS.map(s => `<a class="${s === sec ? "on" : ""}" href="#coleccion/${s.i}">${esc(s.name)} ${appris(s.mots)}/${s.mots.length}</a>`).join("")}</nav>`;
+      <div class="cpt"><span>${nApp} / ${sec.mots.length} cartas</span><span class="m">${medaille(2, 18)}${nb(2)} ${medaille(3, 18)}${nb(3)} ${medaille(4, 18)}${nb(4)} ${medaille(5, 18)}${nb(5)}</span></div></div></header>
+    <nav class="chips">${SECS.map(s => `<a class="${s === sec ? "on" : ""}" href="#coleccion/${s.i}">${esc(s.name)} ${appris(s.mots)}/${s.mots.length}</a>`).join("")}</nav>
+    <div class="c-outils"><span class="cp">${ICO_CARTE}${nApp} / ${sec.mots.length}</span>
+      <label for="sw-todas">Mostrar todas</label><button id="sw-todas" class="sw ${tout ? "on" : ""}" role="switch" aria-checked="${tout}"><i></i></button></div>`;
+  if(!nApp) h += `<div class="vide-coll"><img src="/img/ui/evo.png" alt="Evo"><div><b>${sec.mots.length} cartas por descubrir</b>Al terminar cada serie de ${esc(sec.name)}, sus cartas llenarán estos huecos.</div></div>`;
   sec.tabs.forEach(t => {
-    h += `<div class="sous-t"><span>${esc(t.name)}</span><span>${appris(t.mots)} / ${t.mots.length} · ◆ ${domine(t.mots)}</span></div>
-      <div class="coll-g grille3">${t.mots.map(k => carteHtml(k, { num: String(++num).padStart(3, "0") })).join("")}</div>`;
+    const miennes = t.mots.filter(k => etat(k).best >= 1), reste = t.mots.length - miennes.length;
+    h += `<div class="sous-t"><span>${esc(t.name)}</span><span>${miennes.length} / ${t.mots.length} · ◆ ${domine(t.mots)}</span></div>
+      <div class="coll-g grille3">${(tout ? t.mots : miennes).map(k => carteHtml(k, { num: numDe(sec, k) })).join("")}</div>
+      ${!tout && reste ? `<p class="reste">${reste} carta${reste > 1 ? "s" : ""} por descubrir</p>` : ""}`;
   });
   h += `<div class="legende"><span><i style="border:2px dashed #C4BAF4"></i>Por descubrir</span><span><i style="background:#fff;border:2px solid #C4BAF4"></i>Aprendida (nivel 1)</span>
     <span>${medaille(2, 16)}Bronce</span><span>${medaille(3, 16)}Plata</span><span>${medaille(4, 16)}Oro · Dominada</span><span>${medaille(5, 16)}Maestro</span></div>`;
+  const y = scrollY;
   $("#app").innerHTML = h;
   verifierHd($("#app"));
   $("#app").querySelectorAll(".carte[data-k]").forEach(c => c.onclick = () => Lab.play(MOTS[c.dataset.k]));
-  scrollTo(0, 0);
+  $("#sw-todas").onclick = () => { try { localStorage.setItem(TOUTES, tout ? "0" : "1"); } catch(e) {} coleccion(si, true); };
+  scrollTo(0, garderScroll ? y : 0);
 }
 
 
@@ -935,7 +1050,7 @@ function ecranStats(){
 // ---------- Navigation ----------
 function route(){
   const h = location.hash, fini = !!(SER && SER.fini);
-  Lab.stop();
+  Lab.stop(); ALB_T.forEach(clearTimeout); ALB_T = [];
   if(h === "#serie"){ if(!SER || fini || SER.type !== "serie" || SER.lot !== lotCourant()) SER = nouvelleSerie(); if(!SER) return (location.hash = "#"); scrollTo(0, 0); return ecranSerie(); }
   if(h === "#repaso-go"){ if(!SER || fini || SER.type !== "repaso") SER = nouveauRepaso(); if(!SER) return (location.hash = "#repaso"); scrollTo(0, 0); return ecranSerie(); }
   if(h === "#repaso"){ if(SER && fini) SER = null; scrollTo(0, 0); return ecranRepaso(); }
