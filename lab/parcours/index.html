@@ -44,6 +44,7 @@
   .noeud.cour .b{width:70px;height:70px;background:var(--violet);color:#fff;box-shadow:0 5px 0 var(--violet-dark);text-decoration:none}
   .noeud.cour .lbl{font-size:12px;font-weight:600;color:var(--violet-dark)}
   .noeud.cour .evo{position:absolute;left:-98px;top:8px;width:76px;pointer-events:none}
+  .noeud.cour.droite .evo{left:auto;right:-92px}.noeud.cour.droite .bulle{left:auto;right:108px}
   .noeud.cour .bulle{position:absolute;left:108px;top:12px;width:120px;background:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 2px 10px rgba(60,40,140,.1);display:grid;gap:2px;text-align:left}
   .bulle b{font-size:12px;font-weight:600;line-height:1.3}.bulle span{font-size:11px;color:var(--gray)}
   .roca{display:flex;align-items:center;gap:10px}
@@ -464,7 +465,9 @@ function carteHtml(k, opts = {}){
 }
 
 // ---------- Hub « El camino » ----------
-const DECAL = [-90, 30, 120, 10, -70, 60];
+// Le sentier serpente d'un bord à l'autre (Julien, 12 décembre : « trop droit », lignes plus arrondies, toute la largeur)
+const AMP = () => Math.max(60, Math.min(118, Math.min(innerWidth, 480) / 2 - 78));
+const decal = n => Math.round(Math.sin(n * .9) * AMP() * 2);   // ×2 : dans la colonne centrée, margin-left ne décale le centre que de moitié
 function hub(){
   const anim = ANIM; ANIM = null;
   const cour = lotCourant(), sec = SECS[cour ? cour.sec : SECS.length - 1];
@@ -484,17 +487,17 @@ function hub(){
     if(t.lots.every(l => S.faits[l.id]) && !t.lots.some(l => l.id === anim)){ h += `<div class="fini">${SVG.flor}${esc(t.name)} · jardín completo · ◆ ${domine(t.mots)} / ${t.mots.length}</div>`; return; }
     h += `<div class="sep"><span>${esc(t.name)} · ${appris(t.mots)} / ${t.mots.length}</span></div>`;
     t.lots.forEach(l => {
-      const d = DECAL[n++ % DECAL.length], titre = esc(l.titre) + (l.nparts > 1 ? ` ${l.parte}/${l.nparts}` : "");
-      if(l.id === anim) h += `<div class="noeud anim" id="arrose" style="margin-left:${Math.max(-40, Math.min(40, d))}px"><span class="reg">${SVG.regadera}</span><span class="gouttes">${SVG.drop}${SVG.drop}${SVG.drop}</span>
+      const d = decal(n++), titre = esc(l.titre) + (l.nparts > 1 ? ` ${l.parte}/${l.nparts}` : "");
+      if(l.id === anim) h += `<div class="noeud anim" id="arrose" style="margin-left:${Math.max(-80, Math.min(80, d))}px"><span class="reg">${SVG.regadera}</span><span class="gouttes">${SVG.drop}${SVG.drop}${SVG.drop}</span>
           <span class="b">${SVG.play}</span><span class="lbl">Serie ${S.nserie}</span><img class="evo-a" id="evo-a" src="/img/ui/evo.png" alt="Evo"></div>`;
       else if(l === cour && anim) h += `<div class="noeud futur" id="suiv-a" style="margin-left:${d}px"><span class="b">${SVG.brote}</span><span class="lbl">${titre}</span></div>`;
       else if(S.faits[l.id]) h += `<div class="noeud fait" style="margin-left:${d}px"><span class="b">${SVG.flor}</span><span class="lbl">${titre}</span></div>`;
-      else if(l === cour) h += `<div class="noeud cour" id="ici" style="margin-left:${Math.max(-40, Math.min(40, d))}px"><span class="anneau"><a class="b" href="#serie" aria-label="Empezar la serie">${SVG.play}</a></span>
+      else if(l === cour) h += `<div class="noeud cour${d > 0 ? " droite" : ""}" id="ici" style="margin-left:${Math.max(-80, Math.min(80, d))}px"><span class="anneau"><a class="b" href="#serie" aria-label="Empezar la serie">${SVG.play}</a></span>
           <span class="lbl">Serie ${S.nserie + 1}</span><img class="evo" src="/img/ui/evo.png" alt="Evo">
           <span class="bulle"><b>${esc(l.titre)}</b><span>${l.nparts > 1 ? `parte ${l.parte} de ${l.nparts}` : `${l.mots.length} palabras`}</span></span></div>`;
       else h += `<div class="noeud futur" style="margin-left:${d}px"><span class="b">${SVG.brote}</span><span class="lbl">${titre}</span></div>`;
     });
-    h += `<div class="roca" style="margin-left:-60px"><span class="r">${SVG.roca}</span><span><b>Roca · Repaso</b><span>Próximamente</span></span></div>`;
+    h += `<div class="roca" style="margin-left:${Math.max(-100, Math.min(100, decal(n++)))}px"><span class="r">${SVG.roca}</span><span><b>Roca · Repaso</b><span>Próximamente</span></span></div>`;
   });
   SECS.slice(sec.i + 1).forEach(s => { h += `<div class="sep loin"><span>${s.i + 1} · ${esc(s.name)} · ${s.mots.length} palabras</span></div>`; });
   h += `</div>`;
@@ -538,10 +541,12 @@ function tracer(anim){
   });
   let svg = `<svg class="trace" width="${box.width}" height="${ch.scrollHeight}" aria-hidden="true">`, nAnim = 0;
   for(let i = 0; i + 1 < pts.length; i++){
-    const a = pts[i], b = pts[i + 1], dy = b.y - a.y;
+    const a = pts[i], b = pts[i + 1], dy = b.y - a.y, p0 = pts[i - 1] || a, p3 = pts[i + 2] || b;
     const vert = a.vert && (b.vert || b.cour), anime = a.anim;
-    const P = t => { const u = 1 - t;   // courbe de Bézier en S
-      return [u*u*u*a.x + 3*u*u*t*a.x + 3*u*t*t*b.x + t*t*t*b.x, u*u*u*a.y + 3*u*u*t*(a.y + dy/2) + 3*u*t*t*(b.y - dy/2) + t*t*t*b.y]; };
+    // courbe lisse façon Catmull-Rom : la direction en chaque rond dépend du rond d'avant et du rond d'après
+    const c1 = [a.x + (b.x - p0.x) * .28, a.y + dy * .42], c2 = [b.x - (p3.x - a.x) * .28, b.y - dy * .42];
+    const P = t => { const u = 1 - t;
+      return [u*u*u*a.x + 3*u*u*t*c1[0] + 3*u*t*t*c2[0] + t*t*t*b.x, u*u*u*a.y + 3*u*u*t*c1[1] + 3*u*t*t*c2[1] + t*t*t*b.y]; };
     let prev = P(0), long = 0, prochain = a.ry + 20;
     for(let k = 1; k <= 120; k++){
       const q = P(k / 120); long += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q;
