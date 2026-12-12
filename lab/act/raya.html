@@ -383,7 +383,7 @@ const etat = e => { $("mic").dataset.etat = e; };
 // Un 2e appui arrivait avant que le micro ait fini de démarrer : il n'était pas arrêté, continuait seul, et l'écoute
 // suivante échouait (micro « déjà démarré ») ou était coupée par les événements de l'ancienne. Maintenant l'ancien
 // objet est coupé net, ses événements sont ignorés, et chaque écoute repart d'un objet tout neuf.
-function neuf(){
+function recoNeuve(){
   if(R){ const v = R; v.onstart = v.onaudiostart = v.onspeechstart = v.onresult = v.onerror = v.onend = null; try{ v.abort(); }catch(e){} }
   R = null; actif = false; return reco();
 }
@@ -427,10 +427,10 @@ $("mic").onclick = () => {
   lancer();
 };
 function lancer(){
-  const r = neuf(); fini = false; enCours = true; debut = Date.now(); etat("prep"); bulle("", "UN MOMENTO…", ""); diag(relance ? "relance" : "start");
+  const r = recoNeuve(); fini = false; enCours = true; debut = Date.now(); etat("prep"); bulle("", "UN MOMENTO…", ""); diag(relance ? "relance" : "start");
   clearTimeout(tPrep); tPrep = setTimeout(ecoute, 1200);
   clearTimeout(tMax); tMax = setTimeout(terminer, 8000);
-  try{ r.start(); }catch(e){ diag("ocupado"); try{ r.abort(); }catch(_){} setTimeout(() => { try{ neuf().start(); }catch(_){ fini = true; arreter(); bulle("alerte", "MICRÓFONO", "No respondió, inténtalo otra vez"); } }, 400); }
+  try{ r.start(); }catch(e){ diag("ocupado"); try{ r.abort(); }catch(_){} setTimeout(() => { try{ recoNeuve().start(); }catch(_){ fini = true; arreter(); bulle("alerte", "MICRÓFONO", "No respondió, inténtalo otra vez"); } }, 400); }
 }
 function terminer(){
   if(fini) return; fini = true;

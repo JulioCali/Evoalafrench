@@ -594,6 +594,8 @@ const nbMots = t => String(t).replace(/[?!.¿¡,]/g, " ").split(/\s+/).filter(Bo
 const deuxLangues = p => okBase(p) && p.es.trim().toLowerCase() !== p.fr.trim().toLowerCase();
 // Catalogue par étape. fam = activités trop proches pour être enchaînées ; groupe = une activité pour tout le lot ;
 // ok(mot) = exigences (l'activité renvoie aussi « passe » si le mot ne lui convient pas).
+// phrases courtes que les jeux oraux savent placer (mêmes limites que dans leurs pages)
+const oral = id => p => okBase(p) && p.who !== "staff" && !p.staff && nbMots(p.fr) <= (id === "caracoles" ? 5 : id === "conecta" ? 3 : 4) && p.fr.length <= (id === "caracoles" ? 30 : id === "conecta" ? 22 : 24);
 const ACTIVITES = {
   D1: [
     { id: "gratte", url: "gratte.html", fam: "frotte" }, { id: "limpia", url: "limpia.html", fam: "frotte" },
@@ -638,7 +640,13 @@ const ACTIVITES = {
   P: [
     { id: "escribe", url: "escribe.html", ok: p => aImage(p) && sansChiffre(p), nom: "Memoriza y escribe" },
     { id: "dictee", url: "dictee.html", ok: p => okBase(p) && sansChiffre(p) && nbMots(p.fr) >= 3 && nbMots(p.fr) <= 8, nom: "Dictado" },
-    { id: "traduce", url: "dictee.html?mode=traduce", ok: p => aImage(p) && sansChiffre(p) && nbMots(p.es) >= 2 && nbMots(p.es) <= 8, nom: "Traduce la frase" }
+    { id: "traduce", url: "dictee.html?mode=traduce", ok: p => aImage(p) && sansChiffre(p) && nbMots(p.es) >= 2 && nbMots(p.es) <= 8, nom: "Traduce la frase" },
+    // les jeux à l'oral contre Evo (micro) : sur tout le lot ; sans micro, ils renvoient « passe » et le parcours en propose une autre
+    ...[["raya", "Tres en raya"], ["piedra", "Piedra, papel o tijera"], ["penaltis", "Penaltis"], ["topos", "Los topos"], ["caracoles", "La carrera de caracoles"], ["conecta", "Conecta 4"]]
+      .flatMap(([id, nom]) => [
+        { id, url: `${id}.html`, fam: "oral", groupe: true, ok: oral(id), nom },
+        { id: id + "2", url: `${id}.html?nivel=2`, fam: "oral", groupe: true, ok: oral(id), nom: `${nom} · Solo traducción` }
+      ])
   ]
 };
 const actPar = id => Object.values(ACTIVITES).flat().find(a => a.id === id);
@@ -685,7 +693,9 @@ function prochaineSerie(){
 function choisirItem(){
   const s = SER, P = s.P, et = P.etape;
   const non = s.mots.filter(k => !P.couverts.has(k));
-  const grp = ACTIVITES[et].find(a => a.groupe && a.id !== s.dernierAct && s.mots.filter(k => a.ok(MOTS[k])).length >= 2);
+  const grps = ACTIVITES[et].filter(a => a.groupe && a.id !== s.dernierAct && !memeFamille(a, actPar(s.dernierAct)) && s.mots.filter(k => a.ok(MOTS[k])).length >= 2);
+  const minG = Math.min(...grps.map(a => s.usage[a.id] || 0)), moinsG = grps.filter(a => (s.usage[a.id] || 0) === minG);
+  const grp = moinsG.length ? moinsG[Math.floor(Math.random() * moinsG.length)] : null;
   P.restant--;
   if(grp && !P.groupeFait && non.length >= 2 && Math.random() < .4){
     P.groupeFait = true; s.mots.forEach(k => P.couverts.add(k));
