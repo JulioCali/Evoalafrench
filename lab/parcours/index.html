@@ -102,35 +102,55 @@
   .jauge{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:8px 16px;box-shadow:0 2px 8px rgba(60,40,140,.08);font-size:14px;font-weight:600;color:#1F6FA8}
   .jauge svg{width:20px;height:20px}
   .jauge .tube{width:90px;height:8px;border-radius:99px;background:#C9E8F9;overflow:hidden}.jauge .tube i{display:block;height:100%;background:var(--blue);width:100%}
-  /* le sachet */
-  .sachet{margin-top:22px;width:230px;height:320px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
-  .sachet .bande{position:absolute;left:0;right:0;top:0;height:54px;border-radius:22px 22px 0 0;background:#8B72EE;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:600;letter-spacing:.08em;transition:transform .6s cubic-bezier(.3,.7,.4,1.4),opacity .6s;transform-origin:100% 100%}
-  .sachet .corps{position:absolute;left:0;right:0;top:54px;bottom:0;border-radius:0 0 22px 22px;background:var(--violet);box-shadow:0 8px 0 var(--violet-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;transition:transform .7s ease-in .15s,opacity .5s .35s}
-  .sachet .corps img{width:76px;height:76px;border-radius:18px;border:3px solid #fff;object-fit:cover;background:#fff}
-  .sachet .corps b{font-size:20px}.sachet .corps span{font-size:13px;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px}
-  .sachet .ligne{position:absolute;left:8px;right:8px;top:53px;border-top:3px dashed var(--violet-dark)}
-  .sachet .dechire{position:absolute;left:8px;top:51px;height:7px;width:0;background:var(--lav2);border-radius:4px}
-  .sachet .doigt{position:absolute;left:0;top:40px;width:34px;height:34px;border-radius:50%;background:#FFB547;box-shadow:0 0 0 7px rgba(255,181,71,.3);opacity:0;pointer-events:none}
-  .sachet.aide .doigt{animation:geste 1.6s ease-in-out infinite}
-  @keyframes geste{0%{opacity:0;transform:translateX(0)}15%{opacity:1}85%{opacity:1;transform:translateX(196px)}100%{opacity:0;transform:translateX(196px)}}
-  .sachet.ouvert .bande{transform:translate(60px,-90px) rotate(28deg);opacity:0}
-  .sachet.ouvert .corps{transform:translateY(160px);opacity:0}
-  .sachet.ouvert .ligne,.sachet.ouvert .dechire{opacity:0}
-  /* sortie des cartes : le paquet descend, les cartes sortent une par une (Julien, 12 décembre) */
-  .sachet.sort .corps{transform:translateY(115vh);opacity:1;transition:transform 1s cubic-bezier(.55,0,.8,.2) .3s}
-  .sachet.sort .doigt{display:none}
-  .pile{position:absolute;left:50%;top:0;width:150px;height:220px;margin-left:-75px;transform:scale(1.42);transform-origin:50% 0;pointer-events:none}
-  .pile .pc{position:absolute;inset:0;opacity:0;transform:translateY(120px) scale(.86);transition:transform .55s cubic-bezier(.3,1.25,.5,1),opacity .35s}
+  /* le paquet de fin de série (Julien, 12 décembre : plus pro, inspiré de « Abre el paquete » et de Pokémon TCG Pocket) :
+     les cartes sont dans le sachet ; on déchire la bande du haut en suivant la ligne (une lueur suit le doigt),
+     éclair, la bande s'envole en tournant, le sachet tombe et la première carte sort de l'ouverture. */
+  .pk{position:relative;width:290px;height:470px;margin-top:4px;perspective:900px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .pk.fin-pk{touch-action:auto}
+  .pk-sac{position:absolute;left:0;right:0;top:54px;height:400px;z-index:3;transition:transform 1s cubic-bezier(.55,0,.8,.2) .35s}
+  .pk-sac .corps{position:absolute;inset:0;border-radius:4px 4px 10px 10px;background:#7B66D9;box-shadow:0 14px 30px rgba(60,40,140,.25);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff}
+  .pk-sac .corps::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:30px;background:#8D7AE6}
+  .pk-sac .corps::after{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:#5B47B8}
+  .pk-sac .rond-ic{position:relative;width:118px;height:118px;border-radius:50%;background:#FFC93C;display:grid;place-items:center;box-shadow:0 0 0 10px #6A55CC}
+  .pk-sac .rond-ic img{width:70px;height:70px;border-radius:18px;border:3px solid #fff;object-fit:cover;background:#fff}
+  .pk-sac b{position:relative;font-size:22px}.pk-sac .nb{position:relative;font-size:13px;font-weight:600;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px}
+  .pk-sac .marque{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;letter-spacing:.2em;opacity:.75}
+  .pk-sac .dents{position:absolute;left:0;right:0;bottom:-10px;height:10px;background:conic-gradient(from 135deg at 50% 0,#7B66D9 90deg,transparent 0) 0 0/14px 10px repeat-x}
+  .pk-bande{position:absolute;left:0;right:0;top:0;height:54px;z-index:4;pointer-events:none;transform-style:preserve-3d}
+  .pk-bande .m{position:absolute;inset:0;background:#6A55CC;border-radius:10px 10px 0 0;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;letter-spacing:.2em}
+  .pk-bande .m::after{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:conic-gradient(from -45deg at 50% 100%,#6A55CC 90deg,transparent 0) 0 0/14px 10px repeat-x}
+  .pk-bande .m.ar::before{content:"";position:absolute;left:0;bottom:-7px;border:7px solid transparent;border-left-color:#F6F4FF}
+  .pk.ouvert .pk-bande{animation:pk-vole 1.2s cubic-bezier(.25,.6,.4,1) forwards}
+  @keyframes pk-vole{0%{transform:none;opacity:1}25%{transform:translate(40px,-70px) rotateZ(14deg) rotateX(25deg);opacity:1}70%{opacity:.9}100%{transform:translate(110px,-170px) rotateZ(28deg) rotateX(75deg) rotateY(-35deg) scale(.6);opacity:0}}
+  .pk.ouvert .pk-bande .m{transform:none!important;clip-path:none!important}
+  .pk-ligne{position:absolute;left:22px;right:22px;top:54px;z-index:5;border-top:3px dashed rgba(255,255,255,.85);pointer-events:none;transition:opacity .2s}
+  .pk-lueur{position:absolute;left:22px;top:51px;height:8px;width:0;z-index:6;border-radius:99px;pointer-events:none;background:linear-gradient(90deg,rgba(196,186,244,0),#fff 70%,#E7E1FF);box-shadow:0 0 14px 5px rgba(170,150,255,.9),0 0 3px 1px #fff}
+  .pk-flash{position:absolute;left:-60px;right:-60px;top:52px;height:6px;z-index:7;border-radius:99px;pointer-events:none;background:#fff;box-shadow:0 0 30px 14px rgba(255,255,255,.95),0 0 60px 30px rgba(200,185,255,.6);transform:scaleX(0);opacity:0}
+  .pk.ouvert .pk-flash{animation:pk-flash .6s ease-out}
+  @keyframes pk-flash{0%{transform:scaleX(.1);opacity:1}35%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1.05);opacity:0}}
+  .pk.ouvert .pk-ligne,.pk.ouvert .pk-lueur,.pk.ouvert .pk-doigt{opacity:0}
+  .pk.sort .pk-sac{transform:translateY(118vh)}
+  .pk-doigt{position:absolute;left:12px;top:40px;z-index:8;width:34px;height:34px;border-radius:50%;background:#FFB547;box-shadow:0 0 0 7px rgba(255,181,71,.3);opacity:0;pointer-events:none}
+  .pk.aide .pk-doigt{animation:geste 1.6s ease-in-out infinite}
+  @keyframes geste{0%{opacity:0;transform:translateX(0)}15%{opacity:1}85%{opacity:1;transform:translateX(220px)}100%{opacity:0;transform:translateX(220px)}}
+  .pk-miette{position:absolute;z-index:7;width:6px;height:4px;background:#6A55CC;border-radius:1px;pointer-events:none;animation:pk-miette .5s ease-out forwards}
+  @keyframes pk-miette{to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(120deg)}}
+  .voile{position:fixed;inset:0;z-index:0;background:#1d1640;opacity:0;pointer-events:none;transition:opacity .4s}
+  .fin > *:not(.voile){position:relative;z-index:1}
+  /* les cartes dans le sachet, puis une par une */
+  .pile{position:absolute;left:50%;top:22px;width:150px;height:220px;margin-left:-75px;z-index:2;transform:translateY(118px) scale(1.42);transform-origin:50% 0;pointer-events:none;transition:transform .9s cubic-bezier(.3,1.15,.45,1) .4s}
+  .pk.sort .pile{transform:scale(1.42)}
+  .pile .pc{position:absolute;inset:0;opacity:0;transform:translateY(16px) scale(.86);transition:transform .55s cubic-bezier(.3,1.25,.5,1),opacity .35s}
   .pile .pc .carte{width:100%;box-shadow:0 10px 26px rgba(60,40,140,.22)}
   .pile.on{pointer-events:auto}
   .pile .pc.haut{opacity:1;transform:none;cursor:pointer;z-index:9}
   .pile .pc.d1{opacity:1;transform:translateY(-7px) scale(.95);z-index:8}
   .pile .pc.d2{opacity:1;transform:translateY(-13px) scale(.9);z-index:7}
   .pile .pc.part{opacity:1;transform:translateY(120vh) rotate(7deg);transition:transform .55s cubic-bezier(.55,0,.8,.2);z-index:10}
-  .pile .pc.haut .carte{animation:brille-c 1s ease-out .2s}
+  .pile.on .pc.haut .carte{animation:brille-c 1s ease-out .1s}
   @keyframes brille-c{0%,100%{box-shadow:0 10px 26px rgba(60,40,140,.22)}40%{box-shadow:0 0 0 6px rgba(255,210,94,.55),0 10px 26px rgba(60,40,140,.22)}}
   .eclat{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.95) 45%,rgba(255,236,170,.7) 52%,transparent 66%);background-size:260% 100%;background-position:130% 0;opacity:0}
-  .pile .pc.haut .eclat,.carte.tombe .eclat{animation:eclat 1.1s ease-out .35s both}
+  .pile.on .pc.haut .eclat,.carte.tombe .eclat{animation:eclat 1.1s ease-out .25s both}
   @keyframes eclat{0%{background-position:130% 0;opacity:0}20%{opacity:1}100%{background-position:-70% 0;opacity:0}}
   .carte.tombe{animation:tombe-c .6s cubic-bezier(.3,1.3,.5,1) both}
   @keyframes tombe-c{from{opacity:0;transform:translateY(-80px) scale(1.06)}to{opacity:1;transform:none}}
@@ -854,45 +874,81 @@ function finRepaso(){
 
 // ---------- Fin de série 1 : el sobre ----------
 function ecranSobre(){
-  const s = SER, sec = SECS[s.lot.sec], nb = s.lot.mots.length;
-  $("#app").innerHTML = `<div class="fin"><button class="saltar" id="b-saltar">Saltar${SVG.skip}</button>
+  const s = SER, sec = SECS[s.lot.sec], keys = s.lot.mots;
+  $("#app").innerHTML = `<div class="fin"><div class="voile" id="voile"></div><button class="saltar" id="b-saltar">Saltar${SVG.skip}</button>
     <h1>¡Serie ${S.nserie} completada!</h1><p class="sous">${esc(s.lot.titre)}${s.lot.nparts > 1 ? ` · parte ${s.lot.parte} de ${s.lot.nparts}` : ""}</p>
     <div class="jauge">${SVG.drop.replace("<svg", '<svg style="color:var(--blue)"')}${s.gotas} gotas<span class="tube"><i></i></span></div>
-    <div class="sachet" id="sachet"><div class="bande">EVOALA</div><div class="corps"><img src="${sec.icon}" alt=""><b>${esc(sec.name)}</b><span>${nb} cartas</span></div>
-      <div class="ligne"></div><div class="dechire" id="dechire"></div><div class="doigt"></div>
-      <div class="pile" id="pile">${s.lot.mots.map(k => `<div class="pc">${carteHtml(k, { best: Math.max(1, etat(k).best), num: numDe(sec, k),
-        etiq: s.avant[k].best === 0 ? `<span class="etiq nueva">Nueva</span>` : `<span class="etiq rep">Repasada</span>`, bas: `<span class="niv">${NIV[Math.max(1, etat(k).best)].court}</span>` }).replace(/<\/div>$/, '<span class="eclat"></span></div>')}</div>`).join("")}</div></div>
+    <div class="pk" id="pk">
+      <div class="pile" id="pile">${keys.map(k => `<div class="pc">${carteHtml(k, { best: Math.max(1, etat(k).best), num: numDe(sec, k),
+        etiq: s.avant[k].best === 0 ? `<span class="etiq nueva">Nueva</span>` : `<span class="etiq rep">Repasada</span>`, bas: `<span class="niv">${NIV[Math.max(1, etat(k).best)].court}</span>` }).replace(/<\/div>$/, '<span class="eclat"></span></div>')}</div>`).join("")}</div>
+      <div class="pk-sac" id="pk-sac"><div class="corps"><span class="rond-ic"><img src="${sec.icon}" alt=""></span><b>${esc(sec.name)}</b><span class="nb">${keys.length} carta${keys.length > 1 ? "s" : ""}</span><span class="marque">EVOALA</span></div><div class="dents"></div></div>
+      <div class="pk-bande" id="pk-bande"><div class="m ar" id="pk-ar">EVOALA</div><div class="m re" id="pk-re">EVOALA</div></div>
+      <div class="pk-ligne"></div><div class="pk-lueur" id="pk-lueur"></div><div class="pk-flash"></div><div class="pk-doigt"></div>
+    </div>
     <div class="consigne" id="consigne">Desliza el dedo sobre la línea${SVG.fleche}</div>
     <button class="lien-ouvrir" id="b-ouvrir">o toca aquí para abrir</button></div>`;
+  verifierHd($("#pile"));
   $("#b-saltar").onclick = () => { location.hash = "#"; };
-  const sa = $("#sachet"), dech = $("#dechire"), L = 214;
-  let max = 0, actif = false, x0 = 0, ouvert = false, tAide = setTimeout(() => sa.classList.add("aide"), 3000);
-  // le paquet descend, la première carte sort ; toucher la carte = elle part en bas, la suivante apparaît
-  const pcs = [...document.querySelectorAll("#pile .pc")], keys = s.lot.mots;
-  let i = -1;
+  const pk = $("#pk"), ar = $("#pk-ar"), re = $("#pk-re"), lu = $("#pk-lueur"), voile = $("#voile");
+  const W = 290, X0 = 22, L = W - 2 * X0, LIGNE = 54, TOL = 70;
+  const pcs = [...document.querySelectorAll("#pile .pc")];
+  let fait = 0, actif = false, dernierX = null, ouvert = false, i = 0, tAide = setTimeout(() => pk.classList.add("aide"), 2500);
+  pcs.forEach((c, j) => { c.className = "pc" + (j === 0 ? " haut" : j === 1 ? " d1" : j === 2 ? " d2" : ""); });
+  // la bande se déchire jusqu'au doigt : la partie déchirée se soulève, une lueur suit la découpe, le fond s'assombrit un peu
+  const dessiner = () => {
+    const x = X0 + fait * L;
+    ar.style.clipPath = `polygon(0 -12px, ${x}px -12px, ${x}px 100%, 0 100%)`;
+    re.style.clipPath = `polygon(${x}px -12px, 100% -12px, 100% 100%, ${x}px 100%)`;
+    ar.style.transformOrigin = `${x}px 100%`;
+    ar.style.transform = `rotate(${-Math.min(12, fait * 16)}deg) translateY(${-fait * 8}px)`;
+    lu.style.width = (fait * L) + "px";
+    voile.style.opacity = (fait * .28).toFixed(3);
+  };
+  dessiner();
+  const miette = x => { const m = document.createElement("span"); m.className = "pk-miette";
+    m.style.left = x + "px"; m.style.top = (LIGNE - 2) + "px"; m.style.setProperty("--dx", (Math.random() * 30 - 15) + "px"); m.style.setProperty("--dy", (-10 - Math.random() * 24) + "px");
+    pk.appendChild(m); setTimeout(() => m.remove(), 600); };
   const montrer = () => {
     pcs.forEach((c, j) => { c.className = "pc" + (j < i ? " part" : j === i ? " haut" : j === i + 1 ? " d1" : j === i + 2 ? " d2" : ""); });
     $("#consigne").innerHTML = `Toca la carta ${i < keys.length - 1 ? "para ver la siguiente" : "para guardarla"} · ${i + 1} / ${keys.length}`;
     Lab.play(MOTS[keys[i]]);
   };
-  const ouvrir = () => { if(ouvert) return; ouvert = true; clearTimeout(tAide); sa.classList.remove("aide"); sa.classList.add("ouvert", "sort");
+  // éclair, la bande s'envole, le sachet tombe, la première carte sort de l'ouverture
+  const ouvrir = () => {
+    if(ouvert) return; ouvert = true; clearTimeout(tAide); pk.classList.remove("aide");
+    fait = 1; dessiner(); Lab.ding();
+    pk.classList.add("ouvert"); voile.style.opacity = 0;
     $("#b-ouvrir").style.visibility = "hidden"; $("#consigne").textContent = "";
-    verifierHd($("#pile"));
-    setTimeout(() => { i = 0; $("#pile").classList.add("on"); montrer(); }, 700); };
+    setTimeout(() => pk.classList.add("sort"), 250);
+    setTimeout(() => { pk.classList.add("fin-pk"); $("#pile").classList.add("on"); montrer(); }, 1500);
+  };
+  const pos = e => { const r = pk.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  pk.addEventListener("pointerdown", e => {
+    if(ouvert) return; const q = pos(e);
+    if(Math.abs(q.y - LIGNE) > TOL) return;
+    actif = true; dernierX = q.x; pk.setPointerCapture(e.pointerId); pk.classList.remove("aide"); clearTimeout(tAide); e.preventDefault();
+  });
+  pk.addEventListener("pointermove", e => {
+    if(!actif || ouvert) return; const q = pos(e);
+    if(Math.abs(q.y - LIGNE) > TOL * 1.6) return;
+    const avant = X0 + fait * L;
+    if(q.x > avant && dernierX <= avant + 40){ fait = Math.min(1, (q.x - X0) / L); dessiner(); if(Math.random() < .5) miette(q.x); }
+    dernierX = q.x;
+    if(fait >= .85) ouvrir();
+  });
+  const lever = () => { actif = false; if(!ouvert){ clearTimeout(tAide); tAide = setTimeout(() => pk.classList.add("aide"), 3000); } };
+  pk.addEventListener("pointerup", lever); pk.addEventListener("pointercancel", lever);
+  $("#b-ouvrir").onclick = () => { if(ouvert) return;
+    const t0 = performance.now(), f0 = fait;
+    const pas = t => { fait = Math.min(1, f0 + (t - t0) / 450 * (1 - f0)); dessiner(); if(Math.random() < .4) miette(X0 + fait * L); fait < .99 ? requestAnimationFrame(pas) : ouvrir(); };
+    requestAnimationFrame(pas); };
+  // toucher la carte : elle part vers le bas, la suivante passe devant
   $("#pile").addEventListener("click", e => {
-    if(i < 0 || !e.target.closest(".pc.haut")) return;
+    if(!$("#pile").classList.contains("on") || !e.target.closest(".pc.haut")) return;
     Lab.stop(); i++;
     if(i >= keys.length){ pcs.forEach(c => c.className = "pc part"); $("#consigne").textContent = ""; setTimeout(() => { location.hash = "#cartas"; }, 500); return; }
     montrer();
   });
-  sa.addEventListener("pointerdown", e => { if(ouvert) return; const r = sa.getBoundingClientRect(); if(Math.abs(e.clientY - (r.top + 54)) > 70) return;
-    actif = true; x0 = r.left + 8; sa.setPointerCapture(e.pointerId); sa.classList.remove("aide"); clearTimeout(tAide); });
-  sa.addEventListener("pointermove", e => { if(!actif || ouvert) return; const r = sa.getBoundingClientRect();
-    if(Math.abs(e.clientY - (r.top + 54)) > 70) return;
-    max = Math.max(max, Math.min(1, (e.clientX - x0) / L)); dech.style.width = (max * L) + "px"; if(max >= .85) ouvrir(); });
-  const fin = () => { actif = false; if(!ouvert){ clearTimeout(tAide); tAide = setTimeout(() => sa.classList.add("aide"), 3000); } };
-  sa.addEventListener("pointerup", fin); sa.addEventListener("pointercancel", fin);
-  $("#b-ouvrir").onclick = ouvrir;
 }
 
 // ---------- Fin de série 2 : las cartas entran en el álbum ----------
