@@ -55,7 +55,10 @@
   .gros{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:62px;border-radius:18px;background:var(--violet);color:#fff;text-decoration:none;box-shadow:0 5px 0 var(--violet-dark);font-size:17px;font-weight:600;text-align:center}
   .gros small{font-size:12px;font-weight:400;opacity:.9}
   .gros.vert{background:var(--green);box-shadow:0 5px 0 #166652}
-  .outils{margin:30px 16px 0;padding:14px;border-radius:16px;border:2px dashed #CFC6F2;font-size:13px;color:var(--gray);display:grid;gap:10px}
+  .outils summary{font-weight:700;color:var(--violet-dark);cursor:pointer;min-height:24px}
+  .outils .row{display:flex;flex-wrap:wrap;gap:8px}
+  .outils{margin:12px 16px 0;padding:10px 14px;border-radius:16px;border:2px dashed #CFC6F2;font-size:13px;color:var(--gray);display:block}
+  .outils > span{display:block;margin:8px 0}
   .outils .row button{font-size:13px;font-weight:600;padding:9px 12px;border-radius:12px;background:#fff;color:var(--violet-dark);box-shadow:0 2px 8px rgba(60,40,140,.08)}
 
   /* la série */
@@ -445,7 +448,10 @@ function hub(){
       <a class="coll" href="#coleccion/${sec.i}">${SVG.libro}${appris(tousMots)} · ◆ ${domine(tousMots)}</a></div>
     <div class="sec-card"><img src="${sec.icon}" alt=""><div class="t"><div><b>${sec.i + 1} · ${esc(sec.name)}</b><span>${appris(sec.mots)} / ${sec.mots.length} · ◆ ${domine(sec.mots)}</span></div>
       <div class="barre"><i class="ap" style="width:${Math.round(appris(sec.mots) / sec.mots.length * 100)}%"></i><i style="width:${Math.round(domine(sec.mots) / sec.mots.length * 100)}%"></i></div></div></div>
-    <a class="stats-l" href="#stats">${SVG.stats}<span><b>Mis estadísticas</b><small>${appris(tousMots)} cartas · ${medailles(tousMots)} medallas · ${S.nserie} series · ${S.nrepaso} repasos</small></span>${SVG.chev}</a></header><div class="chemin">`;
+    <a class="stats-l" href="#stats">${SVG.stats}<span><b>Mis estadísticas</b><small>${appris(tousMots)} cartas · ${medailles(tousMots)} medallas · ${S.nserie} series · ${S.nrepaso} repasos</small></span>${SVG.chev}</a></header>
+    <details class="outils"><summary>Herramientas de prueba</summary>
+      <span>Test du moteur (chantier A) : série en parties Descubre · Comprende · Memoriza · Practica, avec les vraies activités du labo (simulée seulement si aucune activité ne convient au mot). Progression enregistrée sur cet appareil.${S.jours ? ` Jour simulé : +${S.jours}.` : ""}</span>
+      <div class="row"><button id="b-fin">Ver el final de serie</button><button id="b-jour">Avanzar 1 día</button><button id="b-passer">Saltar la serie</button><button id="b-reset">Reiniciar todo</button></div></details><div class="chemin">`;
   SECS.slice(0, sec.i).forEach(s => { h += `<div class="fini">${SVG.flor}${esc(s.name)} · jardín completo</div>`; });
   let n = 0;
   sec.tabs.forEach(t => {
@@ -465,9 +471,7 @@ function hub(){
     h += `<div class="roca" style="margin-left:-60px"><span class="r">${SVG.roca}</span><span><b>Roca · Repaso</b><span>Próximamente</span></span></div>`;
   });
   SECS.slice(sec.i + 1).forEach(s => { h += `<div class="sep loin"><span>${s.i + 1} · ${esc(s.name)} · ${s.mots.length} palabras</span></div>`; });
-  h += `<div class="outils"><b style="color:var(--violet-dark)">Herramientas de prueba</b>
-      <span>Test du moteur (chantier A) : série en parties Descubre · Comprende · Memoriza · Practica, avec les vraies activités du labo (simulée seulement si aucune activité ne convient au mot). Progression enregistrée sur cet appareil.${S.jours ? ` Jour simulé : +${S.jours}.` : ""}</span>
-      <div class="row"><button id="b-jour">Avanzar 1 día</button><button id="b-passer">Saltar la serie</button><button id="b-reset">Reiniciar todo</button></div></div></div>`;
+  h += `</div>`;
   const repaso = dues.length
     ? `<a class="gros sec" href="#repaso">${SVG.repaso}Repasar · ${dues.length} palabra${dues.length > 1 ? "s" : ""}</a>`
     : proch != null ? `<p class="info-rep">Próximo repaso ${quand(proch)}</p>` : "";
@@ -478,6 +482,10 @@ function hub(){
   $(".chemin").style.paddingBottom = dues.length ? "230px" : "160px";
   $("#b-reset").onclick = () => { if(confirm("¿Borrar toda la progresión del test?")){ localStorage.removeItem(KEY); charger(); hub(); } };
   $("#b-passer").onclick = () => { const l = lotCourant(); if(l){ l.mots.forEach(k => apprendre(k)); S.faits[l.id] = true; S.nserie++; sauver(); ANIM = l.id; hub(); } };
+  // test : termine la série en cours comme si elle était réussie, avec tout l'écran de fin (sachet, cartes, album)
+  $("#b-fin").onclick = () => { const l = lotCourant(); if(!l) return;
+    SER = { type: "serie", fini: true, gotas: 15, lot: l, avant: Object.fromEntries(l.mots.map(k => [k, { ...etat(k) }])) };
+    l.mots.forEach(k => apprendre(k)); S.faits[l.id] = true; S.nserie++; sauver(); ANIM = l.id; location.hash = "#fin"; };
   $("#b-jour").onclick = () => { S.jours++; sauver(); Lab.toast(`Día +${S.jours}`); hub(); };
   requestAnimationFrame(() => {
     tracer(anim);
