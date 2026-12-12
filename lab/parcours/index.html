@@ -451,7 +451,7 @@ function hub(){
     <a class="stats-l" href="#stats">${SVG.stats}<span><b>Mis estadísticas</b><small>${appris(tousMots)} cartas · ${medailles(tousMots)} medallas · ${S.nserie} series · ${S.nrepaso} repasos</small></span>${SVG.chev}</a></header>
     <details class="outils"><summary>Herramientas de prueba</summary>
       <span>Test du moteur (chantier A) : série en parties Descubre · Comprende · Memoriza · Practica, avec les vraies activités du labo (simulée seulement si aucune activité ne convient au mot). Progression enregistrée sur cet appareil.${S.jours ? ` Jour simulé : +${S.jours}.` : ""}</span>
-      <div class="row"><button id="b-fin">Ver el final de serie</button><button id="b-jour">Avanzar 1 día</button><button id="b-passer">Saltar la serie</button><button id="b-reset">Reiniciar todo</button></div></details><div class="chemin">`;
+      <div class="row"><button id="b-ult">Ir a la última actividad</button><button id="b-fin">Ver el final de serie</button><button id="b-jour">Avanzar 1 día</button><button id="b-passer">Saltar la serie</button><button id="b-reset">Reiniciar todo</button></div></details><div class="chemin">`;
   SECS.slice(0, sec.i).forEach(s => { h += `<div class="fini">${SVG.flor}${esc(s.name)} · jardín completo</div>`; });
   let n = 0;
   sec.tabs.forEach(t => {
@@ -483,6 +483,7 @@ function hub(){
   $("#b-reset").onclick = () => { if(confirm("¿Borrar toda la progresión del test?")){ localStorage.removeItem(KEY); charger(); hub(); } };
   $("#b-passer").onclick = () => { const l = lotCourant(); if(l){ l.mots.forEach(k => apprendre(k)); S.faits[l.id] = true; S.nserie++; sauver(); ANIM = l.id; hub(); } };
   // test : termine la série en cours comme si elle était réussie, avec tout l'écran de fin (sachet, cartes, album)
+  $("#b-ult").onclick = allerDerniere;
   $("#b-fin").onclick = () => { const l = lotCourant(); if(!l) return;
     SER = { type: "serie", fini: true, gotas: 15, lot: l, avant: Object.fromEntries(l.mots.map(k => [k, { ...etat(k) }])) };
     l.mots.forEach(k => apprendre(k)); S.faits[l.id] = true; S.nserie++; sauver(); ANIM = l.id; location.hash = "#fin"; };
@@ -726,7 +727,31 @@ function barre(){
   }).join("")}</div>`;
 }
 const PARTIE_DE = { D1: "Descubre", D2: "Descubre", C: "Comprende", M: "Memoriza", P: "Practica" };
+// Outil de test : joue toute la série en « réussi », sans rien afficher, et s'arrête juste avant la dernière
+// activité (Pratique) ; on la fait pour de vrai et on voit la vraie fin de série.
+let SIMU = false;
+function allerDerniere(){
+  const lot = lotCourant(); if(!lot) return;
+  SER = nouvelleSerie(); SIMU = true;
+  let snap = null;
+  try {
+    for(let g = 0; g < 300; g++){
+      const avant = { ser: structuredClone(SER), mots: structuredClone(S.mots), nact: S.nact };
+      const a = prochaine(); if(!a) break;
+      snap = avant;
+      const s = SER, keys = a.groupe ? a.mots : [a.k];
+      s.courant = a;
+      keys.forEach(k => { s.vu[k] = s.i; }); s.dernierMot = a.groupe ? null : a.k;
+      if(a.act){ s.dernierAct = a.act; s.usage[a.act] = (s.usage[a.act] || 0) + 1; }
+      if(a.etape === "D2" && a.act) (s.d2fam[a.k] ||= []).push(...fams(actPar(a.act)));
+      resultat(Object.fromEntries(keys.map(k => [k, "reussi"])));
+    }
+  } finally { SIMU = false; }
+  if(snap){ SER = snap.ser; SER.lot = lot; S.mots = snap.mots; S.nact = snap.nact; sauver(); }
+  location.hash = "#serie";
+}
 function ecranSerie(){
+  if(SIMU) return;
   const s = SER, reprise = !!s.courant && !s.courant.nouveau;   // on revient d'une sortie : même activité qu'avant
   const a = s.courant ||= prochaine();
   if(!a) return s.type === "serie" ? finSerie() : finRepaso();
