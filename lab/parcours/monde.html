@@ -378,9 +378,11 @@ function decor(m, W, H){
 function construire(mi){
   const m = DATA[mi], H = $("#scene").clientHeight, n = m.lots.length;
   const W = MARGE * 2 + (n - 1) * PAS + 160;
-  const yN = i => Math.round(H * .74 + Math.sin(i * 1.25) * Math.min(34, H * .06));
+  // le nom sous le rond (≈ 26 px, 44 px sous le centre) doit rester visible même sur petit écran
+  const AMPL = Math.min(28, H * .06), YC = Math.min(H * .74, H - 96 - AMPL);
+  const yN = i => Math.round(YC + Math.sin(i * 1.25) * AMPL);
   const pts = m.lots.map((l, i) => ({ x: MARGE + i * PAS, y: yN(i) }));
-  const porte = { x: pts[n - 1].x + 150, y: Math.round(H * .74) + 8 };
+  const porte = { x: pts[n - 1].x + 150, y: Math.round(YC) + 8 };
   const d = decor(m, W, H);
   $("#ciel").style.background = `linear-gradient(${m.ciel[0]}, ${m.ciel[1]} 70%)`;
   // la route : une courbe lisse qui passe par tous les ronds
@@ -454,7 +456,7 @@ function bandeau(){
     $("#s-info").textContent = `Serie ${DATA.slice(0, MI).reduce((a, d) => a + d.lots.length, 0) + FAITS[MI] + 1} · ${c.n * 4 + 4} actividades · ~5 min`; }
 }
 function voirMonde(i){
-  VUE_MI = i; construire(i); bandeau();
+  VUE_MI = i; bandeau(); construire(i);   // le bandeau d'abord : sa hauteur fixe celle de la scène
   const ici = i === MI ? G.lN[FAITS[i]] : i < MI ? G.lP : G.lN[0];
   const p = placerEvo(ici); $("#evo").style.display = $("#ombre").style.display = i === MI ? "" : "none";
   camera(i === MI ? p.x : i < MI ? G.W : 0);
