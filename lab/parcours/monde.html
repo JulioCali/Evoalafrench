@@ -32,7 +32,16 @@
   .ciel{position:absolute;inset:0}
   .vue{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .vue::-webkit-scrollbar{display:none}
-  .monde{position:relative;height:100%}
+  .monde{position:relative;height:100%;overflow:hidden}
+  /* après la porte : brume et aperçu du monde suivant */
+  .brume{position:absolute;top:0;bottom:0;z-index:2;pointer-events:none}
+  .apercu{position:absolute;z-index:3;transform:translate(-50%,-50%);width:170px;background:#fff;border-radius:20px;padding:14px 12px 12px;display:grid;justify-items:center;gap:3px;text-align:center;box-shadow:0 8px 24px rgba(40,20,120,.18)}
+  .apercu img{width:58px;height:58px;border-radius:16px;margin-top:-40px;border:3px solid #fff;background:#fff;box-shadow:0 4px 10px rgba(40,20,120,.15)}
+  .apercu small{font-size:11.5px;color:var(--gray);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:4px}
+  .apercu b{font-size:18px;color:#2B2340}
+  .apercu span{font-size:12.5px;color:var(--violet-dark);font-weight:600;display:flex;align-items:center;gap:5px}
+  .apercu span svg{width:14px;height:14px}
+  .apercu.fin{background:linear-gradient(#FFF8E6,#fff)}
   .couche{position:absolute;left:0;top:0;bottom:0;pointer-events:none;will-change:transform}
   .couche svg{position:absolute;left:0;top:0;display:block}
   .route{position:absolute;left:0;top:0;pointer-events:none}
@@ -377,7 +386,8 @@ function decor(m, W, H){
 // ---------- Construire un monde ----------
 function construire(mi){
   const m = DATA[mi], H = $("#scene").clientHeight, n = m.lots.length;
-  const W = MARGE * 2 + (n - 1) * PAS + 160;
+  const VW = $("#vue").clientWidth || 390;
+  const W = MARGE + (n - 1) * PAS + 150 + Math.max(300, VW * .8);   // de quoi centrer la porte et voir l'aperçu au-delà
   // le nom sous le rond (≈ 26 px, 44 px sous le centre) doit rester visible même sur petit écran
   const AMPL = Math.min(28, H * .06), YC = Math.min(H * .74, H - 96 - AMPL);
   const yN = i => Math.round(YC + Math.sin(i * 1.25) * AMPL);
@@ -426,6 +436,12 @@ function construire(mi){
     <defs><linearGradient id="lumiP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6C9"/><stop offset="1" stop-color="#FFC84A"/></linearGradient></defs></svg></div>`;
   h += `<div class="ombre" id="ombre"></div><div class="evo" id="evo"><img src="/img/ui/evo.png" alt="Evo"></div>
     <div class="reg" id="reg">${SVG.regadera}</div>`;
+  // au-delà de la porte : la brume se lève sur le monde suivant
+  const ax = porte.x + Math.max(150, (W - porte.x) * .58), ay = Math.round(H * .4);
+  h += `<div class="brume" style="left:${porte.x - 20}px;width:${W - porte.x + 20}px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55) 35%,${suiv ? suiv.ciel[1] : "#FFF8E6"} 85%)"></div>`;
+  h += suiv ? `<div class="apercu" style="left:${ax}px;top:${ay}px"><img src="${suiv.ic}" alt=""><small>Próximo mundo</small><b>${esc(suiv.nom)}</b><span>${suiv.lots.length} series</span>
+      <span style="color:var(--gray);font-weight:500">${mi < MI ? "¡Ya abierto!" : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Termina ${esc(m.nom)}`}</span></div>`
+    : `<div class="apercu fin" style="left:${ax}px;top:${ay}px"><img src="/img/ui/evo-happy.png" alt=""><small>Fin del recorrido</small><b>¡Bravo!</b><span>Ya sabes sobrevivir en Francia</span></div>`;
   const mo = $("#monde"); mo.style.width = W + "px"; mo.innerHTML = h;
   const ch = $("#chemin"), L = ch.getTotalLength();
   // longueur du chemin au niveau de chaque rond (pour faire marcher Evo d'un rond à l'autre)
