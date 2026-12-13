@@ -325,8 +325,13 @@
   @keyframes plouf{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.3)}}
   .noeud .evo-a{position:absolute;left:-92px;top:4px;width:74px;pointer-events:none}
   .noeud.cour.pop .anneau{animation:popn .8s cubic-bezier(.3,.7,.4,1.5)}
-  .noeud.cour.pop .evo{animation:hop 1s ease-out}
-  @keyframes popn{from{transform:scale(.4);opacity:.3}to{transform:none;opacity:1}}
+  .noeud.cour.pop .evo{animation:none}
+  .evo-vol{position:fixed;z-index:30;pointer-events:none;transform-origin:50% 100%}
+  .noeud.cour.arrive:not(.pop) .anneau{transform:scale(.62);opacity:.85}
+  .noeud.cour.arrive:not(.pop) .bulle,.noeud.cour.arrive:not(.pop) .lbl{opacity:0}
+  .noeud.cour.pop .bulle,.noeud.cour.pop .lbl{animation:apparait .45s ease-out .25s both}
+  @keyframes apparait{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes popn{from{transform:scale(.62);opacity:.85}to{transform:none;opacity:1}}
   @keyframes hop{0%{transform:translateY(-90px);opacity:0}55%{transform:translateY(8px);opacity:1}75%{transform:translateY(-10px)}100%{transform:none}}
 </style>
 </head>
@@ -483,6 +488,8 @@ const decal = n => Math.round(Math.sin(n * .9) * AMP() * 2);   // ×2 : dans la 
 function hub(){
   const anim = ANIM; ANIM = null;
   const cour = lotCourant(), sec = SECS[cour ? cour.sec : SECS.length - 1];
+  // la série juste avant la série en cours garde la même place pendant et après l'arrosage (pas de saut)
+  const avant = cour ? LOTS[LOTS.indexOf(cour) - 1] : null, borne = x => Math.max(-80, Math.min(80, x));
   const tousMots = Object.keys(MOTS), dues = aRevoir(), proch = prochainRepaso();
   let h = `<header class="hdr"><div class="l1"><a class="rond" href="../" aria-label="Volver al laboratorio">${SVG.back}</a>
       <span class="titre">Mi recorrido</span><span class="pill">Vuelta ${S.vuelta}</span>
@@ -499,7 +506,7 @@ function hub(){
     if(t.lots.every(l => S.faits[l.id]) && !t.lots.some(l => l.id === anim)){ h += `<div class="fini">${SVG.flor}${esc(t.name)} · jardín completo · ◆ ${domine(t.mots)} / ${t.mots.length}</div>`; return; }
     h += `<div class="sep"><span>${esc(t.name)} · ${appris(t.mots)} / ${t.mots.length}</span></div>`;
     t.lots.forEach(l => {
-      const d = decal(n++), titre = esc(l.titre) + (l.nparts > 1 ? ` ${l.parte}/${l.nparts}` : "");
+      const d0 = decal(n++), d = (l === avant || l === cour) ? borne(d0) : d0, titre = esc(l.titre) + (l.nparts > 1 ? ` ${l.parte}/${l.nparts}` : "");
       if(l.id === anim) h += `<div class="noeud anim" id="arrose" style="margin-left:${Math.max(-80, Math.min(80, d))}px"><span class="reg">${SVG.regadera}</span><span class="gouttes">${SVG.drop.repeat(6)}</span><span class="plouf"></span><span class="plouf p2"></span>
           <span class="b">${SVG.play}</span><span class="lbl">Serie ${S.nserie}</span><img class="evo-a" id="evo-a" src="/img/ui/evo.png" alt="Evo"></div>`;
       else if(l === cour && anim) h += `<div class="noeud futur${d > 0 ? " lg" : ""}" id="suiv-a" style="margin-left:${d}px"><span class="b">${SVG.brote}</span><span class="lbl">${titre}</span></div>`;
@@ -532,7 +539,7 @@ function hub(){
   requestAnimationFrame(() => {
     tracer(anim);
     if(anim) return animerArrosage();
-    const ici = $("#ici"); if(ici){ ici.scrollIntoView({ block: "center" }); if(POP){ ici.classList.add("pop"); POP = false; } }
+    const ici = $("#ici"); if(ici){ ici.scrollIntoView({ block: "center" }); if(POP){ arriverIci(ici, POP); POP = false; } }
   });
 }
 // ---------- Le sentier en pointillés ----------
@@ -571,6 +578,28 @@ function tracer(anim){
   ch.insertAdjacentHTML("afterbegin", svg + "</svg>");
   ch._nAnim = nAnim;
 }
+// Après l'arrosage : le hub est redessiné sans bouger la vue (la nouvelle série reste là où elle était),
+// puis Evo saute en arc depuis la série fleurie jusqu'à la nouvelle série, qui s'ouvre en douceur.
+function arriverIci(ici, pop){
+  if(typeof pop !== "object" || pop.y == null){ ici.classList.add("pop"); return; }
+  const b = ici.querySelector(".anneau"), r = b.getBoundingClientRect();
+  scrollBy(0, r.top + r.height / 2 - pop.y);
+  ici.classList.add("arrive");
+  const evo = ici.querySelector(".evo");
+  if(!evo || !pop.evo){ ici.classList.add("pop"); return; }
+  const fin = evo.getBoundingClientRect(), dep = pop.evo;
+  const v = document.createElement("img"); v.src = "/img/ui/evo-happy.png"; v.alt = ""; v.className = "evo-vol";
+  Object.assign(v.style, { left: dep.left + "px", top: dep.top + "px", width: dep.width + "px" });
+  document.body.appendChild(v); evo.style.opacity = 0;
+  const dx = fin.left - dep.left, dy = fin.top - dep.top, haut = Math.min(-60, dy / 2 - 90), k = fin.width / dep.width;
+  const a = v.animate([
+    { transform: "translate(0,0) scale(1)" },
+    { transform: `translate(${dx * .5}px,${haut}px) scale(${(1 + k) / 2}) rotate(${dx > 0 ? 8 : -8}deg)`, offset: .5 },
+    { transform: `translate(${dx}px,${dy}px) scale(${k})` }
+  ], { duration: 950, easing: "cubic-bezier(.45,0,.35,1)", fill: "forwards" });
+  setTimeout(() => ici.classList.add("pop"), 650);
+  a.onfinish = () => { evo.style.opacity = ""; v.remove(); ici.classList.remove("arrive"); };
+}
 // Fin de série : la regadera arrose le rond de la série, il fleurit, puis le chemin se dessine jusqu'à la suivante
 function animerArrosage(){
   const n = $("#arrose"); if(!n) return;
@@ -582,7 +611,11 @@ function animerArrosage(){
   // la caméra se place entre les deux ronds pour qu'on voie tout le chemin se dessiner
   setTimeout(() => { const s = $("#suiv-a"); if(!s) return; const a = n.getBoundingClientRect(), b = s.getBoundingClientRect();
     scrollBy({ top: (a.top + b.bottom) / 2 - innerHeight / 2, behavior: "smooth" }); }, 2700);
-  setTimeout(() => { if(location.hash === "" || location.hash === "#"){ POP = true; hub(); } }, fin);
+  // on note où sont la série suivante et Evo, pour que le nouveau hub reprenne exactement là (pas de saut)
+  setTimeout(() => { if(location.hash === "" || location.hash === "#"){
+    const sv = $("#suiv-a .b"), ev = $("#evo-a");
+    POP = { y: sv ? sv.getBoundingClientRect().top + sv.offsetHeight / 2 : null, evo: ev ? ev.getBoundingClientRect() : null };
+    hub(); } }, fin);
 }
 // Fin de série : un mot nouveau passe au niveau 1 (« Aprendida ») et sera proposé en repaso le lendemain
 function apprendre(k){
