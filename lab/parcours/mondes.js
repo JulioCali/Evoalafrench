@@ -5,10 +5,10 @@
 // ---------- Décor : illustration flat « Paris », lumière venant de la gauche ----------
 const rnd = (seed => () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; });
 const f1 = v => Math.round(v * 10) / 10;
-const DEFS = `<defs>
+const defs = soir => `<defs>
   <pattern id="rail" width="4.5" height="12" patternUnits="userSpaceOnUse"><rect width="1.3" height="12" fill="#2E2A3A"/><circle cx="2.6" cy="6" r="1.6" fill="none" stroke="#2E2A3A" stroke-width=".9"/></pattern>
   <pattern id="zinc" width="7" height="60" patternUnits="userSpaceOnUse"><rect width="7" height="60" fill="#7F8BA5"/><rect x="5.8" width="1.2" height="60" fill="#6D7893"/></pattern>
-  <linearGradient id="vitre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9D3EC"/><stop offset=".55" stop-color="#8EADD4"/><stop offset="1" stop-color="#7895C2"/></linearGradient>
+  <linearGradient id="vitre" x1="0" y1="0" x2="1" y2="1">${soir ? '<stop offset="0" stop-color="#FFE7A8"/><stop offset=".6" stop-color="#F6C86B"/><stop offset="1" stop-color="#E9A950"/>' : '<stop offset="0" stop-color="#B9D3EC"/><stop offset=".55" stop-color="#8EADD4"/><stop offset="1" stop-color="#7895C2"/>'}</linearGradient>
   <linearGradient id="vitrine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4D9"/><stop offset="1" stop-color="#F6D9A6"/></linearGradient>
   <linearGradient id="lumi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6C9"/><stop offset="1" stop-color="#FFD66B"/></linearGradient>
 </defs>`;
@@ -193,47 +193,295 @@ const THEMES = {
   gare: { boutiques: [["BILLETS", "cadeaux", "#3BA7E8"], ["RELAY", "livres", "#E85D5D"], ["CAFÉ DE LA GARE", "cafe", "#2F6E58"], ["CONSIGNE", "cadeaux", "#7B66D9"], ["TAXIS", "cadeaux", "#F2A541"]], props: ["metro", "bus", "banc"], monument: "gare" },
   visitas: { boutiques: [["MUSÉE", "livres", "#7B66D9"], ["BILLETTERIE", "cadeaux", "#3BA7E8"], ["SOUVENIRS", "cadeaux", "#E85D5D"], ["GALERIE", "mode", "#2F6E58"], ["CAFÉ", "cafe", "#F2A541"]], props: ["morris", "banc", "bus"], monument: "arc" },
   cafes: { boutiques: [["BISTROT", "cafe", "#C0392B"], ["BOULANGERIE", "pain", "#F2A541"], ["CRÊPERIE", "pain", "#3BA7E8"], ["FROMAGERIE", "cadeaux", "#2FA37A"], ["BRASSERIE", "cafe", "#7B66D9"]], props: ["terrasse", "etal", "terrasse"], monument: "sacre" },
-  hotel: { boutiques: [["HÔTEL DU NORD", "cadeaux", "#2F6E58"], ["RÉCEPTION", "livres", "#7B66D9"], ["PETIT-DÉJEUNER", "pain", "#F2A541"], ["LAVERIE", "mode", "#3BA7E8"], ["HÔTEL", "cadeaux", "#C0392B"]], props: ["banc", "terrasse", "morris"], monument: "eiffel" },
-  urgences: { boutiques: [["PHARMACIE", "pharma", "#2FA37A"], ["LA POSTE", "cadeaux", "#F2A541"], ["BANQUE", "livres", "#3BA7E8"], ["OPTICIEN", "pharma", "#7B66D9"], ["TABAC", "livres", "#C0392B"]], props: ["bus", "morris", "banc"], monument: "notre" },
+  hotel: { boutiques: [["HÔTEL DU NORD", "cadeaux", "#2F6E58"], ["PETIT-DÉJEUNER", "pain", "#F2A541"], ["LAVERIE", "mode", "#3BA7E8"], ["HÔTEL DES ARTS", "cadeaux", "#C0392B"], ["RÉCEPTION", "livres", "#7B66D9"]], props: ["chariot", "banc", "terrasse"], monument: "eiffel" },
+  urgences: { boutiques: [["PHARMACIE", "pharma", "#2FA37A"], ["LA POSTE", "cadeaux", "#F2A541"], ["BANQUE", "livres", "#3BA7E8"], ["OPTICIEN", "pharma", "#7B66D9"], ["TABAC", "livres", "#C0392B"]], props: ["ambulance", "bus", "banc"], monument: "notre" },
   sorties: { boutiques: [["CINÉMA", "cadeaux", "#C0392B"], ["THÉÂTRE", "mode", "#7B66D9"], ["CAFÉ", "cafe", "#2F6E58"], ["LIBRAIRIE", "livres", "#3BA7E8"], ["DISQUAIRE", "livres", "#F2A541"]], props: ["morris", "terrasse", "banc"], monument: "magasin" },
-  bonus: { boutiques: [["BOULANGERIE", "pain", "#E85D5D"], ["SOUVENIRS", "cadeaux", "#3BA7E8"], ["CAFÉ", "cafe", "#2F6E58"], ["MARCHÉ", "cadeaux", "#F2A541"], ["LIBRAIRIE", "livres", "#7B66D9"]], props: ["metro", "etal", "terrasse"], monument: "sacre" }
+  bonus: { boutiques: [["BOULANGERIE", "pain", "#E85D5D"], ["SOUVENIRS", "cadeaux", "#3BA7E8"], ["CAFÉ", "cafe", "#2F6E58"], ["GALERIE", "mode", "#F2A541"], ["LIBRAIRIE", "livres", "#7B66D9"]], props: ["lampe", "banc", "lampe"], monument: "eiffel" }
 };
 const MURS = [["#F4E8D2", "#E2D1B1", "#E9DAC0"], ["#EFE1C8", "#DCC9A7", "#E4D3B6"], ["#F6ECDC", "#E5D6BC", "#ECDFC9"], ["#EDE0CB", "#D9C8AA", "#E2D3BA"]];
 const DEVANTURES = ["#2B3A55", "#3D2B3F", "#1F4A3D", "#5A2E2E", "#2B2340"];
 
+// ---------- Bâtiments et objets propres à chaque monde ----------
+// Chaque fonction dessine à partir du trottoir (b) ; k = échelle. q(v) = v mis à l'échelle et arrondi.
+const R = (x, y, w, h, f, extra = "") => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${f}" ${extra}/>`;
+const fenetreArc = (x, y, w, h, k) => `<path d="M${f1(x - 2 * k)} ${f1(y + h)} V${f1(y + w / 2)} a${f1(w / 2 + 2 * k)} ${f1(w / 2 + 2 * k)} 0 0 1 ${f1(w + 4 * k)} 0 V${f1(y + h)}z" fill="#FBF6EC"/>
+  <path d="M${f1(x)} ${f1(y + h)} V${f1(y + w / 2)} a${f1(w / 2)} ${f1(w / 2)} 0 0 1 ${f1(w)} 0 V${f1(y + h)}z" fill="url(#vitre)"/>${R(x + w / 2 - .6 * k, y, 1.2 * k, h, "#FBF6EC")}`;
+
+// Transporte : la grande gare, avec un train sous la verrière
+function gareHall(x, b, k){
+  const q = v => v * k, w = q(300), h = q(205), t = b - h, cx = x + w / 2;
+  let s = R(x, t + q(34), w, h - q(34), "#EFE3CC") + R(x + w - q(8), t + q(34), q(8), h - q(34), "#DCC9A8");
+  s += R(x + q(62), t, w - q(124), h, "#F5EBD8") + R(x + q(56), t - q(10), w - q(112), q(14), "#E2D3B6") + R(x + q(56), t + q(4), w - q(112), q(3), "#D2C09D");
+  s += R(x - q(3), t + q(30), q(66), q(6), "#E2D3B6") + R(x + w - q(63), t + q(30), q(66), q(6), "#E2D3B6");
+  for(let i = 0; i < 5; i++){ const sx = x + q(80) + i * (w - q(160)) / 4;   // statues sur l'attique
+    s += `<circle cx="${f1(sx)}" cy="${f1(t - q(22))}" r="${f1(q(4))}" fill="#D6C6A5"/>${R(sx - q(4), t - q(19), q(8), q(10), "#D6C6A5")}${R(sx - q(6), t - q(11), q(12), q(3), "#C9B791")}`; }
+  s += `<text x="${f1(cx)}" y="${f1(t - q(.5))}" font-size="${f1(q(8.5))}" font-weight="700" text-anchor="middle" fill="#7A6A4E" font-family="Georgia,serif" letter-spacing="${f1(q(2.5))}">GARE DE PARIS</text>`;
+  // horloge
+  s += `<circle cx="${f1(cx)}" cy="${f1(t + q(24))}" r="${f1(q(12))}" fill="#fff" stroke="#3C3552" stroke-width="${f1(q(2))}"/><path d="M${f1(cx)} ${f1(t + q(24))} v${f1(-q(8))} M${f1(cx)} ${f1(t + q(24))} h${f1(q(6))}" stroke="#3C3552" stroke-width="${f1(q(1.6))}" stroke-linecap="round"/>`;
+  // la verrière en arc, avec le train dedans
+  const r = q(66), ay = t + q(44) + r, bas = b - q(8);
+  s += `<path d="M${f1(cx - r - q(5))} ${f1(bas)} V${f1(ay)} a${f1(r + q(5))} ${f1(r + q(5))} 0 0 1 ${f1(2 * r + q(10))} 0 V${f1(bas)}z" fill="#E2D3B6"/>`;
+  s += `<path d="M${f1(cx - r)} ${f1(bas)} V${f1(ay)} a${f1(r)} ${f1(r)} 0 0 1 ${f1(2 * r)} 0 V${f1(bas)}z" fill="url(#vitre)"/>`;
+  s += train(cx - r + q(4), bas, 2 * r - q(8), k, true);
+  for(let gx = cx - r + q(14); gx < cx + r; gx += q(14)) s += R(gx - q(.7), t + q(44), q(1.4), ay - t - q(44) + q(50), "#FBF6EC", 'opacity=".9"');
+  for(let gy = ay - r + q(16); gy < ay + q(46); gy += q(18)) s += R(cx - r, gy, 2 * r, q(1.4), "#FBF6EC", 'opacity=".9"');
+  // pavillons : fenêtres en arc et portes
+  [x + q(14), x + w - q(48)].forEach(px => { for(let i = 0; i < 2; i++) s += fenetreArc(px + i * q(18), t + q(52), q(12), q(28), k) + fenetreArc(px + i * q(18), t + q(102), q(12), q(28), k); });
+  [x + q(18), x + w - q(46)].forEach(px => { s += `<path d="M${f1(px)} ${b} v${f1(-q(30))} a${f1(q(14))} ${f1(q(14))} 0 0 1 ${f1(q(28))} 0 v${f1(q(30))}z" fill="#4A3529"/>` + R(px + q(4), b - q(28), q(20), q(14), "url(#vitrine)", 'opacity=".85"'); });
+  return s;
+}
+// un train (nez à droite) ; dansGare : posé sur un quai
+function train(x, b, len, k, dansGare){
+  const q = v => v * k, h = q(34), y = b - h - q(5);
+  let s = dansGare ? R(x - q(4), b - q(5), len + q(8), q(5), "#9A9AA8") : "";
+  s += `<path d="M${f1(x)} ${f1(y + q(4))} q0 ${f1(-q(4))} ${f1(q(4))} ${f1(-q(4))} H${f1(x + len - q(30))} q${f1(q(26))} 0 ${f1(q(30))} ${f1(h - q(4))} H${f1(x)}z" fill="#F7F7FA"/>`;
+  s += R(x, y + h - q(9), len - q(2), q(5), "#3E5BA9") + R(x, y + h - q(4), len - q(2), q(2), "#E85D5D");
+  s += `<path d="M${f1(x + len - q(26))} ${f1(y + q(3))} q${f1(q(14))} ${f1(q(2))} ${f1(q(20))} ${f1(q(13))} H${f1(x + len - q(26))}z" fill="#2B3A55"/>`;
+  for(let wx = x + q(8); wx < x + len - q(40); wx += q(16)) s += R(wx, y + q(7), q(11), q(9), "#2B3A55", `rx="${f1(q(2))}"`) + R(wx + q(1.5), y + q(8), q(4), q(3), "#fff", 'opacity=".35"');
+  s += R(x + q(14), y - q(5), q(14), q(2), "#3C3552") + `<path d="M${f1(x + q(18))} ${f1(y - q(5))} l${f1(q(5))} ${f1(-q(7))} l${f1(q(5))} ${f1(q(7))}" stroke="#3C3552" stroke-width="${f1(q(1.2))}" fill="none"/>`;
+  for(let rx = x + q(10); rx < x + len - q(10); rx += q(40)) s += `<circle cx="${f1(rx)}" cy="${f1(y + h + q(1))}" r="${f1(q(3.5))}" fill="#3C3552"/><circle cx="${f1(rx + q(9))}" cy="${f1(y + h + q(1))}" r="${f1(q(3.5))}" fill="#3C3552"/>`;
+  return s;
+}
+// Comida : les halles en fer et verre, avec les étals dedans
+function halles(x, b, k){
+  const q = v => v * k, w = q(250), h = q(150), t = b - h, cx = x + w / 2, vert = "#2E6B4E";
+  let s = `<path d="M${f1(x - q(6))} ${f1(t + q(40))} L${f1(cx)} ${f1(t - q(6))} L${f1(x + w + q(6))} ${f1(t + q(40))}z" fill="url(#vitre)"/>`;
+  for(let i = 1; i < 8; i++){ const px = x + w * i / 8; s += `<path d="M${f1(px)} ${f1(t + q(40))} L${f1(cx + (px - cx) * .15)} ${f1(t + q(2))}" stroke="${vert}" stroke-width="${f1(q(1.6))}"/>`; }
+  s += `<path d="M${f1(x - q(6))} ${f1(t + q(40))} L${f1(cx)} ${f1(t - q(6))} L${f1(x + w + q(6))} ${f1(t + q(40))}" stroke="${vert}" stroke-width="${f1(q(4))}" fill="none" stroke-linejoin="round"/>`;
+  s += R(x, t + q(40), w, h - q(40), "url(#vitre)") + R(x, t + q(40), w, q(16), vert);
+  s += `<text x="${f1(cx)}" y="${f1(t + q(51.5))}" font-size="${f1(q(9))}" font-weight="700" text-anchor="middle" fill="#F7E3A8" font-family="Georgia,serif" letter-spacing="${f1(q(2.5))}">MARCHÉ COUVERT</text>`;
+  // arcades en fer
+  const n = 5, aw = w / n;
+  for(let i = 0; i < n; i++){ const ax = x + i * aw;
+    s += `<path d="M${f1(ax)} ${f1(t + q(56))} h${f1(aw)} v${f1(q(14))} a${f1(aw / 2)} ${f1(q(16))} 0 0 0 ${f1(-aw)} 0z" fill="${vert}"/>`;
+    s += R(ax + aw / 2 - q(.8), t + q(70), q(1.6), b - t - q(70) - q(30), vert, 'opacity=".7"'); }
+  for(let i = 0; i <= n; i++) s += R(x + i * aw - q(2.5), t + q(40), q(5), h - q(40), vert);
+  // étals vus à travers les vitres
+  for(let i = 0; i < n; i++){ const ex = x + i * aw + q(6), ew = aw - q(12), ey = b - q(30);
+    s += R(ex, ey, ew, q(30), "#C79A63") + R(ex, ey, ew, q(3), "#A87C49");
+    for(let j = 0; j < 4; j++) s += `<circle cx="${f1(ex + q(6) + j * (ew - q(12)) / 3)}" cy="${f1(ey - q(3))}" r="${f1(q(4))}" fill="${["#E85D5D", "#F2A541", "#7CC36B", "#F7D046"][(i + j) % 4]}"/>`;
+    const st = ew / 4;
+    for(let j = 0; j < 4; j++) s += `<path d="M${f1(ex + j * st)} ${f1(ey - q(18))} h${f1(st)} v${f1(q(5))} a${f1(st / 2)} ${f1(q(3))} 0 0 1 ${f1(-st)} 0z" fill="${j % 2 ? "#fff" : ["#E85D5D", "#2FA37A", "#3BA7E8", "#F2A541", "#7B66D9"][i]}"/>`; }
+  return s;
+}
+// Visitas : le palais-musée, ses colonnes, ses bannières et la pyramide de verre
+function palais(x, b, k){
+  const q = v => v * k, w = q(330), h = q(165), t = b - h, cx = x + w / 2;
+  let s = R(x, t + q(20), w, h - q(20), "#F1E5CC") + R(x + w - q(8), t + q(20), q(8), h - q(20), "#DECBA9");
+  // pavillon central : plus haut, fronton, dôme carré
+  s += `<path d="M${f1(cx - q(52))} ${f1(t - q(16))} q${f1(q(52))} ${f1(-q(46))} ${f1(q(104))} 0z" fill="#7F8BA5"/>` + R(cx - q(4), t - q(60), q(8), q(14), "#7F8BA5");
+  s += R(cx - q(58), t - q(16), q(116), h + q(16), "#F5EBD8") + `<path d="M${f1(cx - q(48))} ${f1(t + q(8))} L${f1(cx)} ${f1(t - q(12))} L${f1(cx + q(48))} ${f1(t + q(8))}z" fill="#E7D7BA"/><circle cx="${f1(cx)}" cy="${f1(t)}" r="${f1(q(5))}" fill="#fff" opacity=".8"/>`;
+  s += R(x - q(3), t + q(16), w + q(6), q(6), "#E7D7BA") + R(x - q(3), t + q(72), w + q(6), q(4), "#E7D7BA");
+  // colonnes doubles et fenêtres hautes à l'étage
+  for(let cxx = x + q(16); cxx < x + w - q(10); cxx += q(30)){
+    s += R(cxx, t + q(24), q(4), q(48), "#E4D3B4") + R(cxx + q(6), t + q(24), q(4), q(48), "#E4D3B4") + R(cxx - q(1), t + q(24), q(12), q(3), "#D6C29E");
+    if(cxx + q(24) < x + w - q(10)) s += fenetreArc(cxx + q(14), t + q(32), q(10), q(34), k); }
+  // arcades du rez-de-chaussée
+  for(let ax = x + q(12); ax < x + w - q(20); ax += q(30)) s += `<path d="M${f1(ax)} ${b} v${f1(-q(42))} a${f1(q(9))} ${f1(q(9))} 0 0 1 ${f1(q(18))} 0 v${f1(q(42))}z" fill="#8FA9CC"/><path d="M${f1(ax + q(9))} ${b} v${f1(-q(50))}" stroke="#FBF6EC" stroke-width="${f1(q(1.2))}"/>`;
+  // bannières du musée
+  [cx - q(86), cx + q(78)].forEach((bx, i) => { s += R(bx, t + q(26), q(10), q(40), i ? "#7B66D9" : "#C0392B") + `<path d="M${f1(bx)} ${f1(t + q(66))} l${f1(q(5))} ${f1(-q(5))} l${f1(q(5))} ${f1(q(5))}z" fill="#F1E5CC"/>`
+    + `<text x="${f1(bx + q(5))}" y="${f1(t + q(36))}" font-size="${f1(q(5.5))}" font-weight="800" text-anchor="middle" fill="#fff" font-family="Poppins,sans-serif" writing-mode="tb" letter-spacing="${f1(q(1))}">MUSÉE</text>`; });
+  s += `<text x="${f1(cx)}" y="${f1(t + q(84))}" font-size="${f1(q(9))}" font-weight="700" text-anchor="middle" fill="#8A7550" font-family="Georgia,serif" letter-spacing="${f1(q(3))}">MUSÉE</text>`;
+  // pyramide de verre devant
+  const py = q(70), pw = q(120);
+  s += `<path d="M${f1(cx - pw / 2)} ${b} L${f1(cx)} ${f1(b - py)} L${f1(cx + pw / 2)} ${b}z" fill="#A8C8E8" opacity=".92"/><path d="M${f1(cx)} ${f1(b - py)} L${f1(cx + pw / 2)} ${b} H${f1(cx)}z" fill="#88AED8" opacity=".9"/>`;
+  for(let i = 1; i < 6; i++){ const yy = b - py + py * i / 6, dx = pw / 2 * i / 6; s += `<path d="M${f1(cx - dx)} ${f1(yy)} H${f1(cx + dx)}" stroke="#fff" stroke-width="${f1(q(.9))}" opacity=".7"/>`; }
+  for(let i = -2; i <= 2; i++) s += `<path d="M${f1(cx)} ${f1(b - py)} L${f1(cx + i * pw / 5)} ${b}" stroke="#fff" stroke-width="${f1(q(.9))}" opacity=".7"/>`;
+  return s;
+}
+// Compras : le grand magasin à coupole, ses drapeaux et ses vitrines
+function grandMag(x, b, k){
+  const q = v => v * k, w = q(280), h = q(175), t = b - h, cx = x + w / 2;
+  let s = `<path d="M${f1(cx - q(44))} ${f1(t - q(6))} q${f1(q(44))} ${f1(-q(64))} ${f1(q(88))} 0z" fill="#7F8BA5"/><path d="M${f1(cx)} ${f1(t - q(54))} q${f1(q(30))} ${f1(q(8))} ${f1(q(44))} ${f1(q(48))} h${f1(-q(16))} q${f1(-q(8))} ${f1(-q(32))} ${f1(-q(28))} ${f1(-q(48))}z" fill="#6D7893"/>`;
+  s += R(cx - q(5), t - q(70), q(10), q(18), "#F5EBD8") + `<circle cx="${f1(cx)}" cy="${f1(t - q(72))}" r="${f1(q(5))}" fill="#E9A92E"/>`;
+  s += R(x, t, w, h, "#F5EBD8") + R(x + w - q(8), t, q(8), h, "#E2D1B1") + R(x - q(3), t - q(4), w + q(6), q(8), "#E7D7BA");
+  [x + q(16), x + w - q(16)].forEach((fx, i) => { s += R(fx - q(1), t - q(40), q(2), q(36), "#3C3552") + `<path d="M${f1(fx + q(1))} ${f1(t - q(40))} h${f1(q(18))} l${f1(-q(4))} ${f1(q(6))} l${f1(q(4))} ${f1(q(6))} h${f1(-q(18))}z" fill="${i ? "#E85D5D" : "#3BA7E8"}"/>`; });
+  s += `<text x="${f1(cx)}" y="${f1(t + q(16))}" font-size="${f1(q(10))}" font-weight="700" text-anchor="middle" fill="#8A7550" font-family="Georgia,serif" letter-spacing="${f1(q(3))}">GRANDS MAGASINS</text>`;
+  // trois grandes baies vitrées en arc
+  for(let i = 0; i < 3; i++){ const bx = x + q(22) + i * q(84), bw = q(68);
+    s += `<path d="M${f1(bx)} ${f1(b - q(52))} V${f1(t + q(60))} a${f1(bw / 2)} ${f1(bw / 2)} 0 0 1 ${f1(bw)} 0 V${f1(b - q(52))}z" fill="url(#vitre)"/>`;
+    for(let gx = bx + bw / 4; gx < bx + bw; gx += bw / 4) s += R(gx - q(.6), t + q(30), q(1.2), b - q(52) - t - q(30), "#FBF6EC");
+    s += R(bx, b - q(84), bw, q(2), "#FBF6EC") + R(bx - q(2), b - q(54), bw + q(4), q(4), "#2E2A3A");
+    // vitrines avec mannequins
+    s += R(bx, b - q(46), bw, q(46), "url(#vitrine)");
+    for(let m = 0; m < 2; m++){ const mx = bx + bw * (m ? .7 : .3), mc = ["#E85D5D", "#7B66D9", "#2FA37A", "#F2A541", "#3BA7E8", "#E85D5D"][i * 2 + m];
+      s += `<circle cx="${f1(mx)}" cy="${f1(b - q(38))}" r="${f1(q(3))}" fill="#E9D7C3"/><path d="M${f1(mx - q(4))} ${f1(b - q(34))} h${f1(q(8))} l${f1(q(4))} ${f1(q(20))} h${f1(-q(16))}z" fill="${mc}"/>${R(mx - q(.6), b - q(14), q(1.2), q(12), "#3C3552")}${R(mx - q(4), b - q(3), q(8), q(1.5), "#3C3552")}`; }
+    s += `<path d="M${f1(bx + bw * .6)} ${f1(b - q(46))} h${f1(q(8))} l${f1(-q(14))} ${f1(q(46))} h${f1(-q(8))}z" fill="#fff" opacity=".3"/>`;
+    // store bombé au-dessus de la vitrine
+    for(let j = 0; j < 6; j++){ const st = (bw + q(4)) / 6; s += `<path d="M${f1(bx - q(2) + j * st)} ${f1(b - q(58))} h${f1(st)} v${f1(q(6))} a${f1(st / 2)} ${f1(q(3))} 0 0 1 ${f1(-st)} 0z" fill="${j % 2 ? "#fff" : "#2B2340"}"/>`; } }
+  return s;
+}
+// Hospedaje : l'hôtel (immeuble + enseigne verticale, marquise, drapeaux, tapis rouge)
+function hotel(x, b, w, o, k){
+  const q = v => v * k;
+  let s = hauss(x, b, w, o, k);
+  const sx = x + q(6);
+  s += R(sx, b - q(120), q(16), q(72), "#2B2340", `rx="${f1(q(2))}"`) + R(sx + q(1.5), b - q(118.5), q(13), q(69), "none", `stroke="#F2C75C" stroke-width="${f1(q(1))}" rx="${f1(q(1.5))}"`);
+  "HÔTEL".split("").forEach((c, i) => { s += `<text x="${f1(sx + q(8))}" y="${f1(b - q(106) + i * q(12))}" font-size="${f1(q(9))}" font-weight="800" text-anchor="middle" fill="#FFE08A" font-family="Georgia,serif">${c}</text>`; });
+  for(let i = 0; i < 3; i++) s += `<text x="${f1(sx + q(4) + i * q(4))}" y="${f1(b - q(51))}" font-size="${f1(q(4.5))}" fill="#F2C75C">★</text>`;
+  // marquise en verre et fer au-dessus de la porte
+  const px = x + w - q(40);
+  s += `<path d="M${f1(px - q(10))} ${f1(b - q(44))} h${f1(q(44))} l${f1(q(6))} ${f1(-q(10))} h${f1(-q(56))}z" fill="#B9D3EC" opacity=".9"/><path d="M${f1(px - q(10))} ${f1(b - q(44))} h${f1(q(44))}" stroke="#2E2A3A" stroke-width="${f1(q(2))}"/>`;
+  s += R(px - q(10), b - q(44), q(1.6), q(44), "#2E2A3A") + R(px + q(33), b - q(44), q(1.6), q(44), "#2E2A3A");
+  s += `<path d="M${f1(px - q(12))} ${b} h${f1(q(50))} l${f1(q(6))} ${f1(q(14))} h${f1(-q(62))}z" fill="#C0392B"/>`;
+  // drapeaux
+  [x + w * .42, x + w * .42 + q(16), x + w * .42 + q(32)].forEach((fx, i) => { s += `<path d="M${f1(fx)} ${f1(b - q(108))} l${f1(q(12))} ${f1(-q(16))}" stroke="#3C3552" stroke-width="${f1(q(1.5))}"/><path d="M${f1(fx + q(12))} ${f1(b - q(124))} l${f1(q(14))} ${f1(q(4))} l${f1(-q(4))} ${f1(q(11))} l${f1(-q(14))} ${f1(-q(4))}z" fill="${["#3BA7E8", "#F7F7FA", "#E85D5D"][i]}"/>`; });
+  return s;
+}
+function chariot(x, b, k){
+  const q = v => v * k;
+  return R(x - q(14), b - q(4), q(28), q(3), "#C9A24B") + `<path d="M${f1(x - q(14))} ${f1(b - q(4))} V${f1(b - q(40))} a${f1(q(14))} ${f1(q(8))} 0 0 1 ${f1(q(28))} 0 V${f1(b - q(4))}" stroke="#C9A24B" stroke-width="${f1(q(2))}" fill="none"/>`
+    + R(x - q(11), b - q(18), q(14), q(14), "#7B66D9", `rx="${f1(q(2))}"`) + R(x + q(3), b - q(22), q(9), q(18), "#E85D5D", `rx="${f1(q(2))}"`) + R(x - q(9), b - q(28), q(16), q(10), "#2FA37A", `rx="${f1(q(2))}"`)
+    + `<circle cx="${f1(x - q(10))}" cy="${f1(b - q(1))}" r="${f1(q(2.5))}" fill="#3C3552"/><circle cx="${f1(x + q(10))}" cy="${f1(b - q(1))}" r="${f1(q(2.5))}" fill="#3C3552"/>`;
+}
+// Imprevistos : l'hôpital (urgences), le commissariat, la croix de pharmacie, l'ambulance
+function hopital(x, b, k){
+  const q = v => v * k, w = q(230), h = q(150), t = b - h;
+  let s = R(x, t, w, h, "#F4F6FA") + R(x + w - q(8), t, q(8), h, "#DDE2EC") + R(x - q(3), t - q(5), w + q(6), q(7), "#C9D1E0");
+  for(let y = t + q(12); y < b - q(60); y += q(26)) s += R(x + q(10), y, w - q(20), q(15), "url(#vitre)") + R(x + q(10), y + q(15), w - q(20), q(2), "#C9D1E0");
+  for(let y = t + q(12); y < b - q(60); y += q(26)) for(let gx = x + q(10) + q(22); gx < x + w - q(10); gx += q(22)) s += R(gx, y, q(1.5), q(15), "#F4F6FA");
+  s += R(x + q(30), b - q(58), w - q(60), q(16), "#E53935", `rx="${f1(q(2))}"`) + `<text x="${f1(x + w / 2)}" y="${f1(b - q(46.5))}" font-size="${f1(q(10))}" font-weight="800" text-anchor="middle" fill="#fff" font-family="Poppins,sans-serif" letter-spacing="${f1(q(2))}">URGENCES</text>`;
+  s += `<path d="M${f1(x + q(20))} ${f1(b - q(40))} h${f1(w - q(40))} l${f1(q(8))} ${f1(-q(4))} h${f1(-w + q(24))}z" fill="#C9D1E0"/>` + R(x + q(40), b - q(38), w - q(80), q(38), "url(#vitre)");
+  const cx = x + w - q(26), cy = t - q(22);
+  s += R(cx - q(14), cy - q(14), q(28), q(28), "#fff", `rx="${f1(q(4))}" stroke="#E53935" stroke-width="${f1(q(2))}"`) + R(cx - q(4), cy - q(10), q(8), q(20), "#E53935") + R(cx - q(10), cy - q(4), q(20), q(8), "#E53935") + R(cx - q(1), cy + q(14), q(2), q(8), "#59657A");
+  return s;
+}
+function commissariat(x, b, w, o, k){
+  const q = v => v * k;
+  let s = hauss(x, b, w, { ...o, nom: "POLICE", devanture: "#1F3F7A", store: "#1F3F7A", type: "livres" }, k);
+  s += R(x + w / 2 - q(30), b - q(110), q(60), q(14), "#1F3F7A", `rx="${f1(q(2))}"`) + `<text x="${f1(x + w / 2)}" y="${f1(b - q(99.5))}" font-size="${f1(q(9))}" font-weight="800" text-anchor="middle" fill="#fff" font-family="Poppins,sans-serif" letter-spacing="${f1(q(2))}">POLICE</text>`;
+  s += `<circle cx="${f1(x + q(12))}" cy="${f1(b - q(60))}" r="${f1(q(10))}" fill="#3BA7E8" opacity=".35"/><circle cx="${f1(x + q(12))}" cy="${f1(b - q(60))}" r="${f1(q(5.5))}" fill="#8FD0F7"/>` + R(x + q(4), b - q(61), q(8), q(2), "#2E2A3A");
+  return s;
+}
+function croixPharma(x, y, k){
+  const q = v => v * k;
+  return R(x - q(18), y - q(1), q(18), q(2), "#2E2A3A") + `<circle cx="${f1(x - q(18))}" cy="${f1(y)}" r="${f1(q(15))}" fill="#3DDC84" opacity=".25"/>` + R(x - q(22), y - q(11), q(8), q(22), "#2FBF71") + R(x - q(29), y - q(4), q(22), q(8), "#2FBF71");
+}
+function ambulance(x, b, k){
+  const q = v => v * k;
+  return `<ellipse cx="${f1(x + q(30))}" cy="${f1(b)}" rx="${f1(q(36))}" ry="${f1(q(3))}" fill="#000" opacity=".12"/><path d="M${f1(x)} ${f1(b - q(4))} v${f1(-q(30))} q0 ${f1(-q(3))} ${f1(q(3))} ${f1(-q(3))} h${f1(q(40))} l${f1(q(12))} ${f1(q(14))} q${f1(q(6))} ${f1(q(2))} ${f1(q(6))} ${f1(q(8))} v${f1(q(11))}z" fill="#fff" stroke="#DDE2EC" stroke-width="${f1(q(1))}"/>`
+    + R(x, b - q(18), q(61), q(5), "#F28C3C") + R(x + q(45), b - q(33), q(9), q(10), "#2B3A55") + R(x + q(10), b - q(30), q(10), q(3), "#E53935") + R(x + q(13.5), b - q(33.5), q(3), q(10), "#E53935")
+    + R(x + q(26), b - q(41), q(10), q(4), "#3BA7E8", `rx="${f1(q(1))}"`) + `<circle cx="${f1(x + q(14))}" cy="${f1(b - q(4))}" r="${f1(q(5))}" fill="#2E2A3A"/><circle cx="${f1(x + q(48))}" cy="${f1(b - q(4))}" r="${f1(q(5))}" fill="#2E2A3A"/><circle cx="${f1(x + q(14))}" cy="${f1(b - q(4))}" r="${f1(q(2))}" fill="#C9D1E0"/><circle cx="${f1(x + q(48))}" cy="${f1(b - q(4))}" r="${f1(q(2))}" fill="#C9D1E0"/>`;
+}
+// Opiniones : le théâtre et le cinéma, ampoules allumées (monde du soir)
+function ampoules(x, y, w, h, k){
+  const q = v => v * k; let s = "";
+  for(let i = 0; i <= Math.floor(w / q(7)); i++){ s += `<circle cx="${f1(x + i * q(7))}" cy="${f1(y)}" r="${f1(q(1.6))}" fill="#FFE08A"/><circle cx="${f1(x + i * q(7))}" cy="${f1(y + h)}" r="${f1(q(1.6))}" fill="#FFE08A"/>`; }
+  return s;
+}
+function theatre(x, b, k){
+  const q = v => v * k, w = q(230), h = q(185), t = b - h, cx = x + w / 2;
+  let s = `<path d="M${f1(cx - q(40))} ${f1(t)} q${f1(q(40))} ${f1(-q(40))} ${f1(q(80))} 0z" fill="#B8A06A"/>` + `<circle cx="${f1(cx)}" cy="${f1(t - q(34))}" r="${f1(q(5))}" fill="#E9C46A"/>`;
+  s += R(x, t, w, h, "#F2E2C2") + R(x + w - q(8), t, q(8), h, "#DCC79F") + R(x - q(4), t - q(4), w + q(8), q(8), "#E2CFA4");
+  [x + q(8), x + w - q(22)].forEach(gx => { s += `<path d="M${f1(gx)} ${f1(t - q(4))} l${f1(q(7))} ${f1(-q(16))} l${f1(q(7))} ${f1(q(16))}z" fill="#E9C46A"/>`; });
+  for(let i = 0; i < 5; i++){ const cxx = x + q(22) + i * q(46);
+    s += R(cxx - q(3), t + q(20), q(6), q(78), "#E6D2A8") + R(cxx - q(5), t + q(18), q(10), q(4), "#D6BE8C");
+    if(i < 4) s += fenetreArc(cxx + q(15), t + q(28), q(16), q(46), k).replaceAll("url(#vitre)", "url(#lumi)"); }
+  s += R(x - q(3), t + q(98), w + q(6), q(5), "#E2CFA4");
+  // la marquise lumineuse
+  const my = b - q(62);
+  s += R(x + q(14), my, w - q(28), q(22), "#2B2340", `rx="${f1(q(3))}"`) + ampoules(x + q(18), my + q(3), w - q(36), q(16), k);
+  s += `<text x="${f1(cx)}" y="${f1(my + q(15))}" font-size="${f1(q(11))}" font-weight="800" text-anchor="middle" fill="#FFE08A" font-family="Georgia,serif" letter-spacing="${f1(q(4))}">THÉÂTRE</text>`;
+  s += `<path d="M${f1(x + q(14))} ${f1(my + q(22))} h${f1(w - q(28))} l${f1(q(8))} ${f1(q(8))} h${f1(-w + q(12))}z" fill="#C0392B"/>`;
+  for(let i = 0; i < 3; i++){ const dx = x + q(36) + i * q(56);
+    s += `<path d="M${f1(dx)} ${b} v${f1(-q(24))} a${f1(q(12))} ${f1(q(12))} 0 0 1 ${f1(q(24))} 0 v${f1(q(24))}z" fill="url(#lumi)"/>`;
+    if(i < 2) s += R(dx + q(32), b - q(26), q(14), q(20), ["#7B66D9", "#E85D5D"][i]) + R(dx + q(34), b - q(23), q(10), q(6), "#fff", 'opacity=".8"'); }
+  return s;
+}
+function cinema(x, b, k){
+  const q = v => v * k, w = q(170), h = q(160), t = b - h, cx = x + w / 2;
+  let s = R(x, t, w, h, "#E8D5C4") + R(x + w - q(8), t, q(8), h, "#D3BDA9");
+  for(let i = 0; i < 4; i++) s += R(x + q(10), t + q(8) + i * q(8), w - q(20), q(3), "#D3BDA9");
+  for(let y = t + q(46); y < b - q(70); y += q(28)) for(let i = 0; i < 4; i++) s += R(x + q(16) + i * q(38), y, q(22), q(18), "url(#lumi)");
+  // enseigne verticale
+  s += R(cx - q(13), t - q(30), q(26), q(110), "#C0392B", `rx="${f1(q(4))}"`);
+  for(let i = 0; i < 10; i++) s += `<circle cx="${f1(cx - q(9))}" cy="${f1(t - q(24) + i * q(11))}" r="${f1(q(1.5))}" fill="#FFE08A"/><circle cx="${f1(cx + q(9))}" cy="${f1(t - q(24) + i * q(11))}" r="${f1(q(1.5))}" fill="#FFE08A"/>`;
+  "CINÉMA".split("").forEach((c, i) => { s += `<text x="${f1(cx)}" y="${f1(t - q(12) + i * q(15))}" font-size="${f1(q(11))}" font-weight="800" text-anchor="middle" fill="#fff" font-family="Poppins,sans-serif">${c}</text>`; });
+  const my = b - q(60);
+  s += R(x + q(6), my, w - q(12), q(20), "#F7F1E6", `rx="${f1(q(2))}"`) + ampoules(x + q(10), my + q(2), w - q(20), q(16), k);
+  s += `<text x="${f1(cx)}" y="${f1(my + q(14))}" font-size="${f1(q(9))}" font-weight="800" text-anchor="middle" fill="#2B2340" font-family="Poppins,sans-serif" letter-spacing="${f1(q(1.5))}">CE SOIR · 20 H</text>`;
+  s += R(x + q(20), b - q(36), w - q(40), q(36), "url(#lumi)") + R(x + q(10), b - q(36), q(10), q(28), "#7B66D9") + R(x + w - q(20), b - q(36), q(10), q(28), "#2FA37A");
+  return s;
+}
+// Bonus : les quais de Seine (le fleuve, la péniche, les bouquinistes, le pont)
+function peniche(x, y, k){
+  const q = v => v * k;
+  return `<path d="M${f1(x)} ${f1(y)} h${f1(q(110))} q${f1(q(8))} 0 ${f1(q(4))} ${f1(q(10))} h${f1(-q(108))}z" fill="#2B3A55"/>` + R(x + q(4), y - q(3), q(108), q(3), "#E85D5D")
+    + R(x + q(16), y - q(16), q(56), q(13), "#F5EBD8") + R(x + q(80), y - q(20), q(20), q(17), "#F5EBD8");
+}
+function pont(x, b, k, eau){
+  const q = v => v * k; let s = R(x, b - q(52), q(240), q(12), "#E7D7BA");
+  for(let i = 0; i < 3; i++) s += `<path d="M${f1(x + i * q(80))} ${f1(b - q(40))} h${f1(q(80))} v${f1(q(42))} h${f1(-q(8))} a${f1(q(32))} ${f1(q(30))} 0 0 0 ${f1(-q(64))} 0 h${f1(-q(8))}z" fill="#E2D1B1"/>`;
+  for(let i = 0; i < 12; i++) s += R(x + q(6) + i * q(19.5), b - q(62), q(3), q(10), "#2E2A3A");
+  s += R(x, b - q(63), q(240), q(2), "#2E2A3A");
+  return s;
+}
+function bouquiniste(x, b, k){
+  const q = v => v * k;
+  return `<path d="M${f1(x)} ${f1(b - q(14))} h${f1(q(38))} l${f1(q(3))} ${f1(-q(18))} h${f1(-q(44))}z" fill="#2E6B4E"/>` + R(x, b - q(14), q(38), q(14), "#3E8562")
+    + [0, 1, 2, 3, 4].map(i => R(x + q(4) + i * q(6.5), b - q(30), q(5), q(13), ["#E85D5D", "#F2A541", "#3BA7E8", "#F7F1E6", "#7B66D9"][i])).join("");
+}
+
+const MODULES = { GARE: [300, gareHall], HALLES: [250, halles], PALAIS: [330, palais], MAG: [280, grandMag], HOP: [230, hopital], THEA: [230, theatre], CINE: [170, cinema] };
+const SEQ = { rue: ["h"], boutiques: ["MAG", "h", "h"], gare: ["GARE", "h", "h"], visitas: ["PALAIS", "h", "h"], cafes: ["HALLES", "h", "h"],
+  hotel: ["HOTEL", "h", "HOTEL", "h"], urgences: ["HOP", "h", "POLICE", "h"], sorties: ["THEA", "h", "CINE", "h"], bonus: ["h"] };
+
 function decor(m, W, H){
-  const r = rnd(m.deco.length * 131 + 7), k = Math.max(.85, Math.min(1.25, H / 520)), base = Math.round(H * .5), th = THEMES[m.deco];
-  const trot = base + 16 * k;
-  // ciel lointain : soleil, nuages, monuments, toits voilés
-  let loin = `<circle cx="${f1(W * .18)}" cy="${f1(base * .28)}" r="${f1(42 * k)}" fill="#fff" opacity=".35"/><circle cx="${f1(W * .18)}" cy="${f1(base * .28)}" r="${f1(26 * k)}" fill="#FFF3C4"/>`;
-  for(let x = 60; x < W * .4 + 300; x += 200 + r() * 180) loin += nuage(x, 30 * k + r() * base * .35, (.8 + r() * .6) * k);
-  const voile = m.loin, voile2 = m.loin2;
-  const LW = W * .35 + 420;
+  const r = rnd(m.deco.length * 131 + 7), k = Math.max(.85, Math.min(1.25, H / 520)), base = Math.round(H * .55), th = THEMES[m.deco];
+  const trot = base + 16 * k, soir = !!m.soir, quais = m.deco === "bonus";
+  // ciel lointain : soleil (ou lune le soir), nuages, monuments, toits voilés
+  let loin = soir ? `<circle cx="${f1(W * .2)}" cy="${f1(base * .25)}" r="${f1(30 * k)}" fill="#fff" opacity=".25"/><circle cx="${f1(W * .2)}" cy="${f1(base * .25)}" r="${f1(16 * k)}" fill="#FFF6DA"/>`
+    : `<circle cx="${f1(W * .18)}" cy="${f1(base * .28)}" r="${f1(42 * k)}" fill="#fff" opacity=".35"/><circle cx="${f1(W * .18)}" cy="${f1(base * .28)}" r="${f1(26 * k)}" fill="#FFF3C4"/>`;
+  if(soir) for(let x = 20; x < W * .4 + 300; x += 37 + r() * 60) loin += `<circle cx="${f1(x)}" cy="${f1(10 + r() * base * .4)}" r="${f1(.8 + r() * 1.2)}" fill="#fff" opacity="${f1(.5 + r() * .5)}"/>`;
+  else for(let x = 60; x < W * .4 + 300; x += 200 + r() * 180) loin += nuage(x, 30 * k + r() * base * .35, (.8 + r() * .6) * k);
+  const voile = m.loin, voile2 = m.loin2, LW = W * .35 + 420;
   for(let x = 260; x < LW; x += 620){
     const mb = base - 6 * k, mh = base * (.78 + r() * .1);
     loin += th.monument === "eiffel" ? eiffel(x, mb, mh, voile2) : th.monument === "sacre" ? sacreCoeur(x, mb, mh * .55, voile, voile2) : th.monument === "magasin" ? grandMagasin(x, mb, mh * .5, voile, voile2)
       : th.monument === "arc" ? arcTriomphe(x, mb, mh * .42, voile, voile2) : th.monument === "notre" ? notreDame(x, mb, mh * .45, voile, voile2) : gare(x, mb, mh * .45, voile, voile2);
   }
   let fond = "";
-  for(let x = -30; x < W * .5 + 300; x += 0){ const w = (60 + r() * 50) * k; fond += fondImm(x, base, w, (110 + r() * 60) * k, m.fond, m.fond2, k); x += w + (r() < .3 ? 30 * k : 2); }
-  // premier plan : les immeubles avec leurs boutiques, le trottoir, le mobilier
-  let mil = "", x = 10, i = 0;
-  while(x < W * .82 + 240){
-    const w = (104 + r() * 40) * k, [mur, ombre, rdc] = MURS[i % 4], [nom, type, store] = th.boutiques[i % th.boutiques.length];
-    mil += hauss(x, base, w, { etages: H > 560 ? 5 : 4, mur, ombre, rdc, nom, type, store, devanture: DEVANTURES[i % 5] }, k);
-    x += w + (i % 3 === 2 ? 22 * k : 0); i++;
+  for(let x = -30; x < W * .5 + 300; x += 0){ const w = (60 + r() * 50) * k; fond += fondImm(x, base - (quais ? 66 * k : 0), w, (110 + r() * 60) * k, m.fond, m.fond2, k); x += w + (r() < .3 ? 30 * k : 2); }
+  let mil = "";
+  if(quais){
+    // les quais de Seine : l'autre rive, le fleuve, les ponts, les péniches, puis le parapet et les bouquinistes
+    const k2 = k * .7, rive = base - 66 * k;
+    for(let x = 10, i = 0; x < W * .82 + 240; i++){ const w = (104 + r() * 40) * k2, [mur, ombre, rdc] = MURS[i % 4], [nom, type, store] = th.boutiques[i % th.boutiques.length];
+      mil += hauss(x, rive, w, { etages: 3, mur, ombre, rdc, nom, type, store, devanture: DEVANTURES[i % 5] }, k2); x += w + (r() < .3 ? 20 * k2 : 0); }
+    mil += R(0, rive, W, 6 * k, "#D9CDB5") + R(0, rive + 6 * k, W, base - rive - 6 * k, "#6FA7D6") + R(0, rive + 6 * k, W, 6 * k, "#5B92C4");
+    for(let x = 0; x < W; x += 40 + r() * 50) mil += R(x, rive + 14 * k + r() * (base - rive - 24 * k), 14 + r() * 20, 1.6, "#fff", 'opacity=".45"');
+    for(let x = 120; x < W * .85 + 200; x += 520 + r() * 200) mil += peniche(x, base - 12 * k, k);
+    for(let x = 420; x < W * .85 + 200; x += 900) mil += pont(x, base, k);
+    mil += R(0, base - 7 * k, W, 9 * k, "#E2D3B6") + R(0, base - 7 * k, W, 2 * k, "#EFE3CC");
+    for(let x = 30; x < W; x += 90 + r() * 70) mil += bouquiniste(x, base - 7 * k, k);
+  } else {
+    // premier plan : immeubles et bâtiments du thème, avec leurs boutiques
+    const seq = SEQ[m.deco] || ["h"];
+    for(let x = 10, i = 0, n = 0; x < W * .82 + 240; n++){
+      const cle = seq[n % seq.length], [mur, ombre, rdc] = MURS[i % 4], [nom, type, store] = th.boutiques[i % th.boutiques.length];
+      const o = { etages: (H > 600 ? 4 : 3) + (r() < .35 ? -1 : 0), mur, ombre, rdc, nom, type, store, devanture: DEVANTURES[i % 5] };
+      if(MODULES[cle]){ mil += MODULES[cle][1](x, base, k); x += MODULES[cle][0] * k + 14 * k; continue; }
+      const w = (104 + r() * 40) * k; i++;
+      mil += cle === "HOTEL" ? hotel(x, base, w, { ...o, etages: Math.max(3, o.etages) }, k) : cle === "POLICE" ? commissariat(x, base, w, o, k) : hauss(x, base, w, o, k);
+      if(nom === "PHARMACIE" && cle === "h") mil += croixPharma(x + w + 2, base - 74 * k, k);
+      x += w + (r() < .3 ? (26 + r() * 30) * k : 0);
+    }
   }
   mil += `<rect x="0" y="${base}" width="${W}" height="${f1(16 * k)}" fill="#DAD3C8"/><rect x="0" y="${base}" width="${W}" height="${f1(2 * k)}" fill="#C8BFB2"/><rect x="0" y="${f1(trot - 3 * k)}" width="${W}" height="${f1(5 * k)}" fill="#B9AFA1"/>`;
   for(let xx = 0; xx < W; xx += 26 * k) mil += `<rect x="${f1(xx)}" y="${base}" width="1" height="${f1(13 * k)}" fill="#000" opacity=".05"/>`;
   let j = 0;
   for(let xx = 70; xx < W; xx += (120 + r() * 70) * k, j++){
     const p = j % 2 === 0 ? "platane" : th.props[(j >> 1) % th.props.length], y = trot - 1;
-    mil += p === "platane" ? platane(xx, y, k) : p === "morris" ? morris(xx, y, k) : p === "banc" ? banc(xx, y, k) + reverbere(xx + 30 * k, y, k) : p === "terrasse" ? terrasse(xx, y, k) : p === "metro" ? metro(xx, y, k) : p === "bus" ? arretBus(xx, y, k) : etal(xx, y, k);
+    mil += p === "platane" ? platane(xx, y, k) : p === "morris" ? morris(xx, y, k) : p === "banc" ? banc(xx, y, k) + reverbere(xx + 30 * k, y, k) : p === "terrasse" ? terrasse(xx, y, k)
+      : p === "metro" ? metro(xx, y, k) : p === "bus" ? arretBus(xx, y, k) : p === "chariot" ? chariot(xx, y, k) : p === "ambulance" ? ambulance(xx - 30 * k, y, k) : p === "lampe" ? reverbere(xx, y, k) : etal(xx, y, k);
   }
-  // devant le chemin : massifs fleuris en bas de l'écran
-  let dev = "";
+  if(soir) for(let xx = 0; xx < W; xx += 200) mil += "";   // (les réverbères ont déjà leur lumière)
+  // devant le chemin : massifs fleuris, touffes d'herbe et fleurs
+  let dev = "", herbe = "";
   for(let xx = 40 + r() * 60; xx < W; xx += (200 + r() * 160) * k) dev += buisson(xx, H - 4, k, m.herbe2, m.buisson);
-  return { loin, fond, mil, dev, base: trot, k };
+  for(let xx = 20; xx < W; xx += 30 + r() * 60){ const y = trot + 14 + r() * (H - trot - 24);
+    herbe += r() < .5 ? `<path d="M${f1(xx)} ${f1(y)} l-3 -7 M${f1(xx)} ${f1(y)} l0 -9 M${f1(xx)} ${f1(y)} l3 -7" stroke="${m.herbe2}" stroke-width="1.8" stroke-linecap="round"/>` : `<circle cx="${f1(xx)}" cy="${f1(y)}" r="2.2" fill="${r() < .5 ? "#fff" : "#F7D046"}" opacity=".85"/>`; }
+  return { loin, fond, mil, dev, herbe, defs: defs(soir), base: trot, k };
 }
 
 // ---------- Les mondes : une catégorie = un monde, avec son décor et ses couleurs ----------
@@ -245,8 +493,8 @@ const MONDE_DE = {   // par icône de catégorie (ICONES_SEC dans index.html)
   "h4": { deco: "cafes", ciel: ["#FBD9A0", "#FFF4DF"], loin: "#E7D1AA", loin2: "#D8BE92", fond: "#F0E1C5", fond2: "#E0CBA6" },
   "h8": { deco: "hotel", ciel: ["#D9C9F5", "#F5F0FD"], loin: "#CDC3E3", loin2: "#B8ACD6", fond: "#E2DCEF", fond2: "#CDC4E0" },
   "h5": { deco: "urgences", ciel: ["#BFE3D2", "#EEF8F3"], loin: "#B9D6C9", loin2: "#A2C5B5", fond: "#D2E5DC", fond2: "#B9D3C7" },
-  "h-opiniones": { deco: "sorties", ciel: ["#F6C4D6", "#FDEEF4"], loin: "#E3C3D0", loin2: "#D4ABBE", fond: "#EED7E0", fond2: "#DDBFCC" },
-  "h6": { deco: "bonus", ciel: ["#FFE29A", "#FFF8E1"], loin: "#E9D9A8", loin2: "#DAC78E", fond: "#F2E6C6", fond2: "#E2D2A6" }
+  "h-opiniones": { deco: "sorties", soir: true, ciel: ["#3A2C6E", "#E9A3A0"], loin: "#6A5A9A", loin2: "#5A4A8A", fond: "#8B7BB5", fond2: "#7565A3", herbe: "#8FBF84", herbe2: "#6FA066", buisson: "#7DB070" },
+  "h6": { deco: "bonus", ciel: ["#FFD9A8", "#FFF4E3"], loin: "#E7CFB0", loin2: "#D8BC96", fond: "#F0E0CB", fond2: "#E0CBAE" }
 };
 const VERTS = { herbe: "#A9D98F", herbe2: "#7FBF6A", buisson: "#93CD78", route: "#F2E4C9", bord: "#D9C3A0" };
 const monde = sec => ({ ...VERTS, ...(MONDE_DE[(ICONES_SEC[sec.si] || "h0")] || MONDE_DE.h0) });
@@ -348,7 +596,7 @@ function mConstruire(si, anim){
   });
   let h = `<div class="m-couche" data-p=".3" style="width:${W}px"><svg width="${W}" height="${H}">${d.loin}</svg></div>
     <div class="m-couche" data-p=".6" style="width:${W}px"><svg width="${W}" height="${H}">${d.fond}</svg></div>
-    <div class="m-couche" data-p=".85" style="width:${W}px"><svg width="${W}" height="${H}">${DEFS}${d.mil}</svg></div>
+    <div class="m-couche" data-p=".85" style="width:${W}px"><svg width="${W}" height="${H}">${d.defs}${d.mil}</svg></div>
     <svg class="m-route" width="${W}" height="${H}"><rect x="0" y="${d.base}" width="${W}" height="${H - d.base}" fill="${m.herbe}"/>
       <rect x="0" y="${d.base}" width="${W}" height="8" fill="#000" opacity=".07"/>${rayures}${d.herbe}
       <path d="${dd}" fill="none" stroke="#000" stroke-width="44" stroke-linecap="round" opacity=".08" transform="translate(0 5)"/>
