@@ -333,11 +333,109 @@
   @keyframes apparait{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @keyframes popn{from{transform:scale(.62);opacity:.85}to{transform:none;opacity:1}}
   @keyframes hop{0%{transform:translateY(-90px);opacity:0}55%{transform:translateY(8px);opacity:1}75%{transform:translateY(-10px)}100%{transform:none}}
+
+  /* ---------- Vue « Mundos » (chemin horizontal, mondes illustrés ; code dans mondes.js) ---------- */
+  .mw{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:var(--lav2);overflow:hidden;z-index:3}
+  .m-hdr{flex:none;position:relative;z-index:6;background:var(--violet);color:#fff;padding:12px 14px;display:grid;gap:10px;box-shadow:0 4px 14px rgba(40,20,120,.2)}
+  .m-hdr .l1{display:flex;align-items:center;gap:8px}
+  .m-hdr .titre{font-size:16px;font-weight:600;flex:1;white-space:nowrap}
+  .m-hdr .rond{width:40px;height:40px;border:0;font:inherit;cursor:pointer}
+  .m-hdr .coll{height:40px;padding:0 10px}
+  .m-mondes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .m-mondes::-webkit-scrollbar{display:none}
+  .m-mondes button{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 4px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12.5px;font-weight:600;border:0;cursor:pointer}
+  .m-mondes button img{width:28px;height:28px;border-radius:50%;background:#fff;object-fit:cover}
+  .m-mondes button.on{background:#fff;color:var(--violet-dark)}
+  .m-mondes button svg{width:15px;height:15px;color:#7CE0B5}
+  .m-mondes button.on svg{color:var(--green)}
+  .m-pg{display:flex;align-items:center;gap:10px;font-size:12.5px}
+  .m-barre{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+  .m-barre i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .6s}
+  .m-outils{position:absolute;left:10px;right:10px;top:calc(100% + 8px);background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(40,20,120,.25);font-size:12.5px;color:var(--gray);display:grid;gap:8px}
+  .m-outils[hidden]{display:none}
+  .m-outils .row{display:flex;flex-wrap:wrap;gap:8px}
+  .m-outils .row button,.outils .row #b-vista{font-size:13px;font-weight:600;padding:9px 12px;border-radius:12px;background:#F6F4FF;color:var(--violet-dark);border:0}
+  .m-outils #b-vista{background:var(--violet);color:#fff}
+  .m-scene{position:relative;flex:1;min-height:0;overflow:hidden}
+  .m-ciel{position:absolute;inset:0}
+  .m-vue{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .m-vue::-webkit-scrollbar{display:none}
+  .m-monde{position:relative;height:100%;overflow:hidden}
+  .m-couche{position:absolute;left:0;top:0;bottom:0;pointer-events:none;will-change:transform}
+  .m-couche svg{position:absolute;left:0;top:0;display:block}
+  .m-route{position:absolute;left:0;top:0;pointer-events:none}
+  .m-noeud{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;z-index:3;text-decoration:none;transition:transform .4s,background .4s,box-shadow .4s}
+  .m-noeud svg{width:28px;height:28px}
+  .m-noeud.fait{background:var(--green);box-shadow:0 5px 0 #166652}
+  .m-noeud.futur{background:#fff;color:#9A90C8;box-shadow:0 5px 0 #D9D2FA}
+  .m-noeud.cour{background:var(--violet);color:#fff;box-shadow:0 5px 0 var(--violet-dark),0 0 0 9px rgba(201,232,249,.9)}
+  .m-noeud.cour::after{content:"";position:absolute;inset:-15px;border-radius:50%;border:3px solid rgba(255,255,255,.9);animation:m-souffle 1.8s ease-in-out infinite}
+  @keyframes m-souffle{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:.2}}
+  .m-noeud.allume{animation:m-allume .7s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes m-allume{0%{transform:scale(.6)}100%{transform:none}}
+  .m-noeud.fleurit,.m-plaque.fleurit .pl{animation:m-fleurit .6s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes m-fleurit{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:none}}
+  .m-nom{position:absolute;transform:translateX(-50%);z-index:3;font-size:12.5px;font-weight:700;color:#2B2340;background:rgba(255,255,255,.94);padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(40,20,120,.12);pointer-events:none}
+  .m-nom.fait{color:#1F6E58}.m-nom.futur{color:#6E6680}
+  /* plaque de rue parisienne au début de chaque sous-thème */
+  .m-plaque{position:absolute;z-index:2;transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none}
+  .m-plaque .pl{background:#1F3F7A;color:#fff;border:2px solid #fff;outline:3px solid #2E6B4E;border-radius:8px;padding:4px 10px 5px;display:grid;justify-items:center;line-height:1.15;box-shadow:0 4px 10px rgba(20,30,70,.25);min-width:96px}
+  .m-plaque small{font-size:9.5px;font-weight:700;letter-spacing:1.4px;opacity:.85}
+  .m-plaque b{font-size:14px;font-family:Georgia,serif;white-space:nowrap}
+  .m-plaque em{font-style:normal;font-size:10.5px;opacity:.9;display:flex;align-items:center;gap:3px;white-space:nowrap}
+  .m-plaque em svg{width:11px;height:11px}
+  .m-plaque.fait .pl{background:#1F6E58}
+  .m-plaque i{width:5px;height:42px;background:#2F3B4C}
+  .m-porte{position:absolute;z-index:2;transform:translateX(-50%);pointer-events:none}
+  .m-brume{position:absolute;top:0;bottom:0;z-index:2;pointer-events:none}
+  .m-apercu{position:absolute;z-index:3;transform:translate(-50%,-50%);width:176px;background:#fff;border-radius:20px;padding:14px 12px 12px;display:grid;justify-items:center;gap:3px;text-align:center;box-shadow:0 8px 24px rgba(40,20,120,.18);cursor:pointer}
+  .m-apercu img{width:58px;height:58px;border-radius:16px;margin-top:-40px;border:3px solid #fff;background:#fff;box-shadow:0 4px 10px rgba(40,20,120,.15);object-fit:cover}
+  .m-apercu small{font-size:11.5px;color:var(--gray);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:4px}
+  .m-apercu b{font-size:18px;color:#2B2340}
+  .m-apercu span{font-size:12.5px;color:var(--violet-dark);font-weight:600;display:flex;align-items:center;gap:5px}
+  .m-apercu span.g{color:var(--gray);font-weight:500}
+  .m-apercu span svg{width:14px;height:14px}
+  .m-apercu.fin{background:linear-gradient(#FFF8E6,#fff);cursor:default}
+  .m-evo{position:absolute;width:74px;margin-left:-37px;z-index:4;pointer-events:none}
+  .m-evo img{width:100%;display:block}
+  .m-evo.marche img{animation:m-dandine .36s ease-in-out infinite alternate}
+  @keyframes m-dandine{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-5px)}}
+  .m-ombre{position:absolute;width:54px;height:10px;margin-left:-27px;border-radius:50%;background:rgba(30,20,60,.18);z-index:3;pointer-events:none}
+  .m-reg{position:absolute;width:84px;z-index:5;pointer-events:none;transform-origin:80% 80%;transition:transform .6s cubic-bezier(.4,0,.3,1.3),opacity .4s;opacity:0}
+  .m-reg.on{opacity:1}.m-reg.verse{transform:rotate(-28deg)}
+  .m-goutte{position:absolute;width:10px;height:14px;z-index:5;color:var(--blue);pointer-events:none;animation:m-pluie .75s cubic-bezier(.4,0,.8,.6) both}
+  .m-goutte svg{width:100%;height:100%}
+  @keyframes m-pluie{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),44px) scale(1)}}
+  .m-etinc{position:absolute;width:8px;height:8px;border-radius:50%;background:#FFD25E;z-index:5;pointer-events:none;animation:m-etinc .7s ease-out forwards}
+  @keyframes m-etinc{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+  .m-banniere{position:absolute;left:50%;top:14px;z-index:7;transform:translate(-50%,-200%);opacity:0;display:flex;align-items:center;gap:10px;background:#1F3F7A;color:#fff;border:2px solid #fff;outline:3px solid #2E6B4E;border-radius:14px;padding:8px 16px 8px 8px;box-shadow:0 8px 20px rgba(20,30,70,.3);transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .3s;white-space:nowrap;pointer-events:none}
+  .m-banniere.on{transform:translate(-50%,0);opacity:1}
+  .m-banniere img{width:38px;height:38px;border-radius:10px;background:#fff}
+  .m-banniere span{display:grid;line-height:1.2}.m-banniere small{font-size:11px;opacity:.85;font-weight:600}.m-banniere b{font-size:17px;font-family:Georgia,serif}
+  .m-aevo{position:absolute;right:12px;top:12px;z-index:6;height:36px;padding:0 12px 0 6px;border-radius:999px;border:0;background:#fff;color:var(--violet-dark);font:inherit;font-size:12px;font-weight:700;display:none;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(40,20,120,.2);cursor:pointer}
+  .m-aevo img{width:26px}.m-aevo.on{display:flex}
+  .m-rideau{position:absolute;inset:0;z-index:20;background:var(--violet);color:#fff;display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s}
+  .m-rideau.on{opacity:1;pointer-events:auto}
+  .m-rideau img{width:86px;height:86px;border-radius:22px;border:3px solid #fff;background:#fff}
+  .m-rideau small{display:block;font-size:13px;opacity:.85;margin-top:14px}.m-rideau b{display:block;font-size:30px;margin-top:4px}.m-rideau p{margin:8px 0 0;font-size:13px;opacity:.9}
+  .m-pied{flex:none;position:relative;z-index:5;background:#fff;border-radius:22px 22px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px;box-shadow:0 -6px 20px rgba(40,20,120,.12)}
+  .m-carte{display:flex;align-items:center;gap:12px}
+  .m-carte:empty{display:none}
+  .m-carte .ic{width:46px;height:46px;border-radius:14px;background:var(--lav2);display:grid;place-items:center;color:var(--violet);flex:none}
+  .m-carte .ic svg{width:24px;height:24px}
+  .m-carte div{flex:1;display:grid;gap:1px;min-width:0}.m-carte small{font-size:12px;color:var(--gray)}.m-carte b{font-size:16px}
+  .m-gros{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;border-radius:18px;background:var(--violet);color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:0 5px 0 var(--violet-dark)}
+  .m-gros small{font-weight:500;font-size:12px;opacity:.9}
+  .m-gros.vert{background:var(--green);box-shadow:0 5px 0 #166652}
+  .m-gros.m-rep{flex-direction:row;gap:8px;min-height:46px;font-size:15px;background:#fff;color:var(--violet-dark);box-shadow:inset 0 0 0 2px #D9D2FA}
+  .m-gros.m-rep svg{width:20px;height:20px}
+  .m-info{margin:0;text-align:center;font-size:12.5px;color:var(--gray)}
 </style>
 </head>
 <body>
 <div class="page" id="app"></div>
 <script src="../lab.js"></script>
+<script src="mondes.js"></script>
 <script>
 /* Mode Parcours — test des récompenses (chantier D, « El jardín de palabras »)
    - Hub « El camino » : catégories > sous-catégories > lots (groupes du guide coupés en lots de 4 mots au plus).
@@ -487,6 +585,7 @@ const AMP = () => Math.max(60, Math.min(118, Math.min(innerWidth, 480) / 2 - 78)
 const decal = n => Math.round(Math.sin(n * .9) * AMP() * 2);   // ×2 : dans la colonne centrée, margin-left ne décale le centre que de moitié
 function hub(){
   const anim = ANIM; ANIM = null;
+  if(vueMondes()) return hubMondes(anim);   // nouvelle vue horizontale ; l'ancienne reste dans les outils de test
   const cour = lotCourant(), sec = SECS[cour ? cour.sec : SECS.length - 1];
   // la série juste avant la série en cours garde la même place pendant et après l'arrosage (pas de saut)
   const avant = cour ? LOTS[LOTS.indexOf(cour) - 1] : null, borne = x => Math.max(-80, Math.min(80, x));
@@ -499,7 +598,7 @@ function hub(){
     <a class="stats-l" href="#stats">${SVG.stats}<span><b>Mis estadísticas</b><small>${appris(tousMots)} cartas · ${medailles(tousMots)} medallas · ${S.nserie} series · ${S.nrepaso} repasos</small></span>${SVG.chev}</a></header>
     <details class="outils"><summary>Herramientas de prueba</summary>
       <span>Test du moteur (chantier A) : série en parties Descubre · Comprende · Memoriza · Practica, avec les vraies activités du labo (simulée seulement si aucune activité ne convient au mot). Progression enregistrée sur cet appareil.${S.jours ? ` Jour simulé : +${S.jours}.` : ""}</span>
-      <div class="row"><button id="b-ult">Ir a la última actividad</button><button id="b-fin">Ver el final de serie</button><button id="b-jour">Avanzar 1 día</button><button id="b-passer">Saltar la serie</button><button id="b-reset">Reiniciar todo</button></div></details><div class="chemin">`;
+      <div class="row"><button id="b-ult">Ir a la última actividad</button><button id="b-fin">Ver el final de serie</button><button id="b-jour">Avanzar 1 día</button><button id="b-passer">Saltar la serie</button><button id="b-reset">Reiniciar todo</button><button id="b-vista">Vista: mundos (horizontal)</button></div></details><div class="chemin">`;
   SECS.slice(0, sec.i).forEach(s => { h += `<div class="fini">${SVG.flor}${esc(s.name)} · jardín completo</div>`; });
   let n = 0;
   sec.tabs.forEach(t => {
@@ -528,6 +627,16 @@ function hub(){
     : `<a class="gros vert" href="#coleccion/0">¡Vuelta terminada! Ver mi colección</a>`}</div></div>`;
   $("#app").innerHTML = h;
   $(".chemin").style.paddingBottom = dues.length ? "230px" : "160px";
+  brancherOutils();
+  $("#b-vista").onclick = () => { choisirVue("mundos"); hub(); };
+  requestAnimationFrame(() => {
+    tracer(anim);
+    if(anim) return animerArrosage();
+    const ici = $("#ici"); if(ici){ ici.scrollIntoView({ block: "center" }); if(POP){ arriverIci(ici, POP); POP = false; } }
+  });
+}
+// boutons de test, communs aux deux vues du hub
+function brancherOutils(){
   $("#b-reset").onclick = () => { if(confirm("¿Borrar toda la progresión del test?")){ localStorage.removeItem(KEY); charger(); hub(); } };
   $("#b-passer").onclick = () => { const l = lotCourant(); if(l){ l.mots.forEach(k => apprendre(k)); S.faits[l.id] = true; S.nserie++; sauver(); ANIM = l.id; hub(); } };
   // test : termine la série en cours comme si elle était réussie, avec tout l'écran de fin (sachet, cartes, album)
@@ -536,11 +645,6 @@ function hub(){
     SER = { type: "serie", fini: true, gotas: 15, lot: l, avant: Object.fromEntries(l.mots.map(k => [k, { ...etat(k) }])) };
     l.mots.forEach(k => apprendre(k)); S.faits[l.id] = true; S.nserie++; sauver(); ANIM = l.id; location.hash = "#fin"; };
   $("#b-jour").onclick = () => { S.jours++; sauver(); Lab.toast(`Día +${S.jours}`); hub(); };
-  requestAnimationFrame(() => {
-    tracer(anim);
-    if(anim) return animerArrosage();
-    const ici = $("#ici"); if(ici){ ici.scrollIntoView({ block: "center" }); if(POP){ arriverIci(ici, POP); POP = false; } }
-  });
 }
 // ---------- Le sentier en pointillés ----------
 // Un point tous les 14 px sur une courbe en S d'un rond au suivant (en passant par les rochers).
