@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#6C4FE0">
+<link rel="icon" href="../icon-192.png">
+<title>Maqueta · El camino horizontal · Evolab</title>
+<link rel="stylesheet" href="../lab.css">
+<style>
+  /* Maquette (chantier B, 13 décembre) : le parcours en mondes horizontaux, Evo marche lui-même d'une série à l'autre.
+     Rien n'est enregistré : tout est simulé dans la page. */
+  body{overscroll-behavior:none;margin:0;background:#1d1640}
+  .app{max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--lav2);overflow:hidden;position:relative}
+  .hdr{flex:none;position:relative;background:var(--violet);color:#fff;padding:12px 14px 12px;display:grid;gap:10px;z-index:5;box-shadow:0 4px 14px rgba(40,20,120,.2)}
+  .hdr .l1{display:flex;align-items:center;gap:8px}
+  .rond{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;color:#fff;text-decoration:none;flex:none}
+  .rond svg{width:20px;height:20px}
+  .hdr .titre{font-size:16px;font-weight:600;flex:1}
+  .maq{font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;background:#FFC93C;color:#4A2E00}
+  .mondes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px}
+  .mondes::-webkit-scrollbar{display:none}
+  .mondes button{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 4px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12.5px;font-weight:600;border:0;cursor:pointer}
+  .mondes button img{width:28px;height:28px;border-radius:50%;background:#fff;object-fit:cover}
+  .mondes button.on{background:#fff;color:var(--violet-dark)}
+  .mondes button .ok{width:16px;height:16px;color:#7CE0B5}
+  .pg{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#fff}
+  .pg .barre{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+  .pg .barre i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .6s}
+
+  /* la scène */
+  .scene{position:relative;flex:1;min-height:0;overflow:hidden}
+  .ciel{position:absolute;inset:0}
+  .vue{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .vue::-webkit-scrollbar{display:none}
+  .monde{position:relative;height:100%}
+  .couche{position:absolute;left:0;top:0;bottom:0;pointer-events:none;will-change:transform}
+  .couche svg{position:absolute;left:0;bottom:0;display:block}
+  .route{position:absolute;left:0;top:0;pointer-events:none}
+  .noeud{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;border:0;padding:0;font:inherit;cursor:pointer;z-index:3;transition:transform .4s,background .4s,box-shadow .4s}
+  .noeud svg{width:28px;height:28px}
+  .noeud.fait{background:var(--green);box-shadow:0 5px 0 #166652}
+  .noeud.futur{background:#fff;color:#9A90C8;box-shadow:0 5px 0 #D9D2FA}
+  .noeud.cour{background:var(--violet);color:#fff;box-shadow:0 5px 0 var(--violet-dark),0 0 0 9px rgba(201,232,249,.9)}
+  .noeud.cour::after{content:"";position:absolute;inset:-15px;border-radius:50%;border:3px solid rgba(255,255,255,.9);animation:souffle 1.8s ease-in-out infinite}
+  @keyframes souffle{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:.2}}
+  .noeud.allume{animation:allume .7s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes allume{0%{transform:scale(.6)}100%{transform:none}}
+  .noeud.fleurit{animation:fleurit .6s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes fleurit{0%{transform:scale(.8)}60%{transform:scale(1.18)}100%{transform:none}}
+  .nom{position:absolute;transform:translateX(-50%);z-index:3;font-size:12.5px;font-weight:700;color:#2B2340;background:rgba(255,255,255,.92);padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(40,20,120,.12);pointer-events:none}
+  .nom.fait{color:#1F6E58}.nom.futur{color:#6E6680}
+  .poteau{position:absolute;z-index:2;transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none}
+  .poteau b{background:#8B5E3C;color:#fff;font-size:11.5px;padding:4px 9px;border-radius:6px;box-shadow:0 3px 0 #6B4429;white-space:nowrap}
+  .poteau i{width:5px;height:34px;background:#6B4429}
+  .porte{position:absolute;z-index:2;transform:translateX(-50%);pointer-events:none;display:grid;justify-items:center}
+  .evo{position:absolute;width:74px;margin-left:-37px;z-index:4;pointer-events:none;transform-origin:50% 100%}
+  .evo img{width:100%;display:block}
+  .evo.marche img{animation:dandine .36s ease-in-out infinite alternate}
+  @keyframes dandine{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-5px)}}
+  .ombre{position:absolute;width:54px;height:10px;margin-left:-27px;border-radius:50%;background:rgba(30,20,60,.18);z-index:3;pointer-events:none}
+  .reg{position:absolute;width:84px;z-index:5;pointer-events:none;transform-origin:80% 80%;transition:transform .6s cubic-bezier(.4,0,.3,1.3),opacity .4s;opacity:0}
+  .reg.on{opacity:1}.reg.verse{transform:rotate(-28deg)}
+  .goutte{position:absolute;width:10px;height:14px;z-index:5;color:#3BA7E8;pointer-events:none;animation:pluie .75s cubic-bezier(.4,0,.8,.6) forwards}
+  @keyframes pluie{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),44px) scale(1)}}
+  .etincelle{position:absolute;width:8px;height:8px;border-radius:50%;background:#FFD25E;z-index:5;pointer-events:none;animation:etinc .7s ease-out forwards}
+  @keyframes etinc{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+
+  /* passage de monde */
+  .rideau{position:absolute;inset:0;z-index:20;background:var(--violet);color:#fff;display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s}
+  .rideau.on{opacity:1;pointer-events:auto}
+  .rideau img{width:86px;height:86px;border-radius:22px;border:3px solid #fff;background:#fff}
+  .rideau small{display:block;font-size:13px;opacity:.85;margin-top:14px}.rideau b{display:block;font-size:30px;margin-top:4px}
+  .rideau p{margin:8px 0 0;font-size:13px;opacity:.9}
+
+  /* panneau du bas */
+  .pied{flex:none;position:relative;background:#fff;border-radius:22px 22px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px;box-shadow:0 -6px 20px rgba(40,20,120,.12);z-index:5}
+  .carte-s{display:flex;align-items:center;gap:12px}
+  .carte-s .ic{width:46px;height:46px;border-radius:14px;background:var(--lav2);display:grid;place-items:center;color:var(--violet)}
+  .carte-s .ic svg{width:24px;height:24px}
+  .carte-s div{flex:1;display:grid;gap:1px}.carte-s small{font-size:12px;color:var(--gray)}.carte-s b{font-size:16px}
+  .gros{display:flex;flex-direction:column;align-items:center;justify-content:center;height:58px;border-radius:18px;background:var(--violet);color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:0 5px 0 var(--violet-dark);border:0;font-family:inherit;cursor:pointer}
+  .gros small{font-weight:500;font-size:12px;opacity:.9}
+  .demo{display:flex;gap:8px}
+  .demo button{flex:1;height:44px;border-radius:14px;border:2px dashed #C4BAF4;background:#F6F4FF;color:var(--violet-dark);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .demo button:disabled{opacity:.45}
+  .aevo{position:absolute;right:12px;top:12px;z-index:6;height:36px;padding:0 12px 0 6px;border-radius:999px;border:0;background:#fff;color:var(--violet-dark);font:inherit;font-size:12px;font-weight:700;display:none;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(40,20,120,.2);cursor:pointer}
+  .aevo img{width:26px}.aevo.on{display:flex}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="l1"><a class="rond" href="./" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+      <span class="titre">Mi recorrido</span><span class="maq">MAQUETA</span></div>
+    <nav class="mondes" id="mondes" aria-label="Mundos"></nav>
+    <div class="pg"><b id="p-nom"></b><span class="barre"><i id="p-barre"></i></span><span id="p-cpt"></span></div>
+  </header>
+  <div class="scene" id="scene">
+    <div class="ciel" id="ciel"></div>
+    <div class="vue" id="vue"><div class="monde" id="monde"></div></div>
+    <button class="aevo" id="aevo"><img src="/img/ui/evo.png" alt="">Volver a Evo</button>
+    <div class="rideau" id="rideau"></div>
+  </div>
+  <div class="pied">
+    <div class="carte-s"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      <div><small id="s-sous"></small><b id="s-titre"></b></div></div>
+    <button class="gros" id="b-cont">Continuar<small id="s-info"></small></button>
+    <div class="demo"><button id="b-fin">▶ Simular fin de serie</button><button id="b-fin-monde">⏩ Ir al final del mundo</button></div>
+  </div>
+</div>
+<script src="../lab.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SVG = {
+  flor: '<svg viewBox="0 0 24 24"><g fill="#F4A6C6"><circle cx="12" cy="6.5" r="4"/><circle cx="17.2" cy="10.3" r="4"/><circle cx="15.2" cy="16.4" r="4"/><circle cx="8.8" cy="16.4" r="4"/><circle cx="6.8" cy="10.3" r="4"/></g><circle cx="12" cy="12" r="3.3" fill="#FFD25E"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  brote: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z" fill="currentColor"/><path d="M12 14c0-3 2.5-5 6-5 0 3-2.5 5-6 5z" fill="currentColor"/></svg>',
+  ok: '<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
+  drop: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C9 7 6 10.2 6 14a6 6 0 0 0 12 0c0-3.8-3-7-6-11.5z"/></svg>',
+  regadera: '<svg viewBox="0 0 100 72"><path d="M53 25C53 7 82 7 82 25" fill="none" stroke="#2A86C9" stroke-width="6" stroke-linecap="round"/><path d="M45 40L17 19l-5 6 30 23z" fill="#3BA7E8"/><ellipse cx="13" cy="21" rx="8.5" ry="5" transform="rotate(37 13 21)" fill="#2A86C9"/><path d="M44 24h40a4 4 0 0 1 4 4.4l-3.2 29.6a6 6 0 0 1-6 5.4H49.2a6 6 0 0 1-6-5.4L40 28.4A4 4 0 0 1 44 24z" fill="#3BA7E8"/><path d="M70 24h14a4 4 0 0 1 4 4.4l-3.2 29.6a6 6 0 0 1-6 5.4H70z" fill="#2E95DB"/><rect x="41" y="21" width="46" height="7" rx="3.5" fill="#2A86C9"/><rect x="49" y="32" width="5" height="24" rx="2.5" fill="#fff" opacity=".35"/><path d="M64 37c-3 4.5-5 7-5 9.5a5 5 0 0 0 10 0c0-2.5-2-5-5-9.5z" fill="#fff" opacity=".9"/></svg>'
+};
+
+// ---------- Les mondes : une catégorie du guide = un monde avec son décor ----------
+const MONDES = [
+  { ic: "/img/ui/h0.webp", ciel: ["#BFE0FF", "#EAF5FF"], loin: "#B9C7E8", herbe: "#A8DB9B", herbe2: "#8FCB82", route: "#F3E3C3", bord: "#E2CDA2", deco: "rue" },
+  { ic: "/img/ui/h1.webp", ciel: ["#FFD9C7", "#FFF1E8"], loin: "#E9C2C8", herbe: "#B8DE9E", herbe2: "#9ECF84", route: "#F1E1C8", bord: "#DFC7A3", deco: "boutiques" },
+  { ic: "/img/ui/h2.webp", ciel: ["#C9EEF0", "#EFFBFB"], loin: "#A9CFD6", herbe: "#B5D9A0", herbe2: "#99C985", route: "#E6E6EE", bord: "#C9C9D8", deco: "gare" },
+  { ic: "/img/ui/h4.webp", ciel: ["#FFE7B8", "#FFF7E6"], loin: "#E8D3A6", herbe: "#B4DC98", herbe2: "#98CB7E", route: "#F3E0C0", bord: "#E0C59A", deco: "cafes" }
+];
+
+// ---------- Données : sections du guide coupées en lots (comme le parcours : 4 mots au plus, parts équilibrées) ----------
+let DATA = [];
+async function charger(){
+  const c = await (await fetch("/content.json")).json();
+  DATA = [0, 1, 2, 4].map(k => c.sections[k]).map((s, i) => {
+    const lots = [];
+    s.tabs.forEach(t => {
+      const groupes = [...(t.groups || []), ...(t.subs || []).flatMap(x => x.groups || [])];
+      let premier = true;
+      groupes.forEach(g => {
+        const n = g.phrases.length, np = Math.ceil(n / 4);
+        for(let p = 1; p <= np; p++) lots.push({ titre: g.label, parte: p, nparts: np, tab: t.name, debutTab: premier && p === 1, n: Math.round(n / np) });
+        premier = false;
+      });
+    });
+    return { nom: s.name, lots, ...MONDES[i] };
+  });
+}
+
+// ---------- État simulé ----------
+let MI = 0, FAITS = [2, 0, 0, 0], VUE_MI = 0, OCCUPE = false;
+const PAS = 160, MARGE = 150;
+let G = null;   // géométrie du monde affiché
+
+// ---------- Décor (flat, en SVG) ----------
+const rnd = (seed => () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; });
+function immeuble(x, base, w, h, couleurs, r){
+  const [mur, toit, fen] = couleurs; let s = `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${mur}"/>`;
+  s += `<path d="M${x - 4} ${base - h} h${w + 8} l-10 -18 h${-(w - 12)} z" fill="${toit}"/>`;
+  const cols = Math.max(2, Math.floor(w / 22)), rows = Math.max(2, Math.floor((h - 40) / 30));
+  for(let i = 0; i < cols; i++) for(let j = 0; j < rows; j++){
+    const fx = x + 8 + i * ((w - 16) / cols) + 2, fy = base - h + 12 + j * 30;
+    s += `<rect x="${fx.toFixed(1)}" y="${fy}" width="${((w - 16) / cols - 6).toFixed(1)}" height="18" rx="2" fill="${fen}"/>`;
+    if(j === 1) s += `<rect x="${(fx - 2).toFixed(1)}" y="${fy + 17}" width="${((w - 16) / cols - 2).toFixed(1)}" height="3" fill="#2B2340" opacity=".35"/>`;
+  }
+  return s;
+}
+function boutique(x, base, w, mur, store, texte){
+  let s = `<rect x="${x}" y="${base - 70}" width="${w}" height="70" fill="${mur}"/>`;
+  s += `<rect x="${x + 8}" y="${base - 44}" width="${w * .45}" height="44" fill="#BFE3F5"/><rect x="${x + w * .6}" y="${base - 46}" width="${w * .3}" height="46" fill="#6B4E3D"/>`;
+  const n = Math.max(4, Math.round(w / 14)), sw = (w + 8) / n;
+  for(let i = 0; i < n; i++) s += `<path d="M${(x - 4 + i * sw).toFixed(1)} ${base - 64} h${sw.toFixed(1)} v12 a${(sw / 2).toFixed(1)} 6 0 0 1 ${(-sw).toFixed(1)} 0z" fill="${i % 2 ? "#fff" : store}"/>`;
+  s += `<rect x="${x + 6}" y="${base - 86}" width="${w - 12}" height="18" rx="3" fill="#2B2340"/><text x="${x + w / 2}" y="${base - 73}" fill="#fff" font-size="10" font-weight="700" text-anchor="middle" font-family="Poppins,sans-serif" letter-spacing="1">${texte}</text>`;
+  return s;
+}
+function arbre(x, base, c1, c2){ return `<rect x="${x - 3}" y="${base - 34}" width="6" height="34" fill="#8B5E3C"/><circle cx="${x}" cy="${base - 46}" r="22" fill="${c1}"/><circle cx="${x + 10}" cy="${base - 38}" r="13" fill="${c2}"/>`; }
+function lampadaire(x, base){ return `<rect x="${x - 2}" y="${base - 74}" width="4" height="74" fill="#3C3552"/><path d="M${x - 9} ${base - 74} h18 l-4 -10 h-10z" fill="#3C3552"/><circle cx="${x}" cy="${base - 70}" r="4" fill="#FFE08A"/>`; }
+function tour(x, base, c){ return `<path d="M${x} ${base - 210} L${x + 9} ${base - 120} L${x + 30} ${base} H${x + 18} Q${x} ${base - 46} ${x - 18} ${base} H${x - 30} L${x - 9} ${base - 120}z" fill="${c}"/><rect x="${x - 16}" y="${base - 72}" width="32" height="6" fill="${c}"/><rect x="${x - 11}" y="${base - 126}" width="22" height="5" fill="${c}"/>`; }
+
+function decor(m, W, H){
+  const r = rnd(m.deco.length * 97), base = Math.round(H * .56), k2 = Math.max(1, H / 420);
+  // loin : silhouettes de toits de Paris (et la tour Eiffel dans le premier monde)
+  let loin = "";
+  for(let x = -40; x < W * .6 + 300; x += 60 + r() * 40){ const h = (70 + r() * 70) * k2, w = 50 + r() * 50; loin += `<rect x="${x}" y="${base - 30 - h}" width="${w}" height="${h + 40}" fill="${m.loin}"/><path d="M${x - 3} ${base - 30 - h} h${w + 6} l-8 -14 h${-(w - 10)}z" fill="${m.loin}"/>`; }
+  if(m.deco === "rue") loin += tour(W * .6 * .55, base - 20, "#A2B3DA");
+  if(m.deco === "gare") for(let x = 120; x < W * .6; x += 420) loin += `<path d="M${x} ${base - 40} h160 v-50 a80 40 0 0 0 -160 0z" fill="#9FC4CC"/>`;
+  // milieu : la rue du monde
+  let mil = "", x = 30;
+  const murs = ["#F6E7CF", "#F2DDC1", "#EFE3D3", "#F7EBDD"], toits = ["#8C9BB8", "#7D8CAA", "#93A1BC"];
+  const boutiques = { rue: ["BOULANGERIE", "PHARMACIE", "CAFÉ", "TABAC", "PRESSE"], boutiques: ["BOUTIQUE", "SOUVENIRS", "LIBRAIRIE", "MODE", "CADEAUX"], gare: ["GARE", "TAXI", "MÉTRO", "BILLETS", "BUS"], cafes: ["CAFÉ", "BISTROT", "BOULANGERIE", "MARCHÉ", "CRÊPES"] }[m.deco];
+  const stores = ["#E85D5D", "#3BA7E8", "#2FA37A", "#F2A541", "#7B66D9"];
+  let k = 0;
+  while(x < W * .85 + 200){
+    const w = 90 + r() * 50;
+    if(r() < .55){ mil += immeuble(x, base, w, (150 + r() * 70) * k2, [murs[k % 4], toits[k % 3], "#9FC6E6"], r); mil += boutique(x + 4, base, w - 8, murs[(k + 1) % 4], stores[k % 5], boutiques[k % 5]); }
+    else mil += boutique(x, base, w, murs[k % 4], stores[k % 5], boutiques[k % 5]);
+    if(m.deco === "gare" && k % 3 === 1) mil += `<circle cx="${x + w + 22}" cy="${base - 90}" r="15" fill="#FFC93C"/><text x="${x + w + 22}" y="${base - 85}" font-size="15" font-weight="800" text-anchor="middle" fill="#2B2340" font-family="Poppins,sans-serif">M</text><rect x="${x + w + 20}" y="${base - 75}" width="4" height="75" fill="#3C3552"/>`;
+    if(m.deco === "cafes" && k % 2 === 0) for(let t = 0; t < 2; t++) mil += `<rect x="${x + 14 + t * 34}" y="${base - 18}" width="3" height="18" fill="#3C3552"/><ellipse cx="${x + 15.5 + t * 34}" cy="${base - 19}" rx="12" ry="3" fill="#3C3552"/><circle cx="${x + 5 + t * 34}" cy="${base - 8}" r="5" fill="#E85D5D"/>`;
+    x += w + 30 + r() * 40; k++;
+  }
+  // devant : arbres et lampadaires le long de la route
+  let dev = "";
+  for(let xx = 60; xx < W; xx += 170 + r() * 90) dev += r() < .5 ? arbre(xx, H - 30, m.herbe2, "#7FBF70") : lampadaire(xx, H - 30);
+  // nuages
+  let nua = ""; for(let xx = 40; xx < W * .45 + 200; xx += 220 + r() * 160){ const y = 30 + r() * base * .35; nua += `<g fill="#fff" opacity=".9"><ellipse cx="${xx}" cy="${y}" rx="34" ry="13"/><ellipse cx="${xx + 20}" cy="${y - 9}" rx="22" ry="14"/><ellipse cx="${xx - 16}" cy="${y - 5}" rx="16" ry="10"/></g>`; }
+  loin = nua + loin;
+  return { loin, mil, dev, base };
+}
+
+// ---------- Construire un monde ----------
+function construire(mi){
+  const m = DATA[mi], H = $("#scene").clientHeight, n = m.lots.length;
+  const W = MARGE * 2 + (n - 1) * PAS + 160;
+  const yN = i => Math.round(H * .66 + Math.sin(i * 1.25) * Math.min(48, H * .08));
+  const pts = m.lots.map((l, i) => ({ x: MARGE + i * PAS, y: yN(i) }));
+  const porte = { x: pts[n - 1].x + 150, y: Math.round(H * .66) + 20 };
+  const d = decor(m, W, H);
+  $("#ciel").style.background = `linear-gradient(${m.ciel[0]}, ${m.ciel[1]} 70%)`;
+  // la route : une courbe lisse qui passe par tous les ronds
+  const tous = [{ x: 0, y: pts[0].y + 20 }, ...pts, porte, { x: W, y: porte.y }];
+  let dd = `M${tous[0].x} ${tous[0].y}`;
+  for(let i = 0; i + 1 < tous.length; i++){
+    const a = tous[i], b = tous[i + 1], p0 = tous[i - 1] || a, p3 = tous[i + 2] || b;
+    dd += ` C${(a.x + (b.x - p0.x) / 6).toFixed(1)} ${(a.y + (b.y - p0.y) / 6).toFixed(1)} ${(b.x - (p3.x - a.x) / 6).toFixed(1)} ${(b.y - (p3.y - a.y) / 6).toFixed(1)} ${b.x} ${b.y}`;
+  }
+  let h = `<div class="couche" data-p=".55" style="width:${W}px"><svg width="${W}" height="${H}">${d.loin}</svg></div>
+    <div class="couche" data-p=".8" style="width:${W}px"><svg width="${W}" height="${H}">${d.mil}</svg></div>
+    <svg class="route" width="${W}" height="${H}"><rect x="0" y="${d.base}" width="${W}" height="${H - d.base}" fill="${m.herbe}"/>
+      <path d="${dd}" fill="none" stroke="${m.bord}" stroke-width="40" stroke-linecap="round"/>
+      <path id="chemin" d="${dd}" fill="none" stroke="${m.route}" stroke-width="32" stroke-linecap="round"/>
+      <path d="${dd}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 14" opacity=".8"/>
+      <g>${d.dev}</g></svg>`;
+  m.lots.forEach((l, i) => {
+    const p = pts[i];
+    if(l.debutTab) h += `<div class="poteau" style="left:${p.x - 70}px;top:${p.y - 74}px"><b>${esc(l.tab)}</b><i></i></div>`;
+  });
+  m.lots.forEach((l, i) => {
+    const p = pts[i], st = etatLot(mi, i);
+    h += `<button class="noeud ${st}" data-i="${i}" style="left:${p.x}px;top:${p.y}px" aria-label="${esc(l.titre)}">${st === "fait" ? SVG.flor : st === "cour" ? SVG.play : SVG.brote}</button>
+      <span class="nom ${st}" data-i="${i}" style="left:${p.x}px;top:${p.y + 44}px">${esc(l.titre)}${l.nparts > 1 ? ` ${l.parte}/${l.nparts}` : ""}</span>`;
+  });
+  const suiv = DATA[mi + 1];
+  h += `<div class="porte" style="left:${porte.x}px;top:${porte.y - 120}px"><svg width="110" height="130" viewBox="0 0 110 130"><path d="M10 130V40a45 45 0 0 1 90 0v90h-18V44a27 27 0 0 0-54 0v86z" fill="#7B66D9"/><rect x="18" y="6" width="74" height="22" rx="6" fill="#FFC93C"/><text x="55" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="#4A2E00" font-family="Poppins,sans-serif">${suiv ? esc(suiv.nom.toUpperCase()) : "¡FIN!"}</text></svg></div>`;
+  h += `<div class="ombre" id="ombre"></div><div class="evo" id="evo"><img src="/img/ui/evo.png" alt="Evo"></div>
+    <div class="reg" id="reg">${SVG.regadera}</div>`;
+  const mo = $("#monde"); mo.style.width = W + "px"; mo.innerHTML = h;
+  const ch = $("#chemin"), L = ch.getTotalLength();
+  // longueur du chemin au niveau de chaque rond (pour faire marcher Evo d'un rond à l'autre)
+  const lAt = x => { let a = 0, b = L; for(let k = 0; k < 30; k++){ const c = (a + b) / 2; ch.getPointAtLength(c).x < x ? a = c : b = c; } return (a + b) / 2; };
+  G = { mi, W, H, pts, porte, ch, L, lN: pts.map(p => lAt(p.x) - 46), lP: lAt(porte.x) };
+  mo.querySelectorAll(".noeud").forEach(b => b.onclick = () => { if(+b.dataset.i === FAITS[mi] && mi === MI) $("#b-cont").click(); });
+  parallaxe();
+}
+const etatLot = (mi, i) => mi < MI || i < FAITS[mi] ? "fait" : (mi === MI && i === FAITS[mi]) ? "cour" : "futur";
+
+function placerEvo(l, sauter){
+  const p = G.ch.getPointAtLength(l), e = $("#evo"), o = $("#ombre");
+  e.style.left = p.x + "px"; e.style.top = (p.y - 82 - (sauter || 0)) + "px";
+  o.style.left = p.x + "px"; o.style.top = (p.y - 8) + "px"; o.style.transform = `scale(${1 - (sauter || 0) / 140})`;
+  return p;
+}
+function camera(x, doux){ const v = $("#vue"), cible = Math.max(0, Math.min(G.W - v.clientWidth, x - v.clientWidth * .42)); v.scrollTo({ left: cible, behavior: doux ? "smooth" : "auto" }); }
+function parallaxe(){ const sl = $("#vue").scrollLeft; document.querySelectorAll(".couche").forEach(c => c.style.transform = `translateX(${sl * (1 - +c.dataset.p)}px)`); }
+
+// ---------- Affichage du haut et du bas ----------
+function bandeau(){
+  $("#mondes").innerHTML = DATA.map((m, i) => `<button class="${i === VUE_MI ? "on" : ""}" data-i="${i}"><img src="${m.ic}" alt="">${i + 1} · ${esc(m.nom)}${i < MI ? SVG.ok : ""}</button>`).join("");
+  $("#mondes").querySelectorAll("button").forEach(b => b.onclick = () => { if(!OCCUPE) voirMonde(+b.dataset.i); });
+  const m = DATA[VUE_MI], f = VUE_MI < MI ? m.lots.length : VUE_MI === MI ? FAITS[VUE_MI] : 0;
+  $("#p-nom").textContent = m.nom; $("#p-barre").style.width = (f * 100 / m.lots.length) + "%"; $("#p-cpt").textContent = `${f} / ${m.lots.length} series`;
+  const c = DATA[MI].lots[FAITS[MI]];
+  if(c){ $("#s-sous").textContent = `${DATA[MI].nom} · ${c.tab}`; $("#s-titre").textContent = c.titre + (c.nparts > 1 ? ` · parte ${c.parte} de ${c.nparts}` : "");
+    $("#s-info").textContent = `Serie ${DATA.slice(0, MI).reduce((a, d) => a + d.lots.length, 0) + FAITS[MI] + 1} · ${c.n * 4 + 4} actividades · ~5 min`; }
+}
+function voirMonde(i){
+  VUE_MI = i; construire(i); bandeau();
+  const ici = i === MI ? G.lN[FAITS[i]] : i < MI ? G.lP : G.lN[0];
+  const p = placerEvo(ici); $("#evo").style.display = $("#ombre").style.display = i === MI ? "" : "none";
+  camera(i === MI ? p.x : i < MI ? G.W : 0);
+}
+
+// ---------- Les mouvements ----------
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+function marcher(l0, l1){
+  return new Promise(fin => {
+    const e = $("#evo"); e.classList.add("marche");
+    const dur = Math.abs(l1 - l0) / 150 * 1000, t0 = performance.now();
+    const pas = t => {
+      const u = Math.min(1, (t - t0) / dur), k = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;   // départ et arrivée en douceur
+      const p = placerEvo(l0 + (l1 - l0) * k); camera(p.x); parallaxe();
+      u < 1 ? requestAnimationFrame(pas) : (e.classList.remove("marche"), fin());
+    };
+    requestAnimationFrame(pas);
+  });
+}
+function sauter(l, haut = 34, dur = 420){
+  return new Promise(fin => { const t0 = performance.now();
+    const pas = t => { const u = Math.min(1, (t - t0) / dur); placerEvo(l, Math.sin(u * Math.PI) * haut); u < 1 ? requestAnimationFrame(pas) : fin(); };
+    requestAnimationFrame(pas); });
+}
+function etincelles(x, y, n = 10){
+  for(let i = 0; i < n; i++){ const s = document.createElement("span"); s.className = "etincelle"; const a = i / n * Math.PI * 2;
+    s.style.left = x + "px"; s.style.top = y + "px"; s.style.setProperty("--dx", Math.cos(a) * 44 + "px"); s.style.setProperty("--dy", Math.sin(a) * 44 + "px");
+    $("#monde").appendChild(s); setTimeout(() => s.remove(), 800); }
+}
+async function arroser(i){
+  const p = G.pts[i], r = $("#reg"), n = $(`.noeud[data-i="${i}"]`);
+  r.style.left = (p.x + 4) + "px"; r.style.top = (p.y - 92) + "px"; r.classList.add("on");
+  await attendre(350); r.classList.add("verse");
+  for(let k = 0; k < 14; k++){ const g = document.createElement("span"); g.className = "goutte"; g.innerHTML = SVG.drop;
+    g.style.left = (p.x - 4) + "px"; g.style.top = (p.y - 40) + "px"; g.style.setProperty("--dx", (-30 + Math.random() * 26) + "px"); g.style.animationDelay = (k * 70) + "ms";
+    $("#monde").appendChild(g); setTimeout(() => g.remove(), 1100 + k * 70); }
+  await attendre(1300);
+  n.className = "noeud fait fleurit"; n.innerHTML = SVG.flor; $(`.nom[data-i="${i}"]`).className = "nom fait"; etincelles(p.x, p.y);
+  window.Lab?.ding?.();
+  r.classList.remove("verse"); await attendre(300); r.classList.remove("on");
+}
+async function finSerie(){
+  if(OCCUPE) return; OCCUPE = true; $("#b-fin").disabled = $("#b-fin-monde").disabled = true;
+  if(VUE_MI !== MI) voirMonde(MI);
+  const i = FAITS[MI], m = DATA[MI];
+  camera(G.pts[i].x, true); await attendre(500);
+  await arroser(i);
+  $("#evo img").src = "/img/ui/evo-happy.png";
+  await sauter(G.lN[i], 40);
+  FAITS[MI]++; bandeau();
+  if(FAITS[MI] < m.lots.length){
+    await marcher(G.lN[i], G.lN[i + 1]);
+    const n = $(`.noeud[data-i="${i + 1}"]`); n.className = "noeud cour allume"; n.innerHTML = SVG.play; $(`.nom[data-i="${i + 1}"]`).className = "nom";
+    await sauter(G.lN[i + 1], 26, 360);
+    $("#evo img").src = "/img/ui/evo.png";
+  } else {
+    // fin du monde : Evo traverse la porte, rideau, monde suivant
+    await marcher(G.lN[i], G.lP); await sauter(G.lP, 30);
+    if(MI + 1 < DATA.length){
+      const s = DATA[MI + 1], rd = $("#rideau");
+      rd.innerHTML = `<div><img src="${s.ic}" alt=""><small>Mundo ${MI + 2}</small><b>${esc(s.nom)}</b><p>${s.lots.length} series · ¡Vamos, Evo!</p></div>`;
+      rd.classList.add("on"); await attendre(1500);
+      MI++; FAITS[MI] = 0; voirMonde(MI);
+      placerEvo(0); camera(0);
+      rd.classList.remove("on"); await attendre(400);
+      $("#evo img").src = "/img/ui/evo.png";
+      await marcher(0, G.lN[0]);
+      const n = $(`.noeud[data-i="0"]`); n.className = "noeud cour allume";
+      await sauter(G.lN[0], 26, 360);
+    }
+  }
+  bandeau(); OCCUPE = false; $("#b-fin").disabled = $("#b-fin-monde").disabled = false;
+}
+
+// ---------- Démarrage ----------
+(async () => {
+  await charger();
+  voirMonde(0);
+  $("#vue").addEventListener("scroll", () => { parallaxe(); const e = $("#evo"), v = $("#vue");
+    const x = parseFloat(e.style.left), dans = VUE_MI === MI && x > v.scrollLeft && x < v.scrollLeft + v.clientWidth;
+    $("#aevo").classList.toggle("on", !dans && !OCCUPE); }, { passive: true });
+  $("#aevo").onclick = () => { if(VUE_MI !== MI) voirMonde(MI); camera(parseFloat($("#evo").style.left), true); };
+  $("#b-fin").onclick = finSerie;
+  $("#b-fin-monde").onclick = () => { if(OCCUPE) return; FAITS[MI] = DATA[MI].lots.length - 1; voirMonde(MI); };
+  $("#b-cont").onclick = () => window.Lab?.toast?.("Maqueta: aquí empezaría la serie");
+  addEventListener("resize", () => voirMonde(VUE_MI));
+})();
+</script>
+</body>
+</html>
