@@ -111,6 +111,12 @@
   @keyframes tourne{to{transform:rotate(360deg)}}
   .sansmic{margin:8px auto 0;font-size:13px;color:var(--gray);text-decoration:underline;background:none;border:0}
   .diag{font:10px ui-monospace,Menlo,monospace;color:#C3BED3;text-align:center;min-height:12px}
+  /* écran de départ : on commence en touchant le micro (l'iPhone veut un toucher pour ouvrir le micro) */
+  .micgo{position:relative;isolation:isolate;width:96px;height:96px;margin:6px auto 4px;border-radius:50%;background:var(--violet);box-shadow:0 6px 0 var(--violet-dark);display:grid;place-items:center;border:0;cursor:pointer}
+  .micgo svg{width:42px;height:42px}
+  .micgo::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--violet);animation:onde 1.6s ease-out infinite;z-index:-1}
+  .micgo:active{transform:translateY(3px);box-shadow:0 3px 0 var(--violet-dark)}
+  .micgo-txt{margin:6px 0 0;font-weight:700;color:var(--violet-dark)}
   /* écrans de début et de fin */
   .ecran{position:fixed;inset:0;background:rgba(246,243,255,.97);display:grid;place-items:center;padding:20px;z-index:5;overflow:auto}
   .ecran .card{max-width:380px;width:100%}
@@ -453,14 +459,22 @@ function reprendre(){
   demarrerEcoute();
   prochaine();
 }
-$("mic").onclick = () => { if(finie) return; if(enPause) reprendre(); else pause("Pausa"); };
+// Toucher le micro pendant la partie ne coupe plus rien (avant : pause, puis un micro qui ne repartait pas toujours) :
+// il est déjà ouvert, on le rappelle. En pause, il relance l'écoute.
+$("mic").onclick = () => {
+  if(finie) return;
+  if(enPause) return reprendre();
+  if(!R) return demarrerEcoute();
+  bulle("", "EL MICRÓFONO YA ESTÁ ABIERTO", "Di la frase de un topo para darle");
+};
 
+const MICGO = `<button class="micgo" id="go" aria-label="Empezar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></button><p class="micgo-txt">Toca el micro para empezar</p>`;
 // ---------- Mode labo ----------
 function accueil(){
   $("ecran").style.display = "grid";
   $("ecran").innerHTML = `<div class="card end"><div style="width:110px;height:110px;margin:0 auto">${Topo.taupe()}</div><h2>Los topos${NIV === 2 ? " · 2" : ""}</h2>
     <p class="muted">Los topos salen con una frase${NIV === 2 ? " (solo ves la traducción)" : ""}. <b>Dila en voz alta</b> antes de que se escondan y ¡pum! El micrófono se queda abierto durante todo el juego.<br>¡Sumas puntos con cada topo!</p>
-    <select id="theme" style="margin:6px 0 14px;width:100%"></select><button class="btn" id="go">Empezar</button></div>`;
+    <select id="theme" style="margin:6px 0 14px;width:100%"></select>${MICGO}</div>`;
   Lab.themeSelect($("theme"), v => { theme = v; }); $("theme").value = theme;
   $("go").onclick = () => { mots = quatre(Lab.shuffle(Lab.phrases(theme))); lotIds = new Set(); t0 = Date.now(); partie(); };
 }
@@ -481,9 +495,9 @@ const PARC = Lab.parcours(ACT, d => {
   const lot = (d.lot?.length ? d.lot : [d.mot]).filter(Boolean);
   lotIds = new Set(lot.map(p => Lab.idDe(p)));
   mots = quatre(lot); t0 = Date.now();
-  // dans le parcours, le micro doit être ouvert par un toucher : on attend « Empezar »
+  // dans le parcours, le micro doit être ouvert par un toucher : la partie commence quand on touche le micro
   $("ecran").style.display = "grid";
-  $("ecran").innerHTML = `<div class="card end"><div style="width:100px;height:100px;margin:0 auto">${Topo.taupe()}</div><h2>Los topos</h2><p class="muted">Di la frase de cada topo antes de que se esconda.</p><button class="btn" id="go">Empezar</button></div>`;
+  $("ecran").innerHTML = `<div class="card end"><div style="width:100px;height:100px;margin:0 auto">${Topo.taupe()}</div><h2>Los topos</h2><p class="muted">Di la frase de cada topo antes de que se esconda.</p>${MICGO}</div>`;
   $("go").onclick = partie;
 });
 if(!PARC) Lab.load().then(accueil);

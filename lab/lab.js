@@ -22,12 +22,25 @@
   const SR0 = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR0) return;
   const toutes = new Set();
-  function SRSuivie(){ const r = new SR0(); toutes.add(r); return r; }
+  // Session audio de l'iPhone : le labo la met en « playback » (pour que le carillon sonne en mode silencieux), mais une
+  // session « playback » n'a PAS le droit d'enregistrer : la reconnaissance démarrait sourde ou en erreur dès qu'on
+  // touchait le micro (bug vu par Julien, 14 déc., Los topos et Conecta 4). Avant chaque écoute, la page du micro et
+  // la page du parcours qui la contient passent en « play-and-record » ; le parcours repasse en « playback » quand
+  // l'activité se ferme.
+  const sessions = () => { const w = [window]; try{ if(window.parent !== window && window.parent.navigator) w.push(window.parent); }catch(e){} return w; };
+  function sessionMicro(){ sessions().forEach(w => { try{ if(w.navigator.audioSession) w.navigator.audioSession.type = "play-and-record"; }catch(e){} }); }
+  function sessionLecture(){ try{ if(window.parent !== window && window.parent.navigator.audioSession) window.parent.navigator.audioSession.type = "playback"; }catch(e){} }
+  function SRSuivie(){
+    const r = new SR0(); toutes.add(r);
+    const start0 = r.start.bind(r);
+    r.start = () => { sessionMicro(); return start0(); };
+    return r;
+  }
   SRSuivie.prototype = SR0.prototype;
   window.SpeechRecognition = window.webkitSpeechRecognition = SRSuivie;
   const couper = () => toutes.forEach(r => { try{ r.onend = null; r.onerror = null; r.abort(); }catch(e){} });
   window.__couperMicros = couper;
-  addEventListener("pagehide", couper);
+  addEventListener("pagehide", () => { couper(); sessionLecture(); });
   document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") couper(); });
 })();
 
@@ -155,7 +168,7 @@ const Lab = (() => {
       s0.start(now, Math.max(0, t0), d + .01); return true;
     }catch(e){ return false; }
   }
-  try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+  try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}   // le micro repasse en « play-and-record » avant chaque écoute (voir plus haut)
   function chargerDing(c){
     if(dingBuf || dingCharge) return;
     dingCharge = fetch(DING_URL).then(r => r.arrayBuffer())
