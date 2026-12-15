@@ -546,6 +546,7 @@ const chiffresDits = texte => (texte.match(/\d+/g) || []).map(Number);
 function evaluer(texte){
   const txt = cibleTxt();
   const v = valeurNombre(txt); if(v !== null && chiffresDits(texte).includes(v)) return { manque: [], ok: true };
+  if(Lab.dit && Lab.dit(texte, txt)) return { manque: [], ok: true };   // même prononciation ou deux mots inversés (voir lab.js)
   const cible = norm(txt).split(" ").filter(Boolean), dit = norm(texte).split(" ").filter(Boolean);
   let j = 0; const manque = [];
   cible.forEach(m => {

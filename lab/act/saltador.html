@@ -223,12 +223,14 @@ function courir(p){
     if(attente > 0){ attente -= dt; if(attente <= 0 && etape < 4) nouveauCube(); }
     else if(etape < 4){
       cx -= VITESSE * dt;
-      if(cx < -60){ rates++; if(rates >= 2) aide.classList.remove("off"); attente = .3; prochainDepart = W + 30; cube.style.opacity = 0; }
+      if(cx < -60){ rates++; if(rates >= 2) aide.classList.remove("off"); attente = .2; prochainDepart = Math.min(W + 30, ex + 260); cube.style.opacity = 0; }
       // le choc : Evo monte, sa tête touche le bas du cube, et ils se chevauchent
       const tete = HAUT_EVO - 4 + y, chevauche = ex + 8 < cx + 48 && ex + TAILLE_EVO - 8 > cx;
       if(vy > 0 && chevauche && tete >= HAUT_CUBE){
         y = HAUT_CUBE - HAUT_EVO + 4; vy = -60;
-        cogner(p, cube, () => { attente = .1; prochainDepart = W + 30; cube.style.opacity = 0; });   // le cube suivant entre par le bord de l'écran
+        // le cube suivant apparaît déjà sur la piste, à ~1 s d'Evo, au lieu de repartir du bord de l'écran (~2 s) :
+        // l'activité se finit plus vite (Julien, 15 déc.)
+        cogner(p, cube, () => { attente = .05; prochainDepart = Math.min(W + 30, ex + 175); cube.style.opacity = 0; });
       }
     }
     defile -= VITESSE * dt;

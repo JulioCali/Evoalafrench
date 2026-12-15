@@ -27,13 +27,24 @@
   // touchait le micro (bug vu par Julien, 14 déc., Los topos et Conecta 4). Avant chaque écoute, la page du micro et
   // la page du parcours qui la contient passent en « play-and-record » ; le parcours repasse en « playback » quand
   // l'activité se ferme.
+  // En « play-and-record », l'iPhone joue le son avec un AUTRE réglage de volume (celui des appels), souvent bien plus
+  // fort que le volume choisi (bug vu par Julien, 15 déc. : le son monte tout seul quand on active le micro). On repasse
+  // donc en « playback » dès que l'écoute est finie (plus aucune reconnaissance en cours), pas seulement en quittant la page.
   const sessions = () => { const w = [window]; try{ if(window.parent !== window && window.parent.navigator) w.push(window.parent); }catch(e){} return w; };
-  function sessionMicro(){ sessions().forEach(w => { try{ if(w.navigator.audioSession) w.navigator.audioSession.type = "play-and-record"; }catch(e){} }); }
+  function sessionMicro(){ clearTimeout(tRetour); sessions().forEach(w => { try{ if(w.navigator.audioSession) w.navigator.audioSession.type = "play-and-record"; }catch(e){} }); }
   function sessionLecture(){ try{ if(window.parent !== window && window.parent.navigator.audioSession) window.parent.navigator.audioSession.type = "playback"; }catch(e){} }
+  function sessionLectureTout(){ sessions().forEach(w => { try{ if(w.navigator.audioSession) w.navigator.audioSession.type = "playback"; }catch(e){} }); }
+  const enEcoute = new Set(); let tRetour = 0;
+  // petit délai : beaucoup d'activités relancent l'écoute juste après la fin (pas d'aller-retour inutile)
+  const finEcoute = r => { enEcoute.delete(r); clearTimeout(tRetour); tRetour = setTimeout(() => { if(!enEcoute.size) sessionLectureTout(); }, 700); };
   function SRSuivie(){
     const r = new SR0(); toutes.add(r);
-    const start0 = r.start.bind(r);
-    r.start = () => { sessionMicro(); return start0(); };
+    const start0 = r.start.bind(r), abort0 = r.abort.bind(r);
+    r.start = () => { sessionMicro(); enEcoute.add(r); return start0(); };
+    // (pas sur stop() : le dernier résultat arrive encore après, et « end » suit toujours)
+    r.abort = () => { try{ return abort0(); } finally { finEcoute(r); } };
+    r.addEventListener("end", () => finEcoute(r));
+    r.addEventListener("error", () => finEcoute(r));
     return r;
   }
   SRSuivie.prototype = SR0.prototype;
@@ -282,7 +293,78 @@ const Lab = (() => {
     const z = document.getElementById("zone") || document.querySelector(".wrap, .page");
     if(z) z.innerHTML = `<div class="card end"><img src="/img/ui/evo-happy.png" alt=""><h2>✓</h2></div>`;
   }
+  // ---------- Ce qui a été dit (activités au micro) ----------
+  // Lab.dit(texte, fr) : true si ce que la reconnaissance a écrit se PRONONCE comme la phrase attendue, même écrit
+  // autrement. Vu par Julien (15 déc.) : « baisser le son » compris « baisser leçon », « vous pouvez répéter » refusé pour
+  // « pouvez-vous répéter ». Les activités l'essaient en plus de leur propre comparaison (mot à mot, dans l'ordre).
+  //  - homophones : chaque mot est réduit à « comment il se prononce à peu près » (lettres muettes de la fin, ç/c/s,
+  //    qu/k, eau/au/o, ai/ei/è…), puis tout est collé : « le son » et « leçon » donnent la même chose ;
+  //  - inversion : deux mots voisins échangés (« pouvez-vous » / « vous pouvez ») comptent comme la même phrase.
+  // La phrase doit se retrouver en entier, en commençant et en finissant sur des mots entiers de ce qui a été dit.
+  function cleMot(w){
+    w = w.replace(/ç/g, "s").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+    if(!w || /^\d+$/.test(w)) return w;
+    if(w.length > 2) w = w.replace(/(ers|er|ez|ets|et|es|aient|ais|ait|ai)$/, "e");
+    if(w.length > 1) w = w.replace(/[stdxzp]$/, "");
+    if(w.length > 2) w = w.replace(/e$/, "");
+    return w.replace(/c(?=[eiy])/g, "s").replace(/qu/g, "k").replace(/c/g, "k").replace(/ph/g, "f").replace(/h/g, "")
+      .replace(/eau|au/g, "o").replace(/ai|ei/g, "e").replace(/y/g, "i").replace(/(.)\1+/g, "$1");
+  }
+  const motsOraux = s => String(s || "").toLowerCase().replace(/['’]/g, "").split(/[^a-z0-9à-ÿœæç]+/).filter(Boolean).map(cleMot).filter(Boolean);
+  function dit(texte, fr){
+    const D = motsOraux(texte), C = motsOraux(fr); if(!D.length || !C.length) return false;
+    const d = D.join(""), bornes = new Set([0]); let n = 0; D.forEach(m => bornes.add(n += m.length));
+    const variantes = [C];
+    for(let i = 0; i + 1 < C.length; i++){ const v = [...C]; [v[i], v[i + 1]] = [v[i + 1], v[i]]; variantes.push(v); }
+    return variantes.some(v => { const c = v.join(""); if(!c) return false;
+      for(let i = d.indexOf(c); i >= 0; i = d.indexOf(c, i + 1)) if(bornes.has(i) && bornes.has(i + c.length)) return true;
+      return false; });
+  }
   return { load, themes, phrases, voisins, play, stop, duree, ding, musique, tampon, morceau, vitesse, webAudio, unlocked: isUnlocked, playToEnd, icon, shuffle, toast, themeSelect, SPK,
-    parcours, renvoyer, enParcours, idDe };
+    parcours, renvoyer, enParcours, idDe, dit };
 })();
 window.Lab = Lab;   // visible depuis les activités du parcours (relais audio)
+
+// ---------- Mots à trait d'union : jamais coupés en fin de ligne ----------
+// Le navigateur a le droit de passer à la ligne juste après un trait d'union : « soixante- / huit », « tire- / bouchon »,
+// « pouvez- / vous » (vu par Julien, 15 déc., dans plusieurs activités du parcours). Chaque mot à trait d'union affiché
+// est mis dans un <span class="nb"> qui ne se coupe pas. Repli : si le mot est plus large que sa case, on le laisse
+// comme avant (mieux vaut une coupure qu'un mot qui déborde). Poppins n'a pas le trait d'union insécable (U+2011).
+(() => {
+  const RX = /\S*[\p{L}\p{N}]-[\p{L}\p{N}]\S*/gu, SAUF = "script,style,textarea,input,select,option,svg,.nb,[contenteditable]";
+  const st = document.createElement("style"); st.textContent = ".nb{white-space:nowrap}"; document.head.append(st);
+  let nouveaux = [], prevu = 0; const laisses = new WeakSet();
+  function traiter(n){
+    if(laisses.has(n)) return;
+    const t = n.nodeValue; RX.lastIndex = 0; if(!t || !RX.test(t)) return;
+    const p = n.parentElement; if(!p || p.closest(SAUF)) return;
+    const f = document.createDocumentFragment(); let i = 0; RX.lastIndex = 0;
+    for(const m of t.matchAll(RX)){
+      if(m.index > i) f.append(t.slice(i, m.index));
+      const s = document.createElement("span"); s.className = "nb"; s.textContent = m[0]; f.append(s); nouveaux.push(s);
+      i = m.index + m[0].length;
+    }
+    if(i < t.length) f.append(t.slice(i));
+    n.replaceWith(f);
+    if(!prevu) prevu = requestAnimationFrame(verifier);
+  }
+  // repli : le mot entier ne tient pas dans sa case → on le rend coupable
+  function verifier(){
+    prevu = 0; const l = nouveaux; nouveaux = [];
+    l.forEach(s => { const p = s.parentElement; if(!p || !s.isConnected) return;
+      if(s.getBoundingClientRect().width > p.clientWidth + 1 && p.clientWidth > 0) { const t = document.createTextNode(s.textContent); laisses.add(t); s.replaceWith(t); } });
+  }
+  function parcourir(r){
+    if(r.nodeType === 3) return traiter(r);
+    if(r.nodeType !== 1 || r.closest?.(SAUF)) return;
+    const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT), l = []; let n;
+    while((n = w.nextNode())) l.push(n);
+    l.forEach(traiter);
+  }
+  const demarrer = () => {
+    parcourir(document.body);
+    new MutationObserver(ms => ms.forEach(m => m.type === "characterData" ? traiter(m.target) : m.addedNodes.forEach(parcourir)))
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  document.body ? demarrer() : addEventListener("DOMContentLoaded", demarrer);
+})();

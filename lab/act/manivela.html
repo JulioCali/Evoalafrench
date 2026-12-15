@@ -13,29 +13,31 @@
   .cpt{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
   .consigne{margin:8px 0 10px;text-align:center;font-size:17px;font-weight:600;color:var(--violet-dark);min-height:26px}
   /* scène de 300 px au plus : le doigt reste loin des bords de l'écran (gestes de Safari) */
-  .scene{position:relative;max-width:300px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+  /* --w : largeur de la scène ; la carte fait --w − 100 px (≈ 260 px sur iPhone, presque la taille des cartes du paquet
+     de fin de série, Julien 15 déc.) ; l'imprimante, sa fente et la manivelle suivent */
+  .scene{--w:min(360px,calc(100vw - 32px));position:relative;width:var(--w);max-width:none;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
   /* l'imprimante (flat design) : corps violet, fente, petit voyant, manivelle à droite */
   .machine{position:relative;height:128px;z-index:3}
-  .corps{position:absolute;left:0;top:0;width:226px;height:104px;border-radius:22px;background:#6C4FE0}
+  .corps{position:absolute;left:0;top:0;width:calc(var(--w) - 66px);height:104px;border-radius:22px;background:#6C4FE0}
   .corps::before{content:"";position:absolute;left:14px;right:14px;top:40px;height:30px;border-radius:10px;background:#8A73EA}
   .voyant{position:absolute;left:24px;top:50px;width:10px;height:10px;border-radius:50%;background:#B9AEF2;transition:background .15s}
   .scene.imprime .voyant{background:#7CF0A6;box-shadow:0 0 0 3px rgba(124,240,166,.35)}
   .grille{position:absolute;left:44px;top:52px;display:flex;gap:5px}
   .grille i{width:22px;height:6px;border-radius:3px;background:#6C4FE0;opacity:.55}
-  .fente{position:absolute;left:12px;top:8px;width:202px;height:12px;border-radius:6px;background:#3A2894}
+  .fente{position:absolute;left:12px;top:8px;width:calc(var(--w) - 90px);height:12px;border-radius:6px;background:#3A2894}
   .scene.imprime .corps{animation:vibre .09s linear infinite}
   @keyframes vibre{0%,100%{transform:translate(0,0)}50%{transform:translate(.7px,-.5px)}}
-  .manivelle{position:absolute;left:204px;top:8px;width:96px;height:96px;-webkit-tap-highlight-color:transparent}
+  .manivelle{position:absolute;left:calc(var(--w) - 96px);top:8px;width:96px;height:96px;-webkit-tap-highlight-color:transparent}
   .manivelle svg{width:100%;height:100%;overflow:visible}
   .bras{transform-origin:48px 48px;transform-box:view-box}
-  .compte{position:absolute;left:214px;top:108px;width:76px;display:flex;justify-content:center;gap:5px}
+  .compte{position:absolute;left:calc(var(--w) - 86px);top:108px;width:76px;display:flex;justify-content:center;gap:5px}
   .compte i{width:12px;height:12px;border-radius:3px;background:#E4DEFA;transition:background .2s}
   .compte i.on{background:var(--violet)}
   /* la carte sort par la fente : la partie encore dans l'imprimante est cachée */
-  .sortie{position:relative;margin:0 0 -12px 12px;width:202px;overflow:hidden;padding:18px 0 0;z-index:2}
+  .sortie{position:relative;margin:0 0 -12px 12px;width:calc(var(--w) - 90px);overflow:hidden;padding:18px 0 0;z-index:2}
   .sortie.libre{overflow:visible}
   .glisse{will-change:transform}
-  .carte{width:190px;margin:0 auto;padding:18px 12px 16px !important;border-radius:16px !important}
+  .carte{width:calc(var(--w) - 100px);margin:0 auto;padding:18px 12px 16px !important;border-radius:16px !important}
   .tete-imp{position:absolute;left:6px;right:6px;bottom:0;height:3px;background:#3A2894;opacity:0;z-index:5}
   .scene.imprime .tete-imp{opacity:.9;animation:clign .25s steps(2) infinite}
   @keyframes clign{50%{opacity:.4}}
@@ -57,11 +59,11 @@
   .ecoute.joue .c{animation:pulse 1s infinite}
   .ecoute.attend .c{background:var(--violet)}.ecoute.attend .c svg{fill:#fff}
 
-  .z-img{width:110px;height:110px;border-radius:20px}
-  .z-img .chiffre{font-size:58px}
-  .fr{font-size:25px;margin-top:12px}.fr.m{font-size:21px}.fr.l{font-size:18px}
-  .pr{font-size:13px}
-  .tr{font-size:16px}
+  .z-img{width:132px;height:132px;border-radius:22px}
+  .z-img .chiffre{font-size:66px}
+  .fr{font-size:28px;margin-top:14px}.fr.m{font-size:23px}.fr.l{font-size:19px}
+  .pr{font-size:14px}
+  .tr{font-size:17px}
   .ecoute{font-size:14px;padding:6px 16px 6px 8px}
   .ecoute .c{width:34px;height:34px}
   .carte.detache{animation:detache .55s cubic-bezier(.3,1.5,.5,1)}
@@ -209,7 +211,7 @@ function carte(){
       <div class="sortie" id="sortie"><span class="tete-imp"></span><span class="papier-frais"></span>
         <div class="glisse" id="glisse">
           <div class="carte" id="carte"><div class="reflet"></div>
-            <div class="z-img">${illu(p, 100)}</div>
+            <div class="z-img">${illu(p, 118)}</div>
             <p class="fr ${taille(p.fr)}">${esc(p.fr)}</p>
             ${p.pr ? `<p class="pr">${esc(p.pr)}</p>` : ""}
             <p class="tr">${esc(p.trad)}</p>
@@ -285,7 +287,7 @@ function montrerAide(on){
   const g = jeu; if(!g) return; g.demo = on; $("main").classList.toggle("on", on); $("aide-txt").classList.toggle("on", on);
   cancelAnimationFrame(g.raf);
   if(!on) return;
-  const man = $("manivelle"), m = $("main"), cx = man.offsetLeft + 48, cy = man.offsetTop + 48, t0 = performance.now(), a0 = g.angle;
+  const man = $("manivelle"), m = $("main"), cx = man.offsetLeft + man.offsetWidth / 2, cy = man.offsetTop + man.offsetHeight / 2, t0 = performance.now(), a0 = g.angle;
   const pas = now => {
     if(!g.demo) return;
     const a = (now - t0) / 1000 * 3.2;   // ~ un demi-tour par seconde

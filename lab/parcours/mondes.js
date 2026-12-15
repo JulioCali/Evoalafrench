@@ -1,6 +1,8 @@
 // Evolab · Mi recorrido — vue « Mundos » (chantier B, 13 décembre 2026)
 // Le parcours en mondes horizontaux : un monde par catégorie du guide, Evo marche lui-même d'une série à l'autre.
 // Ce fichier est chargé par index.html et utilise ses données (SECS, LOTS, S, SVG…).
+// Evo content : préchargé et décodé, pour que le changement de visage à la fin d'une série ne laisse pas un blanc (iPhone)
+["/img/ui/evo-happy.png", "/img/ui/evo.png"].forEach(u => { const i = new Image(); i.src = u; i.decode?.().catch(() => {}); });
 
 // ---------- Décor : illustration flat « Paris », lumière venant de la gauche ----------
 const rnd = (seed => () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; });
@@ -711,7 +713,9 @@ async function mFinSerie(lAnim){
   if(!$("#m-evo")) return;
   M_OCC = true; mBoutonEvo();
   const i = MG.items.findIndex(it => it.l === lAnim), cour = lotCourant();
-  mCamera(MG.items[i].x, true); await mAttendre(500);
+  // la caméra se cale sur Evo (un peu avant le rond), comme pendant sa marche : sinon elle reculait d'un coup au
+  // premier pas, juste après le saut (le « clignement » vu par Julien, 15 déc.)
+  mCamera(MG.ch.getPointAtLength(MG.lN[i]).x, true); await mAttendre(500);
   await mArroser(i);
   const pl = $(`.m-plaque[data-ti="${MG.items[i].ti}"]`), t = MG.items[i].t;
   if(pl && t.lots.every(l => S.faits[l.id])){ pl.classList.add("fait", "fleurit"); pl.querySelector("em").innerHTML = `${ICO.ok} completo`; }

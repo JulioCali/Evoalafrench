@@ -396,6 +396,7 @@
   .m-apercu span.g{color:var(--gray);font-weight:500}
   .m-apercu span svg{width:14px;height:14px}
   .m-apercu.fin{background:linear-gradient(#FFF8E6,#fff);cursor:default}
+.fin.sobre{touch-action:pan-y}   /* glissé horizontal = découpe du sachet, partout sur l'écran ; on peut encore faire défiler */
   .m-evo{position:absolute;width:74px;margin-left:-37px;z-index:4;pointer-events:none}
   .m-evo img{width:100%;display:block}
   .m-evo.marche img{animation:m-dandine .36s ease-in-out infinite alternate}
@@ -810,6 +811,16 @@ const ACTIVITES = {
 const actPar = id => Object.values(ACTIVITES).flat().find(a => a.id === id);
 const fams = a => a && a.fam ? [].concat(a.fam) : [];
 const memeFamille = (a, b) => fams(a).some(f => fams(b).includes(f));
+// Le jeu (la page) d'une activité : « raya » et « raya2 », « desliza1 » et « desliza3 », « dictee » et « traduce » sont
+// le même jeu. Un même jeu ne revient pas dans une série tant qu'il en reste d'autres (Julien, 15 déc. : deux fois
+// le même jeu dans une série, ex. reconstruire les lettres d'un mot, n'apporte rien et peut frustrer l'élève).
+const jeuDe = id => { const a = actPar(id); return a ? a.url.split(/[.?]/)[0] : id; };
+const jeuVu = (s, a) => !!(s.jeux && s.jeux[jeuDe(a.id)]);
+function noterAct(s, id){
+  s.dernierAct = id; s.usage[id] = (s.usage[id] || 0) + 1;
+  s.jeux ||= {}; const j = jeuDe(id); s.jeux[j] = (s.jeux[j] || 0) + 1;
+}
+const usageJeu = (s, a) => (s.jeux && s.jeux[jeuDe(a.id)]) || 0;
 
 let SER = null;
 function nouvelleSerie(){
@@ -852,10 +863,12 @@ function choisirItem(){
   const s = SER, P = s.P, et = P.etape;
   const non = s.mots.filter(k => !P.couverts.has(k));
   const grps = ACTIVITES[et].filter(a => a.groupe && a.id !== s.dernierAct && !memeFamille(a, actPar(s.dernierAct)) && s.mots.filter(k => a.ok(MOTS[k])).length >= 2);
-  const minG = Math.min(...grps.map(a => s.usage[a.id] || 0)), moinsG = grps.filter(a => (s.usage[a.id] || 0) === minG);
+  const minG = Math.min(...grps.map(a => usageJeu(s, a) * 100 + (s.usage[a.id] || 0))), moinsG = grps.filter(a => usageJeu(s, a) * 100 + (s.usage[a.id] || 0) === minG);
   const grp = moinsG.length ? moinsG[Math.floor(Math.random() * moinsG.length)] : null;
   P.restant--;
-  if(grp && !P.groupeFait && non.length >= 2 && Math.random() < .4){
+  // plus aucun jeu individuel nouveau pour les mots restants : un jeu de groupe pas encore joué plutôt qu'un jeu déjà vu
+  const epuise = (non.length ? non : s.mots).every(k => !ACTIVITES[et].some(a => !a.groupe && (!a.ok || a.ok(MOTS[k])) && !jeuVu(s, a)));
+  if(grp && !jeuVu(s, grp) && ((!P.groupeFait && non.length >= 2 && Math.random() < .4) || (epuise && s.mots.filter(k => grp.ok(MOTS[k])).length >= 2))){
     P.groupeFait = true; s.mots.forEach(k => P.couverts.add(k));
     return { groupe: true, etape: et, mots: s.mots.filter(k => grp.ok(MOTS[k])), act: grp.id };
   }
@@ -865,7 +878,9 @@ function choisirItem(){
   // puis le mot vu il y a le plus longtemps
   const options = k => ACTIVITES[et].filter(a => !a.groupe && (!a.ok || a.ok(MOTS[k]))).map(a => a.id);
   const bloque = k => options(k).every(id => id === s.dernierAct) ? 1 : 0;
-  const k = [...cands].sort((a, b) => bloque(a) - bloque(b) || options(a).length - options(b).length || (s.vu[a] ?? -1) - (s.vu[b] ?? -1))[0];
+  // (et d'abord un mot qui a encore un jeu pas joué dans la série)
+  const neuf = k => ACTIVITES[et].some(a => !a.groupe && (!a.ok || a.ok(MOTS[k])) && !jeuVu(s, a)) ? 0 : 1;
+  const k = [...cands].sort((a, b) => bloque(a) - bloque(b) || neuf(a) - neuf(b) || options(a).length - options(b).length || (s.vu[a] ?? -1) - (s.vu[b] ?? -1))[0];
   P.couverts.add(k);
   return { k, etape: et };
 }
@@ -874,15 +889,19 @@ function choisirItem(){
 function choisirAct(item){
   const s = SER, p = MOTS[item.k], prec = actPar(s.dernierAct);
   const toutes = ACTIVITES[item.etape].filter(a => !a.groupe && (!a.ok || a.ok(p)) && !(item.exclure || []).includes(a.id));
+  const regles = a => a.id !== s.dernierAct && !memeFamille(a, prec) && !(item.etape === "D2" && fams(a).some(f => (s.d2fam?.[item.k] || []).includes(f)));
   const essais = [
-    a => a.id !== s.dernierAct && !memeFamille(a, prec) && !(item.etape === "D2" && fams(a).some(f => (s.d2fam?.[item.k] || []).includes(f))),
+    a => regles(a) && !jeuVu(s, a),          // d'abord un jeu pas encore joué dans la série
+    a => a.id !== s.dernierAct && !jeuVu(s, a),
+    regles,
     a => a.id !== s.dernierAct,
     () => true
   ];
   for(const f of essais){
     const ok = toutes.filter(f); if(!ok.length) continue;
-    const min = Math.min(...ok.map(a => s.usage[a.id] || 0));
-    const moins = ok.filter(a => (s.usage[a.id] || 0) === min);
+    const poids = a => usageJeu(s, a) * 100 + (s.usage[a.id] || 0);   // le jeu le moins joué, puis l'activité la moins jouée
+    const min = Math.min(...ok.map(poids));
+    const moins = ok.filter(a => poids(a) === min);
     return moins[Math.floor(Math.random() * moins.length)].id;
   }
   return null;                                                    // aucune activité : écran simulé (Acerté / Me equivoqué)
@@ -932,7 +951,7 @@ function allerDerniere(){
       const s = SER, keys = a.groupe ? a.mots : [a.k];
       s.courant = a;
       keys.forEach(k => { s.vu[k] = s.i; }); s.dernierMot = a.groupe ? null : a.k;
-      if(a.act){ s.dernierAct = a.act; s.usage[a.act] = (s.usage[a.act] || 0) + 1; }
+      if(a.act) noterAct(s, a.act);
       if(a.etape === "D2" && a.act) (s.d2fam[a.k] ||= []).push(...fams(actPar(a.act)));
       resultat(Object.fromEntries(keys.map(k => [k, "reussi"])));
     }
@@ -949,7 +968,7 @@ function ecranSerie(){
   const e = ETAPES_P[IDX[a.etape]], p = MOTS[a.k || a.mots[0]];
   if(!reprise){
     (a.groupe ? a.mots : [a.k]).forEach(k => { s.vu[k] = s.i; }); s.dernierMot = a.groupe ? null : a.k;
-    if(a.act){ s.dernierAct = a.act; s.usage[a.act] = (s.usage[a.act] || 0) + 1; }
+    if(a.act) noterAct(s, a.act);
     if(a.etape === "D2" && a.act) (s.d2fam[a.k] ||= []).push(...fams(actPar(a.act)));
   }
   const act = a.act ? actPar(a.act) : null;
@@ -1053,7 +1072,7 @@ const EVO_MINI = `<svg class="evo-mini" viewBox="0 0 100 100" role="img" aria-la
   <path d="M44 64q6 5 12 0" fill="none" stroke="#2B2340" stroke-width="3" stroke-linecap="round"/></svg>`;
 function ecranSobre(){
   const s = SER, sec = SECS[s.lot.sec], keys = s.lot.mots;
-  $("#app").innerHTML = `<div class="fin"><div class="voile" id="voile"></div><button class="saltar" id="b-saltar">Saltar${SVG.skip}</button>
+  $("#app").innerHTML = `<div class="fin sobre"><div class="voile" id="voile"></div><button class="saltar" id="b-saltar">Saltar${SVG.skip}</button>
     <h1>¡Serie ${S.nserie} completada!</h1><p class="sous">${esc(s.lot.titre)}${s.lot.nparts > 1 ? ` · parte ${s.lot.parte} de ${s.lot.nparts}` : ""}</p>
     <div class="jauge">${SVG.drop.replace("<svg", '<svg style="color:var(--blue)"')}${s.gotas} gotas<span class="tube"><i></i></span></div>
     <div class="pk" id="pk">
@@ -1105,29 +1124,36 @@ function ecranSobre(){
     setTimeout(() => pk.classList.add("sort"), 250);
     setTimeout(() => { pk.classList.add("fin-pk"); $("#pile").classList.add("on"); montrer(); }, 1500);
   };
+  // Le geste marche du premier coup (Julien, 15 déc.) : on peut commencer n'importe où sur la largeur du sachet et
+  // assez loin au-dessus ou au-dessous de la ligne (toute la moitié haute de l'écran de fin) ; la découpe va tout de
+  // suite jusqu'au doigt ; un glissé franc (60 px dans un sens) finit d'ouvrir le sachet tout seul en levant le doigt.
+  const zone = $(".fin"), TOL_H = 150, ELAN = 60;
   const pos = e => { const r = pk.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  pk.addEventListener("pointerdown", e => {
-    if(ouvert) return; const q = pos(e);
-    if(Math.abs(q.y - LIGNE) > TOL) return;
-    actif = true; dernierX = q.x; x0Geste = q.x; pk.setPointerCapture(e.pointerId); pk.classList.remove("aide"); clearTimeout(tAide); e.preventDefault();
-  });
-  pk.addEventListener("pointermove", e => {
-    if(!actif || ouvert) return; const q = pos(e);
-    if(Math.abs(q.y - LIGNE) > TOL * 1.6) return;
-    if(!sens && !fait){ if(Math.abs(q.x - x0Geste) < 8) return; sens = q.x > x0Geste ? 1 : -1; }
-    if(sens > 0){ const avant = X0 + fait * L;
-      if(q.x > avant && dernierX <= avant + 40){ fait = Math.min(1, (q.x - X0) / L); dessiner(); if(Math.random() < .5) miette(q.x); } }
-    else { const avant = X1 - fait * L;
-      if(q.x < avant && dernierX >= avant - 40){ fait = Math.min(1, (X1 - q.x) / L); dessiner(); if(Math.random() < .5) miette(q.x); } }
-    dernierX = q.x;
-    if(fait >= .85) ouvrir();
-  });
-  const lever = () => { actif = false; if(!ouvert){ clearTimeout(tAide); tAide = setTimeout(() => pk.classList.add("aide"), 3000); } };
-  pk.addEventListener("pointerup", lever); pk.addEventListener("pointercancel", lever);
-  $("#b-ouvrir").onclick = () => { if(ouvert) return;
+  const finir = () => { if(ouvert) return;
     const t0 = performance.now(), f0 = fait;
     const pas = t => { fait = Math.min(1, f0 + (t - t0) / 450 * (1 - f0)); dessiner(); if(Math.random() < .4) miette(sens < 0 ? X1 - fait * L : X0 + fait * L); fait < .99 ? requestAnimationFrame(pas) : ouvrir(); };
     requestAnimationFrame(pas); };
+  zone.addEventListener("pointerdown", e => {
+    if(ouvert || e.target.closest("button, a")) return; const q = pos(e);
+    if(Math.abs(q.y - LIGNE) > TOL_H || q.x < -40 || q.x > W + 40) return;
+    actif = true; dernierX = q.x; x0Geste = q.x; zone.setPointerCapture?.(e.pointerId); pk.classList.remove("aide"); clearTimeout(tAide); e.preventDefault();
+  });
+  zone.addEventListener("pointermove", e => {
+    if(!actif || ouvert) return; const q = pos(e);
+    if(!sens){ if(Math.abs(q.x - x0Geste) < 8) return; sens = q.x > x0Geste ? 1 : -1; }
+    const f = sens > 0 ? (q.x - X0) / L : (X1 - q.x) / L;
+    if(f > fait){ fait = Math.min(1, f); dessiner(); if(Math.random() < .5) miette(Math.max(X0, Math.min(X1, q.x))); }
+    dernierX = q.x;
+    if(fait >= .8) ouvrir();
+  });
+  const lever = e => {
+    if(!actif) return; actif = false; if(ouvert) return;
+    const q = e && e.clientX != null ? pos(e) : null;
+    if(q && sens && (q.x - x0Geste) * sens >= ELAN) return finir();
+    clearTimeout(tAide); tAide = setTimeout(() => pk.classList.add("aide"), 3000);
+  };
+  zone.addEventListener("pointerup", lever); zone.addEventListener("pointercancel", lever);
+  $("#b-ouvrir").onclick = finir;
   // toucher la carte : elle part vers le bas, la suivante passe devant
   $("#pile").addEventListener("click", e => {
     if(!$("#pile").classList.contains("on") || !e.target.closest(".pc.haut")) return;

@@ -43,6 +43,7 @@
   .ciel::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:#DCD5F7}
   .chute{position:absolute;top:0;left:0;width:calc(50% - 16px);padding:10px 10px;border-radius:16px;background:#fff;border:2px solid #E4DEFA;box-shadow:0 4px 0 #E4DEFA;font-size:20px;font-weight:700;color:#3B3550;text-align:center;line-height:1.2;will-change:transform;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .chute.petit{font-size:16px}
+  .chute.mini{font-size:14px}   /* mot long à trait d'union (« soixante-huit ») : il tient sur une ligne */
   .chute.non{animation:non .4s ease-in-out;background:#FBE6F0;border-color:#F2C2D8;box-shadow:0 4px 0 #F2C2D8;color:#D9659B}
   .chute.fumee{transition:opacity .35s,filter .35s;opacity:0;filter:blur(6px);pointer-events:none}
   .chute.aide{box-shadow:0 0 0 4px rgba(108,79,224,.35),0 4px 0 #E4DEFA}
@@ -189,7 +190,7 @@ function carte(){
         <div class="depot" id="depot">?</div>
       </div>
     </div>
-    <div class="ciel" id="ciel">${c.tuiles.map(([t, b], i) => `<button class="chute${c.tuiles.some(([x]) => x.length > 22) ? " petit" : ""}" data-b="${b}" data-i="${i}">${esc(t)}</button>`).join("")}</div>
+    <div class="ciel" id="ciel">${c.tuiles.map(([t, b], i) => `<button class="chute${c.tuiles.some(([x]) => x.length > 22 || x.split(/\s+/).some(m => m.length > 9)) ? " petit" : ""}${c.tuiles.some(([x]) => x.split(/\s+/).some(m => m.length > 12)) ? " mini" : ""}" data-b="${b}" data-i="${i}">${esc(t)}</button>`).join("")}</div>
     <div class="bas" id="bas"><button class="okb next" id="suivant">${T.suivant}</button></div>`;
   verifierHd($("carte"));
   $("son").onclick = () => prononcer(p);

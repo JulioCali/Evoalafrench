@@ -240,6 +240,7 @@ function valeurNombre(fr){
 const chiffresDits = texte => (texte.match(/\d+/g) || []).map(Number);
 function evaluer(texte){
   const v = valeurNombre(list[k].fr); if(v !== null && chiffresDits(texte).includes(v)) return { manque: [], ok: true };
+  if(Lab.dit && Lab.dit(texte, list[k].fr)) return { manque: [], ok: true };   // même prononciation ou deux mots inversés (voir lab.js)
   const cible = norm(list[k].fr).split(" ").filter(Boolean), dit = norm(texte).split(" ").filter(Boolean);
   let j = 0; const manque = [];
   // un mot élidé (« dorange » pour « d'orange ») peut avoir été entendu en deux morceaux (« d orange »)
