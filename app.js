@@ -126,8 +126,7 @@ const LK = {
       unlocked:"¡Guía desbloqueada! Buen viaje 🇫🇷",thxT:"¡Gracias por tu compra!",thx:n => `Ya tienes la guía completa: <b>${n} frases</b> con audio, los juegos y la Guía de Paris. ¡Bon voyage!`,thxGo:"Explorar la guía",bPro:"Versión Pro",bFree:"Versión gratuita",verT:"Confirma tu correo",verS:e => `Te enviamos un enlace a <b>${e}</b>. Ábrelo y luego toca « Ya confirmé ».`,
       verDone:"Ya confirmé",verAgain:"Reenviar el correo",verSent:"Correo enviado. Revisa también la carpeta de spam.",verNo:"Tu correo aún no está confirmado.",
       paris:n => `La Guía de Paris tiene <b>${n} lugares</b> con fotos, metro y mapa.`,signupSent:"Te enviamos un correo para confirmar tu dirección.",
-      wBuy:p => `Comprar la guía completa · ${p}`,once:"Pago único · acceso de por vida",hubBuy:p => `¿Quieres todo? Guía completa: ${p}`,
-      cardT:n => `Desbloquea las ${n} frases`,cardS:"8 categorías + Bonus · Pago único, sin suscripción",cardB:p => `Comprar · ${p}`},
+      wBuy:p => `Comprar la guía completa · ${p}`,once:"Pago único · acceso de por vida",hubBuy:"Comprar la guía completa"},
   en:{title:"Unlock the full guide",page:n => `This page has <b>${n} phrases</b> with audio and pronunciation.`,
       all:n => `With the full guide: <b>${n} phrases</b> in all 8 categories, plus the Bonus.`,
       buy:"Buy the guide",help:"Problems with your purchase?",cT:"Write to us",cS:"Subject",cM:"Your message",cSend:"Send",cCancel:"Cancel",cOk:"Message sent! We’ll reply to your email.",invT:"Thank you for being part of this! 💜",inv:n => `Your invitation unlocked the <b>Pro version</b>: ${n} phrases with audio, the games and the Paris Guide. Thank you for helping me build Evoala. — Julien`,invGo:"Explore the guide",invLogin:"Create your account or log in to activate your invitation 🎁",invEmail:"This invitation is for another email. Log in with the email you gave Julien.",invVer:"Confirm your email to activate your invitation.",invErr:"Couldn’t activate the invitation. Please try again later.",cErr:"Couldn’t send. Please try again later.",cVer:"Confirm your email to be able to write to us.",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
@@ -136,8 +135,7 @@ const LK = {
       unlocked:"Guide unlocked! Bon voyage 🇫🇷",thxT:"Thank you for your purchase!",thx:n => `You now have the full guide: <b>${n} phrases</b> with audio, the games and the Paris Guide. Bon voyage!`,thxGo:"Explore the guide",bPro:"Pro version",bFree:"Free version",verT:"Confirm your email",verS:e => `We sent a link to <b>${e}</b>. Open it, then tap “I confirmed”.`,
       verDone:"I confirmed",verAgain:"Resend the email",verSent:"Email sent. Check your spam folder too.",verNo:"Your email isn't confirmed yet.",
       paris:n => `The Paris Guide has <b>${n} places</b> with photos, metro and map.`,signupSent:"We sent you an email to confirm your address.",
-      wBuy:p => `Buy the full guide · ${p}`,once:"One-time payment · lifetime access",hubBuy:p => `Want it all? Full guide: ${p}`,
-      cardT:n => `Unlock all ${n} phrases`,cardS:"8 categories + Bonus · One-time payment, no subscription",cardB:p => `Buy · ${p}`},
+      wBuy:p => `Buy the full guide · ${p}`,once:"One-time payment · lifetime access",hubBuy:"Buy the full guide"},
   fr:{title:"Débloque le guide complet",page:n => `Cette page a <b>${n} phrases</b> avec audio et prononciation.`,
       all:n => `Avec le guide complet : <b>${n} phrases</b> dans les 8 catégories et le Bonus.`,
       buy:"Acheter le guide",soon:"L'achat sera bientôt disponible.",have:"Tu l'as déjà acheté ?",login:"Connecte-toi avec l'e-mail de ton achat",
@@ -146,10 +144,10 @@ const LK = {
       unlocked:"Guide débloqué ! Bon voyage 🇪🇸",thxT:"Merci pour ton achat !",thx:n => `Tu as maintenant le guide complet : <b>${n} phrases</b> avec audio et les jeux. ¡Buen viaje!`,thxGo:"Explorer le guide",bPro:"Version Pro",bFree:"Version gratuite",verT:"Confirme ton e-mail",verS:e => `Nous avons envoyé un lien à <b>${e}</b>. Ouvre-le puis touche « J'ai confirmé ».`,
       verDone:"J'ai confirmé",verAgain:"Renvoyer l'e-mail",verSent:"E-mail envoyé. Regarde aussi dans les spams.",verNo:"Ton e-mail n'est pas encore confirmé.",
       paris:n => "",signupSent:"Nous t'avons envoyé un e-mail pour confirmer ton adresse.",
-      wBuy:p => `Acheter le guide complet · ${p}`,once:"Paiement unique · accès à vie",hubBuy:p => `Tu veux tout ? Guide complet : ${p}`,
-      cardT:n => `Débloque les ${n} phrases`,cardS:"8 catégories + Bonus · Paiement unique, sans abonnement",cardB:p => `Acheter · ${p}`}
+      wBuy:p => `Acheter le guide complet · ${p}`,once:"Paiement unique · accès à vie",hubBuy:"Acheter le guide complet"}
 };
 const lk = k => LK[LANG][k];
+const BAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
 const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const isPro = () => !!(C && C._acc && C._acc.pro);
 // montrer les boutons d'achat hors pages verrouillées : lien de paiement réglé et pas encore acheteur
@@ -432,7 +430,7 @@ function hub(){
         <div class="fbody"><p><strong>${H.mission}</strong> ${H.goal}</p>
           ${started ? `<div class="fprog"><div class="fpl"><b>${PG.pct}%</b><span>${PG.nh} ${H.heardS} · ${PG.np} ${H.practS}</span>${doneOf() ? doneChip(doneOf(), "fp") : ""}</div><div class="gtrack ph"><i style="width:${PG.raw ? Math.max(2, PG.raw) : 0}%"></i></div></div>`
             : `<div class="fchips">${H.chips.map(c => `<span>${c}</span>`).join("")}</div>`}
-          <button class="fcta" data-go="guia">${started ? H.cta2 : H.cta} ${arrow}</button>${showBuy() ? `<button class="fbuy" data-buy>${lk("hubBuy")(price())}</button>` : ""}</div>
+          <button class="fcta" data-go="guia">${started ? H.cta2 : H.cta} ${arrow}</button>${showBuy() ? `<button class="fbuy" data-buy>${lk("hubBuy")}</button>` : ""}</div>
       </section></div>
     ${ES_MODE ? "" : `<div class="ghead"><b>${H.others}</b><span>${H.othersSub}</span></div>
     <div class="ggrid">${H.guides.map(card).join("")}<div class="gmore"><span>+</span>${H.more}</div></div>`}
@@ -508,7 +506,7 @@ function home(){
     ${bar('<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', t("pPract"), PG.np, PG.tot, "pp")}
     <button class="gcont" data-go="${last ? last.hash : "s0t0"}"><span><small>${last ? t("cont") : t("startAt")}</small><b>${esc(last ? `${last.cat} › ${last.label}` : tileLabel(GRID[0]))}</b></span>${arrow}</button>
   </section>
-  ${showBuy() ? `<section class="gbuy"><div><b>${lk("cardT")(totalN())}</b><small>${lk("cardS")}</small></div><button class="lbtn on" data-buy>${LOCK}${lk("cardB")(price())}</button></section>` : ""}
+  ${showBuy() ? `<div class="gbuy"><button class="bigbtn" data-buy>${LOCK}${lk("buy")}</button></div>` : ""}
   <div class="gch">${t("choose")}</div>
   <div class="gtiles">${HOME.map((e, i) => tile(e, i)).join("")}</div>
   <button class="gwide bonus" data-go="s8t0"><span class="gico">${mi("t-bonus")}</span><span class="gw"><b>${t("bonusT")}${doneOf(8) ? " " + doneChip(doneOf(8), "in") : ""}</b><small>${t("bonusS")} · ${bn ? `${bn}% · ` : ""}${btot} ${t("nPh")}</small></span>${secLocked(8) ? `<span class="wlock">${LOCK}</span>` : ""}<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -520,7 +518,7 @@ function home(){
 function topbar(where){
   const toHub = where === "ghub";
   return `<div class="top"><button class="home" data-go="${toHub ? "" : "guia"}"${toHub ? " data-home" : ""} aria-label="${toHub ? t("allGuides") : t("home")}">${ICON.home}</button>
-    <img class="logo" src="img/ui/logo.webp" alt="evoala">${isPro() && !C._acc.open ? `<span class="probadge">PRO</span>` : ""}<span class="tsp"></span>${where === "guide" || where === "ghub" ? `<button class="tutob" data-tuto aria-label="${t("tuto")}">${ICON.bulb}</button>` : ""}${langToggle("hl sm")}</div>`;
+    <img class="logo" src="img/ui/logo.webp" alt="evoala">${isPro() && !C._acc.open ? `<span class="probadge">PRO</span>` : ""}<span class="tsp"></span>${where === "guide" && showBuy() ? `<button class="buyb" data-buy aria-label="${lk("buy")}">${BAG}</button>` : ""}${where === "guide" || where === "ghub" ? `<button class="tutob" data-tuto aria-label="${t("tuto")}">${ICON.bulb}</button>` : ""}${langToggle("hl sm")}</div>`;
 }
 // barre du bas : Guía / Paris / Bonus, sur toutes les pages
 function navbar(where){

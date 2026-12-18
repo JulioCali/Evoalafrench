@@ -718,8 +718,7 @@ svg.lock{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;s
 .wbuy{min-height:52px;border-radius:16px;border:1.5px solid var(--violet);color:var(--violet);background:#fff;font-size:16px;font-weight:600;width:100%}
 .wonce{text-align:center;font-size:13px;color:#5A5370;margin-top:-6px}
 .fbuy{min-height:40px;color:var(--violet);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.gbuy{margin:12px 12px 0;border:1.5px solid var(--card-border);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,#F4F1FF 0%,#fff 80%)}
-.gbuy b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
-.gbuy small{display:block;margin-top:2px;font-size:13px;color:#5A5370}
-.gbuy .lbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
-.gbuy svg.lock{width:18px;height:18px;margin:0}
+.gbuy{margin:12px 12px 0}
+.gbuy svg.lock{width:18px;height:18px;margin:0;fill:none;stroke:currentColor;stroke-width:2.2}
+.buyb{flex:none;width:38px;height:38px;border-radius:50%;background:#EEEAFE;display:grid;place-items:center;margin-right:6px}
+.buyb svg{width:20px;height:20px;fill:none;stroke:var(--violet);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
