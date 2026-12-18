@@ -699,7 +699,8 @@ svg.lock{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;s
 .thxc h2{margin:0 0 8px;color:var(--violet-dark);font-size:22px}
 .thxc p{margin:0 0 18px;line-height:1.45;color:#4a4560}
 .thxc .go{border:0;background:var(--violet);color:#fff;font:inherit;font-weight:600;font-size:16px;padding:13px 26px;border-radius:999px;cursor:pointer}
-.fbadge.pro{background:#3DBE8B;color:#fff}
+.fbadge.pro{background:linear-gradient(135deg,#F5B82E,#E8962A);color:#fff}
 @keyframes thxIn{from{opacity:0}}
 @keyframes thxPop{from{transform:scale(.6);opacity:0}}
 @keyframes thxJump{0%,100%{transform:none}30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.top .probadge{background:linear-gradient(135deg,#F5B82E,#E8962A);color:#fff;font-weight:700;font-size:11px;letter-spacing:.08em;padding:3px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(232,150,42,.35);margin-left:-2px}

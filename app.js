@@ -121,7 +121,7 @@ const LK = {
       buy:"Comprar la guía",soon:"La compra estará disponible muy pronto.",have:"¿Ya la compraste?",login:"Inicia sesión con el correo de tu compra",
       orFree:"o crea tu cuenta gratis",same:e => `Paga con el mismo correo (<b>${e}</b>): tu cuenta se desbloquea sola.`,
       done:"Ya compré",check:"Verificando…",notYet:"Todavía no vemos tu compra. Puede tardar unos minutos. Si pagaste con otro correo, inicia sesión con ese correo.",
-      unlocked:"¡Guía desbloqueada! Buen viaje 🇫🇷",thxT:"¡Gracias por tu compra!",thx:n => `Ya tienes la guía completa: <b>${n} frases</b> con audio, los juegos y la Guía de Paris. ¡Bon voyage!`,thxGo:"Explorar la guía",bPro:"Guía completa",bFree:"Versión gratuita",verT:"Confirma tu correo",verS:e => `Te enviamos un enlace a <b>${e}</b>. Ábrelo y luego toca « Ya confirmé ».`,
+      unlocked:"¡Guía desbloqueada! Buen viaje 🇫🇷",thxT:"¡Gracias por tu compra!",thx:n => `Ya tienes la guía completa: <b>${n} frases</b> con audio, los juegos y la Guía de Paris. ¡Bon voyage!`,thxGo:"Explorar la guía",bPro:"Versión Pro",bFree:"Versión gratuita",verT:"Confirma tu correo",verS:e => `Te enviamos un enlace a <b>${e}</b>. Ábrelo y luego toca « Ya confirmé ».`,
       verDone:"Ya confirmé",verAgain:"Reenviar el correo",verSent:"Correo enviado. Revisa también la carpeta de spam.",verNo:"Tu correo aún no está confirmado.",
       paris:n => `La Guía de Paris tiene <b>${n} lugares</b> con fotos, metro y mapa.`,signupSent:"Te enviamos un correo para confirmar tu dirección."},
   en:{title:"Unlock the full guide",page:n => `This page has <b>${n} phrases</b> with audio and pronunciation.`,
@@ -129,7 +129,7 @@ const LK = {
       buy:"Buy the guide",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
       orFree:"or create your free account",same:e => `Pay with the same email (<b>${e}</b>): your account unlocks automatically.`,
       done:"I bought it",check:"Checking…",notYet:"We don't see your purchase yet. It can take a few minutes. If you paid with another email, log in with that one.",
-      unlocked:"Guide unlocked! Bon voyage 🇫🇷",thxT:"Thank you for your purchase!",thx:n => `You now have the full guide: <b>${n} phrases</b> with audio, the games and the Paris Guide. Bon voyage!`,thxGo:"Explore the guide",bPro:"Full guide",bFree:"Free version",verT:"Confirm your email",verS:e => `We sent a link to <b>${e}</b>. Open it, then tap “I confirmed”.`,
+      unlocked:"Guide unlocked! Bon voyage 🇫🇷",thxT:"Thank you for your purchase!",thx:n => `You now have the full guide: <b>${n} phrases</b> with audio, the games and the Paris Guide. Bon voyage!`,thxGo:"Explore the guide",bPro:"Pro version",bFree:"Free version",verT:"Confirm your email",verS:e => `We sent a link to <b>${e}</b>. Open it, then tap “I confirmed”.`,
       verDone:"I confirmed",verAgain:"Resend the email",verSent:"Email sent. Check your spam folder too.",verNo:"Your email isn't confirmed yet.",
       paris:n => `The Paris Guide has <b>${n} places</b> with photos, metro and map.`,signupSent:"We sent you an email to confirm your address."},
   fr:{title:"Débloque le guide complet",page:n => `Cette page a <b>${n} phrases</b> avec audio et prononciation.`,
@@ -137,7 +137,7 @@ const LK = {
       buy:"Acheter le guide",soon:"L'achat sera bientôt disponible.",have:"Tu l'as déjà acheté ?",login:"Connecte-toi avec l'e-mail de ton achat",
       orFree:"ou crée ton compte gratuit",same:e => `Paie avec le même e-mail (<b>${e}</b>) : ton compte se débloque tout seul.`,
       done:"J'ai acheté",check:"Vérification…",notYet:"Nous ne voyons pas encore ton achat. Cela peut prendre quelques minutes.",
-      unlocked:"Guide débloqué ! Bon voyage 🇪🇸",thxT:"Merci pour ton achat !",thx:n => `Tu as maintenant le guide complet : <b>${n} phrases</b> avec audio et les jeux. ¡Buen viaje!`,thxGo:"Explorer le guide",bPro:"Guide complet",bFree:"Version gratuite",verT:"Confirme ton e-mail",verS:e => `Nous avons envoyé un lien à <b>${e}</b>. Ouvre-le puis touche « J'ai confirmé ».`,
+      unlocked:"Guide débloqué ! Bon voyage 🇪🇸",thxT:"Merci pour ton achat !",thx:n => `Tu as maintenant le guide complet : <b>${n} phrases</b> avec audio et les jeux. ¡Buen viaje!`,thxGo:"Explorer le guide",bPro:"Version Pro",bFree:"Version gratuite",verT:"Confirme ton e-mail",verS:e => `Nous avons envoyé un lien à <b>${e}</b>. Ouvre-le puis touche « J'ai confirmé ».`,
       verDone:"J'ai confirmé",verAgain:"Renvoyer l'e-mail",verSent:"E-mail envoyé. Regarde aussi dans les spams.",verNo:"Ton e-mail n'est pas encore confirmé.",
       paris:n => "",signupSent:"Nous t'avons envoyé un e-mail pour confirmer ton adresse."}
 };
@@ -487,7 +487,7 @@ function home(){
 function topbar(where){
   const toHub = where === "ghub";
   return `<div class="top"><button class="home" data-go="${toHub ? "" : "guia"}"${toHub ? " data-home" : ""} aria-label="${toHub ? t("allGuides") : t("home")}">${ICON.home}</button>
-    <img class="logo" src="img/ui/logo.webp" alt="evoala"><span class="tsp"></span>${where === "guide" || where === "ghub" ? `<button class="tutob" data-tuto aria-label="${t("tuto")}">${ICON.bulb}</button>` : ""}${langToggle("hl sm")}</div>`;
+    <img class="logo" src="img/ui/logo.webp" alt="evoala">${isPro() && !C._acc.open ? `<span class="probadge">PRO</span>` : ""}<span class="tsp"></span>${where === "guide" || where === "ghub" ? `<button class="tutob" data-tuto aria-label="${t("tuto")}">${ICON.bulb}</button>` : ""}${langToggle("hl sm")}</div>`;
 }
 // barre du bas : Guía / Paris / Bonus, sur toutes les pages
 function navbar(where){
