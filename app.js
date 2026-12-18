@@ -118,7 +118,7 @@ const CHECKOUT = "https://pay.hotmart.com/T108650080J";
 const LK = {
   es:{title:"Desbloquea la guía completa",page:n => `Esta página tiene <b>${n} frases</b> con audio y pronunciación.`,
       all:n => `Con la guía completa: <b>${n} frases</b> en las 8 categorías y el Bonus.`,
-      buy:"Comprar la guía",soon:"La compra estará disponible muy pronto.",have:"¿Ya la compraste?",login:"Inicia sesión con el correo de tu compra",
+      buy:"Comprar la guía",help:"¿Problemas con tu compra?",soon:"La compra estará disponible muy pronto.",have:"¿Ya la compraste?",login:"Inicia sesión con el correo de tu compra",
       orFree:"o crea tu cuenta gratis",same:e => `Paga con el mismo correo (<b>${e}</b>): tu cuenta se desbloquea sola.`,
       done:"Ya compré",check:"Verificando…",notYet:"Todavía no vemos tu compra. Puede tardar unos minutos. Si pagaste con otro correo, inicia sesión con ese correo.",
       unlocked:"¡Guía desbloqueada! Buen viaje 🇫🇷",thxT:"¡Gracias por tu compra!",thx:n => `Ya tienes la guía completa: <b>${n} frases</b> con audio, los juegos y la Guía de Paris. ¡Bon voyage!`,thxGo:"Explorar la guía",bPro:"Versión Pro",bFree:"Versión gratuita",verT:"Confirma tu correo",verS:e => `Te enviamos un enlace a <b>${e}</b>. Ábrelo y luego toca « Ya confirmé ».`,
@@ -126,7 +126,7 @@ const LK = {
       paris:n => `La Guía de Paris tiene <b>${n} lugares</b> con fotos, metro y mapa.`,signupSent:"Te enviamos un correo para confirmar tu dirección."},
   en:{title:"Unlock the full guide",page:n => `This page has <b>${n} phrases</b> with audio and pronunciation.`,
       all:n => `With the full guide: <b>${n} phrases</b> in all 8 categories, plus the Bonus.`,
-      buy:"Buy the guide",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
+      buy:"Buy the guide",help:"Problems with your purchase?",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
       orFree:"or create your free account",same:e => `Pay with the same email (<b>${e}</b>): your account unlocks automatically.`,
       done:"I bought it",check:"Checking…",notYet:"We don't see your purchase yet. It can take a few minutes. If you paid with another email, log in with that one.",
       unlocked:"Guide unlocked! Bon voyage 🇫🇷",thxT:"Thank you for your purchase!",thx:n => `You now have the full guide: <b>${n} phrases</b> with audio, the games and the Paris Guide. Bon voyage!`,thxGo:"Explore the guide",bPro:"Pro version",bFree:"Free version",verT:"Confirm your email",verS:e => `We sent a link to <b>${e}</b>. Open it, then tap “I confirmed”.`,
@@ -326,7 +326,7 @@ function accountChip(){
   if(!u) return `<button class="achip" data-go="entrar">${a("login")}</button>`;
   const ini = esc(((u.displayName || u.email || "?").trim()[0] || "?").toUpperCase());
   return `<div class="amenu"><button class="avatar" data-amenu aria-label="${a("account")}" aria-expanded="false">${ini}</button>
-    <div class="apop" hidden><small>${a("signedAs")}</small><b>${esc(u.email || u.displayName || "")}</b><button data-signout>${a("signout")}</button></div></div>`;
+    <div class="apop" hidden><small>${a("signedAs")}</small><b>${esc(u.email || u.displayName || "")}</b>${isPro() && LK[LANG].help ? `<a class="ahelp" href="https://refund.hotmart.com/" target="_blank" rel="noopener">${LK[LANG].help}</a>` : ""}<button data-signout>${a("signout")}</button></div></div>`;
 }
 // quand on se connecte : on récupère la langue et la dernière page du compte
 let lastUid = null;
