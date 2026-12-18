@@ -689,3 +689,17 @@ svg.lock{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;s
 .es-mode .miniflag{flex-direction:column}
 .es-mode .miniflag i:nth-child(1),.es-mode .miniflag i:nth-child(3){background:#C60B1E;flex:1}
 .es-mode .miniflag i:nth-child(2){background:#FFC400;flex:2}
+
+/* remerciement après l'achat */
+.thx{position:fixed;inset:0;z-index:95;background:rgba(40,28,90,.7);display:grid;place-items:center;padding:20px;animation:thxIn .3s ease}
+.thx canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.thx.out{opacity:0;transition:opacity .3s}
+.thxc{position:relative;background:#fff;border-radius:26px;padding:26px 22px 22px;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:thxPop .5s cubic-bezier(.2,1.4,.4,1)}
+.thxc img{width:92px;height:92px;object-fit:contain;margin:-70px auto 6px;display:block;animation:thxJump 1.2s ease-in-out .4s 2}
+.thxc h2{margin:0 0 8px;color:var(--violet-dark);font-size:22px}
+.thxc p{margin:0 0 18px;line-height:1.45;color:#4a4560}
+.thxc .go{border:0;background:var(--violet);color:#fff;font:inherit;font-weight:600;font-size:16px;padding:13px 26px;border-radius:999px;cursor:pointer}
+.fbadge.pro{background:#3DBE8B;color:#fff}
+@keyframes thxIn{from{opacity:0}}
+@keyframes thxPop{from{transform:scale(.6);opacity:0}}
+@keyframes thxJump{0%,100%{transform:none}30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}

@@ -121,7 +121,7 @@ const LK = {
       buy:"Comprar la guía",soon:"La compra estará disponible muy pronto.",have:"¿Ya la compraste?",login:"Inicia sesión con el correo de tu compra",
       orFree:"o crea tu cuenta gratis",same:e => `Paga con el mismo correo (<b>${e}</b>): tu cuenta se desbloquea sola.`,
       done:"Ya compré",check:"Verificando…",notYet:"Todavía no vemos tu compra. Puede tardar unos minutos. Si pagaste con otro correo, inicia sesión con ese correo.",
-      unlocked:"¡Guía desbloqueada! Buen viaje 🇫🇷",verT:"Confirma tu correo",verS:e => `Te enviamos un enlace a <b>${e}</b>. Ábrelo y luego toca « Ya confirmé ».`,
+      unlocked:"¡Guía desbloqueada! Buen viaje 🇫🇷",thxT:"¡Gracias por tu compra!",thx:n => `Ya tienes la guía completa: <b>${n} frases</b> con audio, los juegos y la Guía de Paris. ¡Bon voyage!`,thxGo:"Explorar la guía",bPro:"Guía completa",bFree:"Versión gratuita",verT:"Confirma tu correo",verS:e => `Te enviamos un enlace a <b>${e}</b>. Ábrelo y luego toca « Ya confirmé ».`,
       verDone:"Ya confirmé",verAgain:"Reenviar el correo",verSent:"Correo enviado. Revisa también la carpeta de spam.",verNo:"Tu correo aún no está confirmado.",
       paris:n => `La Guía de Paris tiene <b>${n} lugares</b> con fotos, metro y mapa.`,signupSent:"Te enviamos un correo para confirmar tu dirección."},
   en:{title:"Unlock the full guide",page:n => `This page has <b>${n} phrases</b> with audio and pronunciation.`,
@@ -129,7 +129,7 @@ const LK = {
       buy:"Buy the guide",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
       orFree:"or create your free account",same:e => `Pay with the same email (<b>${e}</b>): your account unlocks automatically.`,
       done:"I bought it",check:"Checking…",notYet:"We don't see your purchase yet. It can take a few minutes. If you paid with another email, log in with that one.",
-      unlocked:"Guide unlocked! Bon voyage 🇫🇷",verT:"Confirm your email",verS:e => `We sent a link to <b>${e}</b>. Open it, then tap “I confirmed”.`,
+      unlocked:"Guide unlocked! Bon voyage 🇫🇷",thxT:"Thank you for your purchase!",thx:n => `You now have the full guide: <b>${n} phrases</b> with audio, the games and the Paris Guide. Bon voyage!`,thxGo:"Explore the guide",bPro:"Full guide",bFree:"Free version",verT:"Confirm your email",verS:e => `We sent a link to <b>${e}</b>. Open it, then tap “I confirmed”.`,
       verDone:"I confirmed",verAgain:"Resend the email",verSent:"Email sent. Check your spam folder too.",verNo:"Your email isn't confirmed yet.",
       paris:n => `The Paris Guide has <b>${n} places</b> with photos, metro and map.`,signupSent:"We sent you an email to confirm your address."},
   fr:{title:"Débloque le guide complet",page:n => `Cette page a <b>${n} phrases</b> avec audio et prononciation.`,
@@ -137,7 +137,7 @@ const LK = {
       buy:"Acheter le guide",soon:"L'achat sera bientôt disponible.",have:"Tu l'as déjà acheté ?",login:"Connecte-toi avec l'e-mail de ton achat",
       orFree:"ou crée ton compte gratuit",same:e => `Paie avec le même e-mail (<b>${e}</b>) : ton compte se débloque tout seul.`,
       done:"J'ai acheté",check:"Vérification…",notYet:"Nous ne voyons pas encore ton achat. Cela peut prendre quelques minutes.",
-      unlocked:"Guide débloqué ! Bon voyage 🇪🇸",verT:"Confirme ton e-mail",verS:e => `Nous avons envoyé un lien à <b>${e}</b>. Ouvre-le puis touche « J'ai confirmé ».`,
+      unlocked:"Guide débloqué ! Bon voyage 🇪🇸",thxT:"Merci pour ton achat !",thx:n => `Tu as maintenant le guide complet : <b>${n} phrases</b> avec audio et les jeux. ¡Buen viaje!`,thxGo:"Explorer le guide",bPro:"Guide complet",bFree:"Version gratuite",verT:"Confirme ton e-mail",verS:e => `Nous avons envoyé un lien à <b>${e}</b>. Ouvre-le puis touche « J'ai confirmé ».`,
       verDone:"J'ai confirmé",verAgain:"Renvoyer l'e-mail",verSent:"E-mail envoyé. Regarde aussi dans les spams.",verNo:"Ton e-mail n'est pas encore confirmé.",
       paris:n => "",signupSent:"Nous t'avons envoyé un e-mail pour confirmer ton adresse."}
 };
@@ -183,9 +183,36 @@ function reloadContent(force){
     const was = isPro(); C = c;
     Object.keys(bundles).forEach(k => delete bundles[k]);
     const y = scrollY; route(); scrollTo(0, y);
-    if(!was && isPro()) toast(lk("unlocked"));
+    if(!was && isPro() && !thanks()) toast(lk("unlocked"));
     return c;
   }).catch(() => {});
+}
+// remerciement après l'achat : une seule fois par compte, la première fois qu'on le voit débloqué
+function thanks(){
+  const a = C && C._acc; if(!a || !a.pro || a.open) return false;
+  const k = "evoala-thx-" + (window.EvoAuth?.user?.email || "").toLowerCase();   // une fois par compte et par appareil
+  try{ if(localStorage.getItem(k)) return false; localStorage.setItem(k, "1"); }catch(e){ return false; }
+  const n = totalN(), o = document.createElement("div");
+  o.className = "thx"; o.innerHTML = `<canvas></canvas><div class="thxc" role="dialog" aria-modal="true"><img src="img/ui/evo.png" alt=""><h2>${lk("thxT")}</h2><p>${lk("thx")(n)}</p><button class="go">${lk("thxGo")}</button></div>`;
+  document.body.append(o);
+  o.querySelector("button").onclick = () => { o.classList.add("out"); setTimeout(() => o.remove(), 300); };
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) fireworks(o.querySelector("canvas"));
+  return true;
+}
+function fireworks(cv){
+  const x = cv.getContext("2d"), dpr = devicePixelRatio || 1, P = [], COL = ["#6C4FE0", "#F5B82E", "#3DBE8B", "#F06292", "#4FC3F7", "#fff"];
+  const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }; size();
+  const burst = () => { const cx = innerWidth * (.15 + Math.random() * .7), cy = innerHeight * (.08 + Math.random() * .25), c = COL[Math.random() * 5 | 0];
+    for(let i = 0; i < 60; i++){ const a = Math.PI * 2 * i / 60, v = 2.5 + Math.random() * 3.5; P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: Math.random() < .25 ? "#fff" : c }); } };
+  let t = 0; const end = 260;   // ~4 s à 60 i/s
+  (function step(){
+    if(!cv.isConnected) return;
+    if(t < end - 60 && t % 22 === 0) burst();
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    for(let i = P.length - 1; i >= 0; i--){ const p = P[i]; p.x += p.vx; p.y += p.vy; p.vy += .05; p.vx *= .985; p.l -= .013;
+      if(p.l <= 0){ P.splice(i, 1); continue; } x.globalAlpha = p.l; x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 3.4, 0, 7); x.fill(); }
+    if(++t < end || P.length) requestAnimationFrame(step); else x.clearRect(0, 0, innerWidth, innerHeight);
+  })();
 }
 async function checkPurchase(btn){
   if(btn){ btn.disabled = true; btn.textContent = lk("check"); }
@@ -369,7 +396,7 @@ function hub(){
     <div class="hero"><div><h1>${H.t1}<br><span>${H.t2}</span></h1><p>${H.sub}<span class="wideonly">${H.subWide}</span></p></div>
       <section class="feat">
         <div class="fhead"><span class="fimg"><img src="img/hub/voyage.webp" alt=""></span>
-          <div><span class="fbadge">${H.badge}</span><small>${MINIFLAG}${H.kicker}</small><b>${H.title}</b></div></div>
+          <div><span class="fbadge${isPro() ? " pro" : ""}">${isPro() ? lk("bPro") : lk("bFree")}</span><small>${MINIFLAG}${H.kicker}</small><b>${H.title}</b></div></div>
         <div class="fbody"><p><strong>${H.mission}</strong> ${H.goal}</p>
           ${started ? `<div class="fprog"><div class="fpl"><b>${PG.pct}%</b><span>${PG.nh} ${H.heardS} · ${PG.np} ${H.practS}</span>${doneOf() ? doneChip(doneOf(), "fp") : ""}</div><div class="gtrack ph"><i style="width:${PG.raw ? Math.max(2, PG.raw) : 0}%"></i></div></div>`
             : `<div class="fchips">${H.chips.map(c => `<span>${c}</span>`).join("")}</div>`}
@@ -1392,7 +1419,7 @@ function setLang(l, fromAccount){
 }
 document.documentElement.lang = LANG;
 Promise.all([loadContent(LANG), fetch("ui.json").then(r=>r.json())])
-  .then(([c,u]) => { C = c; UI = u; route();
+  .then(([c,u]) => { C = c; UI = u; route(); thanks();
     lastAcc = JSON.stringify(c._acc || {});
     if(AUTH_ON){ const hook = () => { if(!window.EvoAuth) return setTimeout(hook, 150); window.EvoAuth.onChange(u => { onAuth(u); reloadContent(); }); window.EvoAuth.onToken(() => reloadContent()); }; hook(); } })
   .catch(() => app.innerHTML = `<div class="empty">${t("noLoad")}</div>`);
