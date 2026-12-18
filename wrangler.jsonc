@@ -9,5 +9,8 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  "ai": { "binding": "AI" }
+  "ai": { "binding": "AI" },
+  // formulaire « Escríbenos » : envoi par Cloudflare Email Routing (activé sur evoala.net), vers l'adresse vérifiée ci-dessous
+  "send_email": [{ "name": "MAIL", "destination_address": "evoalafrench@gmail.com" }],
+  "vars": { "CONTACT_TO": "evoalafrench@gmail.com" }
 }

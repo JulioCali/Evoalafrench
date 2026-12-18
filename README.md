@@ -52,7 +52,7 @@ La personne doit se connecter avec cet e-mail ; un compte e-mail/mot de passe do
 
 Secrets Cloudflare (Worker → Settings → Variables and Secrets) : `HOTMART_HOTTOK`, `FIREBASE_SA` (clé de service JSON), `HOTMART_PRODUCT_ID` (facultatif).
 
-Formulaire « Escríbenos » (menu du compte) : `/api/contact` envoie un e-mail avec Cloudflare Email Routing (liaison `MAIL` dans wrangler.jsonc). Secret `CONTACT_TO` = l'adresse qui reçoit, vérifiée dans Email Routing ; `CONTACT_FROM` facultatif (par défaut app@evoala.net). « Répondre » écrit directement à l'utilisateur. Réservé aux comptes à l'e-mail confirmé, 5 messages par heure.
+Formulaire « Escríbenos » (menu du compte) : `/api/contact` envoie un e-mail avec Cloudflare Email Routing (liaison `MAIL` dans wrangler.jsonc). `CONTACT_TO` (variable dans wrangler.jsonc, evoalafrench@gmail.com) = l'adresse qui reçoit, vérifiée dans Email Routing ; `CONTACT_FROM` facultatif (par défaut app@evoala.net). « Répondre » écrit directement à l'utilisateur. Réservé aux comptes à l'e-mail confirmé, 5 messages par heure.
 
 Règles Firestore :
 
