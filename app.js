@@ -114,7 +114,7 @@ let C, UI, player;
 /* ---------- Vente (Hotmart) ----------
    CHECKOUT : le lien de paiement Hotmart du guide (pay.hotmart.com/…). Vide = bouton « Muy pronto ».
    L'acheteur se connecte ensuite avec le même e-mail : le serveur (worker.js) lui envoie alors tout le contenu. */
-const CHECKOUT = "";
+const CHECKOUT = "https://pay.hotmart.com/T108650080J";
 const LK = {
   es:{title:"Desbloquea la guía completa",page:n => `Esta página tiene <b>${n} frases</b> con audio y pronunciación.`,
       all:n => `Con la guía completa: <b>${n} frases</b> en las 8 categorías y el Bonus.`,
