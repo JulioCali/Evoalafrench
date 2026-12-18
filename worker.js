@@ -115,6 +115,34 @@ async function setEntitlement(env, email, f){
   if(!r.ok) throw new Error("firestore " + r.status + " " + await r.text());
 }
 
+/* ---------- Invitations des testeurs : un lien ?invite=… par personne, lié à son e-mail ----------
+   Clé = SHA-256 du code du lien, valeur = SHA-256 de l'e-mail (aucun e-mail en clair dans le dépôt). */
+const INVITES = {
+  "2a1662f0f20d02fa52a0d04f7ea130871b715375e00d684ca07bebc4e07e4b63": "adaef0fa5b366500eeed508b966654f126978edec32bcca410fce333c8bb2cba",   // Elvin
+  "6e1ca96a5d333de2c46cf1a64c0a6b8d8d96108f194dc2934d7360ccf95d6315": "aa45b021ee8042e4a5ae6a81d30f4ff11ed5da8f6ef925df8c8b77016576ddf7",   // Laura
+  "8b832d9a2f68d3e15ef7bc439af38c9406219521b71e1aa1b1dd6ef48c372b26": "c6bfb1e11185afc88a04470522abb0a90abe0222979157cea4fcdb326cfa5264",   // Stephany
+  "2e11a32f617db47a04a85311aa39a1f5a999a714e0f1feb599df33e06c0fb1c7": "0c7d17d4e8fc6c6e0b58cd61be25602b2446e6910d3191f380a00baa81d4483b",   // Valentina
+  "036ab64f626033003ee5f0b2681fb92b9aca76ae69657c71dee0b1309861787d": "6dbcafe5a361fcf0eb366f34e1f845e93544d4dde1d045e3bbc13a0ace8b31fd",   // José
+  "e38f9207f16b044510eb0871f4b8eaba9c8cd37ba3fc94db81596ad0d55b9c5a": "2689ca581a6b8f5dedae88e465d55d88c5dae2c4a62755f7567d5c86c385174f",   // Beto
+};
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
+async function invite(req, env){
+  if(req.method !== "POST") return json({ error: "method" }, 405);
+  let b; try{ b = await req.json(); }catch(e){ return json({ error: "json" }, 400); }
+  const want = INVITES[await sha256(String(b.code || "").trim())];
+  if(!want) return json({ error: "code" }, 404);
+  const acc = await access(req);
+  if(!acc.verified) return json({ error: "auth" }, 401);        // connecté, e-mail confirmé (jeton vérifié par Firestore)
+  const tok = tokenOf(req), email = String(claims(tok).email).toLowerCase();
+  if(await sha256(email) !== want) return json({ error: "email" }, 403);
+  if(!acc.pro){
+    try{ await setEntitlement(env, email, { survie: true, status: "INVITE" }); }
+    catch(e){ return json({ error: "store", detail: String(e.message || e) }, 500); }
+    seenTok.delete(tok);                                          // l'accès change tout de suite, sans attendre le cache
+  }
+  return json({ ok: true });
+}
+
 /* ---------- Formulaire de contact : un e-mail à Julien, « Répondre » va à l'utilisateur ---------- */
 const utf8b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const sentBy = new Map();   // shortcut: limite par instance du serveur (pas globale), à remplacer par un compteur Firestore si spam
@@ -230,6 +258,7 @@ export default {
     if(path === "/api/tts") return tts(req, env);
     if(path === "/api/hotmart") return hotmart(req, env);
     if(path === "/api/contact") return contact(req, env);
+    if(path === "/api/invite") return invite(req, env);
 
     if(path === "/content.json" || path === "/content-en.json" || path === "/content-es.json"){   // content-es.json : version « apprendre l'espagnol » (es.evoala.net)
       // toujours complet : le labo (usage privé de Julien) et la version « apprendre l'espagnol » (es.evoala.net, gratuite)

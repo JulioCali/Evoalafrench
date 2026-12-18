@@ -118,7 +118,7 @@ const CHECKOUT = "https://pay.hotmart.com/T108650080J";
 const LK = {
   es:{title:"Desbloquea la guía completa",page:n => `Esta página tiene <b>${n} frases</b> con audio y pronunciación.`,
       all:n => `Con la guía completa: <b>${n} frases</b> en las 8 categorías y el Bonus.`,
-      buy:"Comprar la guía",help:"¿Problemas con tu compra?",cT:"Escríbenos",cS:"Asunto",cM:"Tu mensaje",cSend:"Enviar",cCancel:"Cancelar",cOk:"¡Mensaje enviado! Te responderemos a tu correo.",cErr:"No se pudo enviar. Inténtalo más tarde.",cVer:"Confirma tu correo para poder escribirnos.",soon:"La compra estará disponible muy pronto.",have:"¿Ya la compraste?",login:"Inicia sesión con el correo de tu compra",
+      buy:"Comprar la guía",help:"¿Problemas con tu compra?",cT:"Escríbenos",cS:"Asunto",cM:"Tu mensaje",cSend:"Enviar",cCancel:"Cancelar",cOk:"¡Mensaje enviado! Te responderemos a tu correo.",invT:"¡Gracias por acompañarme! 💜",inv:n => `Tu invitación activó la <b>versión Pro</b>: ${n} frases con audio, los juegos y la Guía de Paris. Gracias por ayudarme a construir Evoala. — Julien`,invGo:"Explorar la guía",invLogin:"Crea tu cuenta o inicia sesión para activar tu invitación 🎁",invEmail:"Esta invitación es para otro correo. Inicia sesión con el correo que le diste a Julien.",invVer:"Confirma tu correo para activar tu invitación.",invErr:"No se pudo activar la invitación. Inténtalo más tarde.",cErr:"No se pudo enviar. Inténtalo más tarde.",cVer:"Confirma tu correo para poder escribirnos.",soon:"La compra estará disponible muy pronto.",have:"¿Ya la compraste?",login:"Inicia sesión con el correo de tu compra",
       orFree:"o crea tu cuenta gratis",same:e => `Paga con el mismo correo (<b>${e}</b>): tu cuenta se desbloquea sola.`,
       done:"Ya compré",check:"Verificando…",notYet:"Todavía no vemos tu compra. Puede tardar unos minutos. Si pagaste con otro correo, inicia sesión con ese correo.",
       unlocked:"¡Guía desbloqueada! Buen viaje 🇫🇷",thxT:"¡Gracias por tu compra!",thx:n => `Ya tienes la guía completa: <b>${n} frases</b> con audio, los juegos y la Guía de Paris. ¡Bon voyage!`,thxGo:"Explorar la guía",bPro:"Versión Pro",bFree:"Versión gratuita",verT:"Confirma tu correo",verS:e => `Te enviamos un enlace a <b>${e}</b>. Ábrelo y luego toca « Ya confirmé ».`,
@@ -126,7 +126,7 @@ const LK = {
       paris:n => `La Guía de Paris tiene <b>${n} lugares</b> con fotos, metro y mapa.`,signupSent:"Te enviamos un correo para confirmar tu dirección."},
   en:{title:"Unlock the full guide",page:n => `This page has <b>${n} phrases</b> with audio and pronunciation.`,
       all:n => `With the full guide: <b>${n} phrases</b> in all 8 categories, plus the Bonus.`,
-      buy:"Buy the guide",help:"Problems with your purchase?",cT:"Write to us",cS:"Subject",cM:"Your message",cSend:"Send",cCancel:"Cancel",cOk:"Message sent! We’ll reply to your email.",cErr:"Couldn’t send. Please try again later.",cVer:"Confirm your email to be able to write to us.",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
+      buy:"Buy the guide",help:"Problems with your purchase?",cT:"Write to us",cS:"Subject",cM:"Your message",cSend:"Send",cCancel:"Cancel",cOk:"Message sent! We’ll reply to your email.",invT:"Thank you for being part of this! 💜",inv:n => `Your invitation unlocked the <b>Pro version</b>: ${n} phrases with audio, the games and the Paris Guide. Thank you for helping me build Evoala. — Julien`,invGo:"Explore the guide",invLogin:"Create your account or log in to activate your invitation 🎁",invEmail:"This invitation is for another email. Log in with the email you gave Julien.",invVer:"Confirm your email to activate your invitation.",invErr:"Couldn’t activate the invitation. Please try again later.",cErr:"Couldn’t send. Please try again later.",cVer:"Confirm your email to be able to write to us.",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
       orFree:"or create your free account",same:e => `Pay with the same email (<b>${e}</b>): your account unlocks automatically.`,
       done:"I bought it",check:"Checking…",notYet:"We don't see your purchase yet. It can take a few minutes. If you paid with another email, log in with that one.",
       unlocked:"Guide unlocked! Bon voyage 🇫🇷",thxT:"Thank you for your purchase!",thx:n => `You now have the full guide: <b>${n} phrases</b> with audio, the games and the Paris Guide. Bon voyage!`,thxGo:"Explore the guide",bPro:"Pro version",bFree:"Free version",verT:"Confirm your email",verS:e => `We sent a link to <b>${e}</b>. Open it, then tap “I confirmed”.`,
@@ -193,7 +193,9 @@ function thanks(){
   const k = "evoala-thx-" + (window.EvoAuth?.user?.email || "").toLowerCase();   // une fois par compte et par appareil
   try{ if(localStorage.getItem(k)) return false; localStorage.setItem(k, "1"); }catch(e){ return false; }
   const n = totalN(), o = document.createElement("div");
-  o.className = "thx"; o.innerHTML = `<canvas></canvas><div class="thxc" role="dialog" aria-modal="true"><img src="img/ui/evo.png" alt=""><h2>${lk("thxT")}</h2><p>${lk("thx")(n)}</p><button class="go">${lk("thxGo")}</button></div>`;
+  let kind = ""; try{ kind = localStorage.getItem("evoala-thx-kind") || ""; localStorage.removeItem("evoala-thx-kind"); }catch(e){}
+  const v = kind === "invite" && LK[LANG].invT ? ["invT", "inv", "invGo"] : ["thxT", "thx", "thxGo"];
+  o.className = "thx"; o.innerHTML = `<canvas></canvas><div class="thxc" role="dialog" aria-modal="true"><img src="img/ui/evo.png" alt=""><h2>${lk(v[0])}</h2><p>${lk(v[1])(n)}</p><button class="go">${lk(v[2])}</button></div>`;
   document.body.append(o);
   o.querySelector("button").onclick = () => { o.classList.add("out"); setTimeout(() => o.remove(), 300); };
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches) fireworks(o.querySelector("canvas"));
@@ -215,6 +217,7 @@ function fireworks(cv){
   })();
 }
 async function checkPurchase(btn){
+  tryInvite(window.EvoAuth?.user);
   if(btn){ btn.disabled = true; btn.textContent = lk("check"); }
   try{ await window.EvoAuth?.refresh(); }catch(e){}
   const c = await reloadContent(true);
@@ -330,7 +333,24 @@ function accountChip(){
 }
 // quand on se connecte : on récupère la langue et la dernière page du compte
 let lastUid = null;
+// invitation d'un testeur : le lien ?invite=… est gardé jusqu'à ce que la personne soit connectée
+try{ const q = new URLSearchParams(location.search).get("invite"); if(q){ localStorage.setItem("evoala-invite", q); history.replaceState(null, "", location.pathname + location.hash); } }catch(e){}
+let inviteAsked = false;
+async function tryInvite(u){
+  let code = ""; try{ code = localStorage.getItem("evoala-invite") || ""; }catch(e){}
+  if(!code || !LK[LANG].invT) return;
+  if(!u){ if(!inviteAsked){ inviteAsked = true; toast(lk("invLogin")); if(!/^#(cuenta|entrar)/.test(location.hash)) location.hash = "cuenta"; } return; }
+  try{ u = await window.EvoAuth.refresh() || u; }catch(_){}           // e-mail peut-être confirmé entre-temps ; cookie evo_t à jour
+  if(!u.emailVerified){ toast(lk("invVer")); return; }
+  try{
+    const r = await fetch("/api/invite", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) });
+    if(r.ok){ try{ localStorage.removeItem("evoala-invite"); localStorage.setItem("evoala-thx-kind", "invite"); }catch(_){} reloadContent(true); return; }
+    if(r.status === 404){ try{ localStorage.removeItem("evoala-invite"); }catch(_){} toast(lk("invErr")); return; }
+    toast(r.status === 403 ? lk("invEmail") : r.status === 401 ? lk("invVer") : lk("invErr"));
+  }catch(_){ toast(lk("invErr")); }
+}
 function onAuth(u){
+  tryInvite(u);
   const uid = u ? u.uid : null;
   if(uid && uid !== lastUid){
     window.EvoAuth.load().then(d => {
