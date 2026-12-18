@@ -1,3 +1,4 @@
+import { EmailMessage } from "cloudflare:email";
 /* Evoala · petit serveur Cloudflare
    - /api/stt      : reçoit un enregistrement audio et renvoie le texte entendu (Whisper, Workers AI)
    - /api/tts      : version espagnole — mp3 d'une phrase du guide (Deepgram Aura 2, Workers AI)
@@ -12,7 +13,9 @@
    Secrets à mettre dans Cloudflare (Worker > Settings > Variables and Secrets) :
    - HOTMART_HOTTOK      : le « hottok » affiché dans Hotmart > Herramientas > Webhook
    - FIREBASE_SA         : la clé de service Firebase (le fichier JSON en entier)
-   - HOTMART_PRODUCT_ID  : (facultatif) l'ID du produit Hotmart, pour ignorer les autres produits */
+   - HOTMART_PRODUCT_ID  : (facultatif) l'ID du produit Hotmart, pour ignorer les autres produits
+   - CONTACT_TO          : l'adresse qui reçoit les messages du formulaire « Escríbenos » (vérifiée dans Email Routing)
+   - CONTACT_FROM        : (facultatif) l'expéditeur, sur evoala.net (par défaut app@evoala.net) */
 
 // Protection du contenu : false = pause (tout le monde a le guide complet, comme avant la vente).
 // Remettre true pour réactiver les cadenas ; le reste de la configuration (pages gratuites, Hotmart) ne change pas.
@@ -112,6 +115,32 @@ async function setEntitlement(env, email, f){
   if(!r.ok) throw new Error("firestore " + r.status + " " + await r.text());
 }
 
+/* ---------- Formulaire de contact : un e-mail à Julien, « Répondre » va à l'utilisateur ---------- */
+const utf8b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const sentBy = new Map();   // shortcut: limite par instance du serveur (pas globale), à remplacer par un compteur Firestore si spam
+async function contact(req, env){
+  if(req.method !== "POST") return json({ error: "method" }, 405);
+  if(!env.MAIL || !env.CONTACT_TO) return json({ error: "off" }, 503);
+  const acc = await access(req);
+  if(!acc.verified) return json({ error: "auth" }, 401);       // compte connecté et e-mail confirmé (jeton vérifié par Firestore)
+  const email = String(claims(tokenOf(req)).email).toLowerCase();
+  let b; try{ b = await req.json(); }catch(e){ return json({ error: "json" }, 400); }
+  const subject = String(b.subject || "").replace(/[\r\n]+/g, " ").trim().slice(0, 120), msg = String(b.message || "").trim().slice(0, 3000);
+  if(!subject || !msg) return json({ error: "empty" }, 400);
+  const last = sentBy.get(email) || [], now = Date.now(), recent = last.filter(t => now - t < 3600e3);
+  if(recent.length >= 5) return json({ error: "rate" }, 429);
+  sentBy.set(email, [...recent, now]);
+  const from = env.CONTACT_FROM || "app@evoala.net";
+  const body = `${msg}\n\n—\nDe : ${email}\nCompte : ${acc.pro ? "PRO (acheteur)" : "gratuit"}\nLangue : ${b.lang === "en" ? "anglais" : "espagnol"}`;
+  const raw = [`From: Evoala App <${from}>`, `To: ${env.CONTACT_TO}`, `Reply-To: ${email}`,
+    `Subject: =?UTF-8?B?${utf8b64("[Evoala] " + subject)}?=`, `Message-ID: <${crypto.randomUUID()}@evoala.net>`, `Date: ${new Date().toUTCString()}`,
+    "MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "",
+    utf8b64(body).match(/.{1,76}/g).join("\r\n")].join("\r\n");
+  try{ await env.MAIL.send(new EmailMessage(from, env.CONTACT_TO, raw)); }
+  catch(e){ return json({ error: "send", detail: String(e.message || e) }, 502); }
+  return json({ ok: true });
+}
+
 /* ---------- Hotmart ---------- */
 async function hotmart(req, env){
   if(req.method !== "POST") return json({ error: "method" }, 405);
@@ -200,6 +229,7 @@ export default {
     if(path === "/api/stt") return stt(req, env);
     if(path === "/api/tts") return tts(req, env);
     if(path === "/api/hotmart") return hotmart(req, env);
+    if(path === "/api/contact") return contact(req, env);
 
     if(path === "/content.json" || path === "/content-en.json" || path === "/content-es.json"){   // content-es.json : version « apprendre l'espagnol » (es.evoala.net)
       // toujours complet : le labo (usage privé de Julien) et la version « apprendre l'espagnol » (es.evoala.net, gratuite)

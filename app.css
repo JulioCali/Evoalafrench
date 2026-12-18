@@ -704,4 +704,12 @@ svg.lock{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;s
 @keyframes thxPop{from{transform:scale(.6);opacity:0}}
 @keyframes thxJump{0%,100%{transform:none}30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
 .top .probadge{background:linear-gradient(135deg,#F5B82E,#E8962A);color:#fff;font-weight:700;font-size:11px;letter-spacing:.08em;padding:3px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(232,150,42,.35);margin-left:-2px}
-.apop .ahelp{display:block;font-size:13px;color:var(--gray);text-decoration:underline;margin:4px 0 10px}
+.apop .ahelp{display:block;font-size:12px;color:var(--gray);text-decoration:underline;text-align:center;margin:10px 0 2px}
+.apop .acontact{background:#fff;border:1.5px solid var(--lavender-soft);margin-bottom:8px}
+.cmod{position:fixed;inset:0;z-index:96;background:rgba(40,28,90,.5);display:grid;place-items:center;padding:16px}
+.cbox{background:#fff;border-radius:22px;padding:20px 18px 16px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.cbox h2{margin:0 0 12px;font-size:20px;color:var(--violet-dark)}
+.cbox label{display:block;font-size:13px;color:var(--gray);margin-bottom:10px}
+.cbox input,.cbox textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;border:1.5px solid #E1DCF5;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);resize:vertical}
+.cbox input:focus,.cbox textarea:focus{outline:2px solid var(--violet);border-color:transparent}
+.cbox .crow{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}

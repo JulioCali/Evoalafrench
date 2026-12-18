@@ -118,7 +118,7 @@ const CHECKOUT = "https://pay.hotmart.com/T108650080J";
 const LK = {
   es:{title:"Desbloquea la guía completa",page:n => `Esta página tiene <b>${n} frases</b> con audio y pronunciación.`,
       all:n => `Con la guía completa: <b>${n} frases</b> en las 8 categorías y el Bonus.`,
-      buy:"Comprar la guía",help:"¿Problemas con tu compra?",soon:"La compra estará disponible muy pronto.",have:"¿Ya la compraste?",login:"Inicia sesión con el correo de tu compra",
+      buy:"Comprar la guía",help:"¿Problemas con tu compra?",cT:"Escríbenos",cS:"Asunto",cM:"Tu mensaje",cSend:"Enviar",cCancel:"Cancelar",cOk:"¡Mensaje enviado! Te responderemos a tu correo.",cErr:"No se pudo enviar. Inténtalo más tarde.",cVer:"Confirma tu correo para poder escribirnos.",soon:"La compra estará disponible muy pronto.",have:"¿Ya la compraste?",login:"Inicia sesión con el correo de tu compra",
       orFree:"o crea tu cuenta gratis",same:e => `Paga con el mismo correo (<b>${e}</b>): tu cuenta se desbloquea sola.`,
       done:"Ya compré",check:"Verificando…",notYet:"Todavía no vemos tu compra. Puede tardar unos minutos. Si pagaste con otro correo, inicia sesión con ese correo.",
       unlocked:"¡Guía desbloqueada! Buen viaje 🇫🇷",thxT:"¡Gracias por tu compra!",thx:n => `Ya tienes la guía completa: <b>${n} frases</b> con audio, los juegos y la Guía de Paris. ¡Bon voyage!`,thxGo:"Explorar la guía",bPro:"Versión Pro",bFree:"Versión gratuita",verT:"Confirma tu correo",verS:e => `Te enviamos un enlace a <b>${e}</b>. Ábrelo y luego toca « Ya confirmé ».`,
@@ -126,7 +126,7 @@ const LK = {
       paris:n => `La Guía de Paris tiene <b>${n} lugares</b> con fotos, metro y mapa.`,signupSent:"Te enviamos un correo para confirmar tu dirección."},
   en:{title:"Unlock the full guide",page:n => `This page has <b>${n} phrases</b> with audio and pronunciation.`,
       all:n => `With the full guide: <b>${n} phrases</b> in all 8 categories, plus the Bonus.`,
-      buy:"Buy the guide",help:"Problems with your purchase?",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
+      buy:"Buy the guide",help:"Problems with your purchase?",cT:"Write to us",cS:"Subject",cM:"Your message",cSend:"Send",cCancel:"Cancel",cOk:"Message sent! We’ll reply to your email.",cErr:"Couldn’t send. Please try again later.",cVer:"Confirm your email to be able to write to us.",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
       orFree:"or create your free account",same:e => `Pay with the same email (<b>${e}</b>): your account unlocks automatically.`,
       done:"I bought it",check:"Checking…",notYet:"We don't see your purchase yet. It can take a few minutes. If you paid with another email, log in with that one.",
       unlocked:"Guide unlocked! Bon voyage 🇫🇷",thxT:"Thank you for your purchase!",thx:n => `You now have the full guide: <b>${n} phrases</b> with audio, the games and the Paris Guide. Bon voyage!`,thxGo:"Explore the guide",bPro:"Pro version",bFree:"Free version",verT:"Confirm your email",verS:e => `We sent a link to <b>${e}</b>. Open it, then tap “I confirmed”.`,
@@ -326,7 +326,7 @@ function accountChip(){
   if(!u) return `<button class="achip" data-go="entrar">${a("login")}</button>`;
   const ini = esc(((u.displayName || u.email || "?").trim()[0] || "?").toUpperCase());
   return `<div class="amenu"><button class="avatar" data-amenu aria-label="${a("account")}" aria-expanded="false">${ini}</button>
-    <div class="apop" hidden><small>${a("signedAs")}</small><b>${esc(u.email || u.displayName || "")}</b>${isPro() && LK[LANG].help ? `<a class="ahelp" href="https://refund.hotmart.com/" target="_blank" rel="noopener">${LK[LANG].help}</a>` : ""}<button data-signout>${a("signout")}</button></div></div>`;
+    <div class="apop" hidden><small>${a("signedAs")}</small><b>${esc(u.email || u.displayName || "")}</b>${LK[LANG].cT ? `<button class="acontact" data-contact>${LK[LANG].cT}</button>` : ""}<button data-signout>${a("signout")}</button>${isPro() && LK[LANG].help ? `<a class="ahelp" href="https://refund.hotmart.com/" target="_blank" rel="noopener">${LK[LANG].help}</a>` : ""}</div></div>`;
 }
 // quand on se connecte : on récupère la langue et la dernière page du compte
 let lastUid = null;
@@ -824,6 +824,28 @@ function heartClick(key){
 
 /* Panneau qui monte du bas : choisir une liste, ou en créer une */
 let SHEET = { key: null, view: "pick", color: LCOLORS[1], name: "" };
+// « Escríbenos » : objet + message, envoyés par e-mail à Julien (worker /api/contact)
+function contactForm(){
+  document.querySelector(".apop")?.setAttribute("hidden", "");
+  const o = document.createElement("div");
+  o.className = "cmod"; o.innerHTML = `<form class="cbox" role="dialog" aria-modal="true" aria-labelledby="cmT"><h2 id="cmT">${lk("cT")}</h2>
+    <label>${lk("cS")}<input name="s" maxlength="120" required></label>
+    <label>${lk("cM")}<textarea name="m" rows="6" maxlength="3000" required></textarea></label>
+    <div class="crow"><button type="button" class="lbtn" data-cx>${lk("cCancel")}</button><button class="lbtn on">${lk("cSend")}</button></div></form>`;
+  document.body.append(o);
+  const f = o.querySelector("form"), close = () => o.remove();
+  o.addEventListener("click", e => { if(e.target === o || e.target.closest("[data-cx]")) close(); });
+  f.s.focus();
+  f.onsubmit = async e => {
+    e.preventDefault(); const btn = f.querySelector(".on"); btn.disabled = true;
+    try{
+      const r = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ subject: f.s.value, message: f.m.value, lang: LANG }) });
+      if(r.ok){ close(); toast(lk("cOk")); return; }
+      toast(r.status === 401 ? lk("cVer") : lk("cErr"));
+    }catch(_){ toast(lk("cErr")); }
+    btn.disabled = false;
+  };
+}
 function closeSheet(){ document.getElementById("sheet")?.classList.remove("open"); }
 function openSheet(key, view = "pick"){
   SHEET = { key, view, color: LCOLORS[lists.all().length % LCOLORS.length], name: "" };  // le rose est celui de Mis favoritos
@@ -1036,6 +1058,7 @@ app.addEventListener("click", e => {
   if(e.target.closest("[data-aback]")){ if(history.length > 1) history.back(); else { location.hash = ""; } return; }
   const am = e.target.closest("[data-amenu]");
   if(am){ const pop = am.parentElement.querySelector(".apop"); pop.hidden = !pop.hidden; am.setAttribute("aria-expanded", String(!pop.hidden)); return; }
+  if(e.target.closest("[data-contact]")){ contactForm(); return; }
   if(e.target.closest("[data-signout]")){ window.EvoAuth.signOut().then(() => { toast(a("signedOut")); route(); }); return; }
   if(e.target.closest("[data-notify]")){ toast(HUB[LANG].notifyToast); return; }
   if(e.target.closest("[data-hint]")){ try{ localStorage.setItem("evoala-hint","1"); }catch(_){} app.querySelector(".hint")?.remove(); return; }
