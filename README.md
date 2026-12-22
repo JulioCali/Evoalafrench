@@ -24,6 +24,7 @@ puis ouvrir http://localhost:8000. (Ouvrir `index.html` directement depuis le di
 | `content.json` | Contenu en espagnol : sections, phrases (`fr`, `es`, `pr` = prononciation), datos culturales, Guía de Paris |
 | `content-en.json` | Même structure, version anglaise (traductions et prononciations pour anglophones) |
 | `worker.js` | Le petit serveur Cloudflare : reconnaissance vocale, contenu réservé aux acheteurs, récepteur Hotmart |
+| `sw.js`, `manifest.webmanifest`, `img/app/` | Appli installable et mode hors ligne : réseau d'abord, sinon la copie du téléphone ; les audios sont gardés pour les pages déjà ouvertes. Test : `python3 tools/test_offline.py` |
 | `ui.json` | Correspondance entre les sections et leurs icônes |
 | `img/icons/` | Illustrations des phrases (une planche par page, une image tous les 96 px) |
 | `img/paris/` | Photos de la Guía de Paris |

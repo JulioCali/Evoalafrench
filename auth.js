@@ -52,14 +52,14 @@ const EvoAuth = {
   },
   signIn(email, pass){ return A.signInWithEmailAndPassword(auth, email, pass); },
   reset(email){ return A.sendPasswordResetEmail(auth, email); },
-  signOut(){ return A.signOut(auth); },
+  async signOut(){ try{ await caches.delete("evoala-data"); }catch(e){} return A.signOut(auth); },
   async save(data){
     if(!user || !db) return;
     try{ await F.setDoc(F.doc(db, "users", user.uid), { ...data, updatedAt: F.serverTimestamp() }, { merge: true }); }catch(e){ console.warn("[evoala] save", e.code || e); }
   },
   async load(){
-    if(!user || !db) return null;
-    try{ const s = await F.getDoc(F.doc(db, "users", user.uid)); return s.exists() ? s.data() : null; }catch(e){ console.warn("[evoala] load", e.code || e); return null; }
+    if(!user || !db) return null;   // null = pas encore de données ; undefined = pas pu les lire (sans réseau)
+    try{ const s = await F.getDoc(F.doc(db, "users", user.uid)); return s.exists() ? s.data() : null; }catch(e){ console.warn("[evoala] load", e.code || e); return undefined; }
   }
 };
 window.EvoAuth = EvoAuth;
@@ -75,7 +75,8 @@ window.EvoAuth = EvoAuth;
     const app = appM.initializeApp(firebaseConfig);
     auth = A.getAuth(app);
     auth.useDeviceLanguage();
-    db = F.getFirestore(app);
+    // copie locale : ce qui est ajouté sans réseau (favoris, visites, progression) part vers le compte au retour de la connexion
+    db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
     A.getRedirectResult(auth).catch(() => {});
     // jeton renouvelé (toutes les heures, à la connexion, à la déconnexion) -> cookie à jour
     A.onIdTokenChanged(auth, async u => {

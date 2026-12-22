@@ -364,6 +364,7 @@ function onAuth(u){
   const uid = u ? u.uid : null;
   if(uid && uid !== lastUid){
     window.EvoAuth.load().then(d => {
+      if(d === undefined){ lastUid = null; return; }   // compte illisible sans réseau : on n'écrase rien, on réessaie au retour de la connexion
       if(d && d.last){ try{ localStorage.setItem("evoala-last", d.last); }catch(e){} }
       ['seen','heard','practiced'].forEach(f => { if(d && Array.isArray(d[f])){ const k = 'evoala-' + f, m = [...new Set([...seen.get(k), ...d[f]])]; try{ localStorage.setItem(k, JSON.stringify(m)); }catch(e){} if(m.length > d[f].length) syncProgress(); } else if(seen.get('evoala-' + f).length) syncProgress(); });
       if(d && d.levels && typeof d.levels === 'object'){ d.stars = d.levels; const B = bestStars(); let more = false; for(const [k, v] of Object.entries(d.stars)) if(!(B[k] >= v)) B[k] = v; for(const k in B) if(!(d.stars[k] >= B[k])) more = true; try{ localStorage.setItem('evoala-levels', JSON.stringify(B)); }catch(e){} if(more) syncProgress(); }
@@ -1459,6 +1460,7 @@ function route(){
   else if(h === "guia") setTimeout(() => tour("guia"), 500);
 }
 addEventListener("hashchange", route);
+addEventListener("online", () => { if(window.EvoAuth?.user) onAuth(window.EvoAuth.user); });
 const contents = {};
 const LANG_HOOKS = new Set();   // visites guidées / tutoriel ouverts : ils se réaffichent dans la nouvelle langue
 const loadContent = l => contents[l] ??= fetch(ES_MODE ? "content-es.json" : l === "en" ? "content-en.json" : "content.json").then(r => r.json());
@@ -1477,3 +1479,10 @@ Promise.all([loadContent(LANG), fetch("ui.json").then(r=>r.json())])
     lastAcc = JSON.stringify(c._acc || {});
     if(AUTH_ON){ const hook = () => { if(!window.EvoAuth) return setTimeout(hook, 150); window.EvoAuth.onChange(u => { onAuth(u); reloadContent(); }); window.EvoAuth.onToken(() => reloadContent()); }; hook(); } })
   .catch(() => app.innerHTML = `<div class="empty">${t("noLoad")}</div>`);
+
+/* ---------- Appli installée et mode hors ligne (sw.js) ---------- */
+if("serviceWorker" in navigator) addEventListener("load", () => {
+  navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready)
+    .then(r => setTimeout(() => r.active.postMessage(performance.getEntriesByType("resource").map(x => x.name)), 3000))   // le temps que la page finisse de charger
+    .catch(e => console.warn("[evoala] hors ligne", e));
+});
