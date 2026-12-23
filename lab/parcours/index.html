@@ -804,7 +804,8 @@ const ACTIVITES = {
       .flatMap(([id, nom]) => [
         { id, url: `${id}.html`, fam: "oral", groupe: true, ok: oral(id), nom },
         { id: id + "2", url: `${id}.html?nivel=2`, fam: "oral", groupe: true, ok: oral(id), nom: `${nom} · Solo traducción` }
-      ])
+      ]),
+    { id: "muros", url: "muros.html", fam: "oral", groupe: true, ok: oral("muros"), nom: "Rompe los muros" }
   ]
 };
 const actPar = id => Object.values(ACTIVITES).flat().find(a => a.id === id);

@@ -230,5 +230,12 @@ const Apercu = (() => {
   };
   const c_ = (x, y, r, f) => c(x, y, r, f);
   S.asociaSon = asoAud(true); S.asociaTrad = asoAud(true);
+  // Rompe los muros : 4 murs de briques colorés (un déjà cassé → fiche blanche), le lance-pierre et Evo
+  S.muros = () => {
+    const mur = (x, y, f) => { let s = r(x, y, 40, 26, f, 2); for(let k = 1; k < 4; k++) s += `<line x1="${x}" y1="${y + k * 6.5}" x2="${x + 40}" y2="${y + k * 6.5}" stroke="#fff" stroke-width=".8"/>`; return s + r(x + 6, y + 16, 28, 6, W, 2); };
+    return mur(16, 6, "#8C78E8") + r(64, 6, 40, 26, W, 4) + ligne(70, 15, 28, "#2C2740", 3) + ligne(74, 22, 20, "#3DBE7E", 3)
+      + mur(16, 38, "#F2836B") + mur(64, 38, "#F4BD4F")
+      + `<path d="M60 98 L60 84 M60 86 L50 70 M60 86 L70 70" stroke="#8B5A3C" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M50 70 Q60 80 70 70" stroke="${V}" stroke-width="2" fill="none"/>` + c(60, 72, 6, "#F7A85A");
+  };
   return nom => S[nom] ? `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${S[nom]()}</svg>` : "";
 })();
