@@ -124,6 +124,7 @@ const INVITES = {
   "2e11a32f617db47a04a85311aa39a1f5a999a714e0f1feb599df33e06c0fb1c7": "0c7d17d4e8fc6c6e0b58cd61be25602b2446e6910d3191f380a00baa81d4483b",   // Valentina
   "036ab64f626033003ee5f0b2681fb92b9aca76ae69657c71dee0b1309861787d": "6dbcafe5a361fcf0eb366f34e1f845e93544d4dde1d045e3bbc13a0ace8b31fd",   // Patricia
   "e38f9207f16b044510eb0871f4b8eaba9c8cd37ba3fc94db81596ad0d55b9c5a": "2689ca581a6b8f5dedae88e465d55d88c5dae2c4a62755f7567d5c86c385174f",   // Beto
+  "fbf154f33ab21fd829be378c1cbc26a795f1f681552d83c87c270288554aaeab": "15b17fa03cbbde340c1c971f6b427303923cf09c620e10ed9587777c490e455a",   // Julien
 };
 const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
 async function invite(req, env){
