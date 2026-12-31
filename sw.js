@@ -3,7 +3,7 @@
    Sans réseau (ou s'il met plus de 4 s), on ressort la copie gardée sur le téléphone.
    Gardés : l'appli, les textes, les images vues, et les audios des pages déjà ouvertes. */
 const APP = "evoala-app", DATA = "evoala-data";      // DATA = textes et audios réservés aux acheteurs : effacé à la déconnexion (auth.js)
-const SHELL = ["/", "/juego.html", "/app.css", "/app.js", "/auth.js", "/es-mode.js", "/ui.json", "/img/ui/logo.webp", "/img/ui/evo.png"];
+const SHELL = ["/", "/juego.html", "/app.css", "/locked.js", "/app.js", "/auth.js", "/es-mode.js", "/ui.json", "/img/ui/logo.webp", "/img/ui/evo.png"];
 const CDN = /^(fonts\.googleapis\.com|fonts\.gstatic\.com|www\.gstatic\.com)$/;
 const SLOW = 4000;
 

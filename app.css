@@ -723,3 +723,67 @@ svg.lock{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;s
 .gbuy svg.lock{width:18px;height:18px;margin:0;fill:none;stroke:currentColor;stroke-width:2.2}
 .buyb{flex:none;width:38px;height:38px;border-radius:50%;background:#EEEAFE;display:grid;place-items:center;margin-right:6px}
 .buyb svg{width:20px;height:20px;fill:none;stroke:var(--violet);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Pages verrouillées : une scène par page (textes et images dans locked.js) ----------
+   .lt-… = la couleur de la page, .ls0 à .ls8 = le décor de la catégorie, .lay0 à .lay2 = la place des images */
+.lt-rose{--a:#FDE6EF;--b:#F8CBDD;--k:#8A2A55}
+.lt-sky{--a:#E3F1FD;--b:#C2E0F8;--k:#1F5685}
+.lt-mint{--a:#E2F6EC;--b:#BFE8D3;--k:#1C6348}
+.lt-peach{--a:#FFEBDD;--b:#FFD2B5;--k:#8C441A}
+.lt-lilac{--a:#EFEAFE;--b:#D6CBFA;--k:#4A33B0}
+.lt-butter{--a:#FFF4D2;--b:#FBE2A0;--k:#745208}
+.lt-plain{--a:#F4F2FB;--b:#E3DFF3;--k:#4A33B0}
+.lsc{padding:0;background:#fff;overflow:hidden;text-align:left}
+.lscene{position:relative;height:196px;background:linear-gradient(160deg,var(--a),var(--b));overflow:hidden}
+.lscene:before,.lscene:after{content:"";position:absolute;pointer-events:none}
+.lst{position:absolute;--s:58px;width:var(--s);height:var(--s);border:3px solid #fff;border-radius:16px;background:#FFF8EA no-repeat;background-size:100% auto;background-position:0 calc(var(--i,0) * -1 * (var(--s) - 6px));background-origin:padding-box;box-shadow:0 5px 14px rgba(40,25,90,.16)}
+.lst.l0{--s:120px;border-width:4px;border-radius:28px;left:calc(50% - 60px);top:38px;transform:rotate(-3deg);z-index:2;background-position:0 calc(var(--i,0) * -1 * (var(--s) - 8px))}
+.lst.num,.lgi.num{display:flex;align-items:center;justify-content:center;background:#fff;color:var(--k);font-weight:600;font-size:22px}
+.lst.l0.num{font-size:54px}.lst.num.long{font-size:17px}
+.lay0 .l1{left:7%;top:28px;transform:rotate(-9deg)}   .lay0 .l2{right:7%;top:22px;transform:rotate(8deg)}
+.lay0 .l3{left:11%;bottom:22px;transform:rotate(7deg)} .lay0 .l4{right:10%;bottom:26px;transform:rotate(-7deg)}
+.lay1 .l0{left:22px;top:46px;transform:rotate(-5deg)}
+.lay1 .l1{--s:68px;left:47%;top:26px;transform:rotate(5deg)} .lay1 .l2{right:5%;top:40px;transform:rotate(-6deg)}
+.lay1 .l3{left:52%;bottom:20px;transform:rotate(-7deg)} .lay1 .l4{--s:68px;right:7%;bottom:18px;transform:rotate(6deg)}
+.lay2 .l0{left:auto;right:22px;top:36px;transform:rotate(4deg)}
+.lay2 .l1{--s:68px;left:6%;top:34px;transform:rotate(-6deg)} .lay2 .l2{left:31%;top:24px;transform:rotate(7deg)}
+.lay2 .l3{left:9%;bottom:18px;transform:rotate(8deg)} .lay2 .l4{--s:68px;left:32%;bottom:22px;transform:rotate(-5deg)}
+/* Esenciales : carte postale (bord de timbre) */
+.ls0 .lscene:before{inset:10px;border:2px dashed rgba(255,255,255,.95);border-radius:14px}
+/* Compras : store de boutique */
+.ls1 .lscene:before{inset:0 0 auto;height:24px;background:radial-gradient(circle at 16px 8px,var(--k) 15.5px,transparent 16px) 0 0/64px 24px,radial-gradient(circle at 48px 8px,#fff 15.5px,transparent 16px) 0 0/64px 24px;opacity:.85;z-index:1}
+/* Transporte : billet à souche */
+.ls2 .lscene:before,.ls2 .lscene:after{bottom:-13px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--card-border);z-index:3}
+.ls2 .lscene:before{left:-13px}.ls2 .lscene:after{right:-13px}
+.ls2 .lbody{border-top:2px dashed var(--b)}
+/* Exploración : plan avec un chemin */
+.ls3 .lscene:before{inset:0;background:linear-gradient(rgba(255,255,255,.6) 3px,transparent 3px) 0 14px/100% 46px,linear-gradient(90deg,rgba(255,255,255,.6) 3px,transparent 3px) 20px 0/64px 100%}
+.ls3 .lscene:after{left:-8%;right:-8%;top:52%;height:120px;border:4px dotted var(--k);border-radius:50%;opacity:.4}
+/* Comida : nappe à carreaux */
+.ls4 .lscene:before{inset:0;background:linear-gradient(rgba(255,255,255,.55) 50%,transparent 50%) 0 0/32px 32px,linear-gradient(90deg,rgba(255,255,255,.55) 50%,transparent 50%) 0 0/32px 32px}
+/* Hospedaje : papier peint et parquet */
+.ls5 .lscene:before{inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 12px,transparent 12px 30px)}
+.ls5 .lscene:after{left:0;right:0;bottom:0;height:34px;background:var(--k);opacity:.16}
+/* Imprevistos : croix */
+.ls6 .lscene:before{inset:0;opacity:.6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Cpath d='M22 14h8v8h8v8h-8v8h-8v-8h-8v-8h8z' fill='%23fff'/%3E%3C/svg%3E")}
+/* Opiniones : bulle de parole */
+.ls7 .lscene:before{inset:14px 12px 24px;border-radius:26px;background:rgba(255,255,255,.62)}
+.ls7 .lscene:after{left:44px;border:10px solid transparent;border-top-color:rgba(255,255,255,.62);border-left-color:rgba(255,255,255,.62);border-bottom:0;border-right-width:16px;height:0;width:0;bottom:14px}
+/* Bonus : confettis */
+.ls8 .lscene:before{inset:0;background:radial-gradient(circle,#fff 5px,transparent 5.5px) 0 0/58px 52px,radial-gradient(circle,var(--k) 3px,transparent 3.5px) 28px 24px/74px 66px;opacity:.5}
+.lbody{padding:18px 18px 6px}
+.lsc h2{margin:0 0 4px;font-size:22px;line-height:1.25;color:var(--k);text-wrap:balance}
+.lsc p.lcount{display:inline-block;margin:6px 0 16px;padding:5px 12px;border-radius:999px;background:var(--a);color:var(--k);font-size:13px}
+.lsc .lcount b{color:var(--k)}
+.lsc h3{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--ink)}
+.lgoals{list-style:none;margin:0;padding:0}
+.lgoals li{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px;line-height:1.35;color:var(--ink)}
+.lgoals li + li{border-top:1px solid var(--card-border)}
+.lgoals li > span:nth-child(2){flex:1;min-width:0}
+.lgoals small{flex:none;padding:3px 9px;border-radius:999px;background:var(--a);color:var(--k);font-size:12px;font-weight:500;white-space:nowrap}
+.lgi{--s:42px;flex:none;width:var(--s);height:var(--s);border-radius:12px;background-color:#FFF8EA;background-size:var(--s) auto;background-repeat:no-repeat;background-position:0 calc(var(--i,0) * -1 * var(--s))}
+.lgi.num{background:var(--a);font-size:17px}.lgi.num.long{font-size:14px}
+.lbuyb{margin:10px 12px 12px;padding:16px 14px 18px;border-radius:18px;background:#F4F1FF;text-align:center}
+.lockp .lbuyb .lt{display:block;margin-bottom:4px;font-size:16px;color:var(--ink)}
+.lbuyb .lall{margin-bottom:12px !important;color:#5E576E !important}
+@media (max-width:340px){.lay0 .l0{--s:104px;left:calc(50% - 52px)}.lst{--s:50px}}

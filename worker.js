@@ -76,7 +76,7 @@ async function access(req){
 /* ---------- Version gratuite du contenu ---------- */
 function lockView(v){
   const n = v.groups.reduce((a, g) => a + g.phrases.length, 0);
-  return { name: v.name, intro: v.intro, locked: true, n, groups: v.groups.map(g => ({ label: g.label, phrases: [] })), tips: [] };
+  return { name: v.name, intro: v.intro, locked: true, n, groups: v.groups.map(g => ({ label: g.label, phrases: [], n: g.phrases.length })), tips: [] };
 }
 function freeContent(C){
   C.sections.forEach((s, si) => s.tabs.forEach((tab, ti) => {

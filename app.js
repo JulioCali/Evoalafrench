@@ -118,7 +118,7 @@ const CHECKOUT = "https://pay.hotmart.com/T108650080J";
 // prix affiché sur les boutons d'achat hors pages verrouillées (accueil, liste des guides, page du guide)
 const PRICE = { es:"10,55 €", en:"€10.55", fr:"10,55 €" };
 const LK = {
-  es:{title:"Desbloquea la guía completa",page:n => `Esta página tiene <b>${n} frases</b> con audio y pronunciación.`,
+  es:{title:"Desbloquea la guía completa",learn:"En esta página aprenderás a:",withA:"con audio y pronunciación",nNum:n => `${n} números`,nPh:n => `${n} ${n > 1 ? "frases" : "frase"}`,page:n => `Esta página tiene <b>${n} frases</b> con audio y pronunciación.`,
       all:n => `Con la guía completa: <b>${n} frases</b> en las 8 categorías y el Bonus.`,
       buy:"Comprar la guía",help:"¿Problemas con tu compra?",cT:"Escríbenos",cS:"Asunto",cM:"Tu mensaje",cSend:"Enviar",cCancel:"Cancelar",cOk:"¡Mensaje enviado! Te responderemos a tu correo.",invT:"¡Gracias por acompañarme! 💜",inv:n => `Tu invitación activó la <b>versión Pro</b>: ${n} frases con audio, los juegos y la Guía de Paris. Gracias por ayudarme a construir Evoala. — Julien`,invGo:"Explorar la guía",invLogin:"Crea tu cuenta o inicia sesión para activar tu invitación 🎁",invEmail:"Esta invitación es para otro correo. Inicia sesión con el correo que le diste a Julien.",invVer:"Confirma tu correo para activar tu invitación.",invErr:"No se pudo activar la invitación. Inténtalo más tarde.",cErr:"No se pudo enviar. Inténtalo más tarde.",cVer:"Confirma tu correo para poder escribirnos.",soon:"La compra estará disponible muy pronto.",have:"¿Ya la compraste?",login:"Inicia sesión con el correo de tu compra",
       orFree:"o crea tu cuenta gratis",same:e => `Paga con el mismo correo (<b>${e}</b>): tu cuenta se desbloquea sola.`,
@@ -127,7 +127,7 @@ const LK = {
       verDone:"Ya confirmé",verAgain:"Reenviar el correo",verSent:"Correo enviado. Revisa también la carpeta de spam.",verNo:"Tu correo aún no está confirmado.",
       paris:n => `La Guía de Paris tiene <b>${n} lugares</b> con fotos, metro y mapa.`,signupSent:"Te enviamos un correo para confirmar tu dirección.",
       wBuy:p => `Comprar la guía completa · ${p}`,once:"Pago único · acceso de por vida",hubBuy:"Comprar la guía completa"},
-  en:{title:"Unlock the full guide",page:n => `This page has <b>${n} phrases</b> with audio and pronunciation.`,
+  en:{title:"Unlock the full guide",learn:"On this page you’ll learn to:",withA:"with audio and pronunciation",nNum:n => `${n} numbers`,nPh:n => `${n} ${n > 1 ? "phrases" : "phrase"}`,page:n => `This page has <b>${n} phrases</b> with audio and pronunciation.`,
       all:n => `With the full guide: <b>${n} phrases</b> in all 8 categories, plus the Bonus.`,
       buy:"Buy the guide",help:"Problems with your purchase?",cT:"Write to us",cS:"Subject",cM:"Your message",cSend:"Send",cCancel:"Cancel",cOk:"Message sent! We’ll reply to your email.",invT:"Thank you for being part of this! 💜",inv:n => `Your invitation unlocked the <b>Pro version</b>: ${n} phrases with audio, the games and the Paris Guide. Thank you for helping me build Evoala. — Julien`,invGo:"Explore the guide",invLogin:"Create your account or log in to activate your invitation 🎁",invEmail:"This invitation is for another email. Log in with the email you gave Julien.",invVer:"Confirm your email to activate your invitation.",invErr:"Couldn’t activate the invitation. Please try again later.",cErr:"Couldn’t send. Please try again later.",cVer:"Confirm your email to be able to write to us.",soon:"Purchase will be available very soon.",have:"Already bought it?",login:"Log in with the email you used to pay",
       orFree:"or create your free account",same:e => `Pay with the same email (<b>${e}</b>): your account unlocks automatically.`,
@@ -163,7 +163,16 @@ function lockedN(si){
 }
 const totalN = si => (C ? [...index().values()].filter(x => si == null || x.si === si).length : 0) + (C ? lockedN(si) : 0);
 // le panneau « Desbloquea la guía completa » (pages verrouillées, Guía de Paris)
-function lockPanel(intro, labels){
+// scène d'une page verrouillée : ses images et ce qu'on y apprend (textes dans locked.js)
+function lockScene(d, hash, view){
+  const [si, ti, sub = 0] = hash.match(/\d+/g).map(Number), [title, ...goals] = d[LANG] || d.es;
+  const art = (cls, k, num) => num ? `<span class="${cls} num${num.length > 2 ? " long" : ""}">${num}</span>`
+    : `<span class="${cls}" style="background-image:url('img/icons-hd/p${d.p}.webp');--i:${k}"></span>`;
+  return `<div class="lscene lay${(ti + sub) % 3}" aria-hidden="true">${(d.n || d.h).map((x, i) => art(`lst l${i}`, x, d.n && x)).join("")}</div>
+    <div class="lbody"><h2>${esc(title)}</h2><p class="lcount"><b>${lk(d.n ? "nNum" : "nPh")(view.n)}</b> ${lk("withA")}</p>
+    <h3>${lk("learn")}</h3><ul class="lgoals">${goals.map((g, i) => `<li>${art("lgi", d.g && d.g[i], d.gn && d.gn[i])}<span>${esc(g)}</span>${view.groups[i] && view.groups[i].n ? `<small>${lk(d.n ? "nNum" : "nPh")(view.groups[i].n)}</small>` : ""}</li>`).join("")}</ul></div>`;
+}
+function lockPanel(intro, labels, hash, view){
   const A = window.EvoAuth, u = A && A.user, acc = (C && C._acc) || {};
   const mail = u && u.email ? esc(u.email) : "";
   const buy = `<button class="bigbtn lbuy" data-buy>${LOCK}${lk("buy")}</button>`;
@@ -173,6 +182,9 @@ function lockPanel(intro, labels){
   else if(acc.user && !acc.verified && !(u.emailVerified)) foot = `<div class="lver"><b>${lk("verT")}</b><p>${lk("verS")(mail)}</p>
       <div class="lrow"><button class="lbtn on" data-lverified>${lk("verDone")}</button><button class="lbtn" data-lresend>${lk("verAgain")}</button></div></div>`;
   else foot = `<p class="lsame">${lk("same")(mail)}</p><button class="lbtn wide" data-lcheck>${lk("done")}</button>`;
+  const d = hash && typeof LOCKED !== "undefined" && LOCKED[hash];
+  if(d) return `<section class="lockp lsc ls${hash[1]} lt-${d.c}">${lockScene(d, hash, view)}
+    <div class="lbuyb"><b class="lt">${lk("title")}</b><p class="lall">${lk("all")(totalN())}</p>${buy}${foot}</div></section>`;
   return `<section class="lockp"><span class="lico">${LOCK}</span><h2>${lk("title")}</h2>
     <p>${intro}</p>
     ${labels && labels.length ? `<div class="lchips">${labels.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
@@ -615,7 +627,7 @@ function phrases(si, ti, sub=0){
     ${tab.subs?`<div class="psubs">${tab.subs.map((x,i)=>`<button class="${i===sub?'on':''}" data-go="${pageHash(si,ti,i)}">${x.locked ? LOCK : ""}${esc(x.name)}</button>`).join("")}</div>`:""}
     ${view.intro?`<p class="intro">${esc(view.intro)}</p>`:""}
     ${hintHTML(view)}
-    ${view.locked ? lockPanel(lk("page")(view.n), view.groups.map(g => g.label).filter(Boolean)) : !hasPh(view) ? `<div class="empty">${t("soon")}</div>` : ""}
+    ${view.locked ? lockPanel(lk("page")(view.n), view.groups.map(g => g.label).filter(Boolean), pageHash(si, ti, tab.subs ? sub : 0) + (tab.subs && !sub ? "p0" : ""), view) : !hasPh(view) ? `<div class="empty">${t("soon")}</div>` : ""}
     ${view.groups.map((g, gi) => g.phrases.length ? `<div class="card${g.cols===2?' cols2':''}" data-g="${gi}">${g.label?`<div class="label">${esc(g.label)}</div>`:""}${g.phrases.map(p => rowHTML(p)).join("")}<div class="pslot"></div></div>` : "").join("")}
     ${(view.tips||[]).map(tipHTML).join("")}
     <div class="ppage"></div>
