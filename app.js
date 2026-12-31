@@ -1098,7 +1098,7 @@ app.addEventListener("click", e => {
   if(lc){ checkPurchase(lc); return; }
   if(e.target.closest("[data-lresend]")){ window.EvoAuth?.verify().then(() => toast(lk("verSent"))).catch(() => toast(t("noLoad"))); return; }
   if(e.target.closest("[data-start]")){ onboarded.set(); location.hash = "cuenta"; return; }
-  if(e.target.closest("[data-later]")){ onboarded.set(); location.hash = ""; route(); return; }
+  if(e.target.closest("[data-later]")){ onboarded.set(); let back = ""; try{ back = sessionStorage.getItem("evoala-after") || ""; sessionStorage.removeItem("evoala-after"); }catch(x){} location.hash = back; if(!back) route(); return; }
   if(e.target.closest("[data-aback]")){ if(history.length > 1) history.back(); else { location.hash = ""; } return; }
   const am = e.target.closest("[data-amenu]");
   if(am){ const pop = am.parentElement.querySelector(".apop"); pop.hidden = !pop.hidden; am.setAttribute("aria-expanded", String(!pop.hidden)); return; }
@@ -1168,7 +1168,7 @@ async function playRow(row){
     else { const u = await audioUrl(file, id); markHeard(row.dataset.key); await playUrl(u); }
   }catch(e){ toast(t("noPlay")); }
   row.classList.remove("playing");
-  if(row.dataset.key && heardHas(row.dataset.key)){ document.querySelectorAll(`.row[data-key="${CSS.escape(row.dataset.key)}"]`).forEach(r => r.classList.add("heard")); refreshPractice(true); }   // « Practicar » n'apparaît qu'après la fin du son
+  if(row.dataset.key && heardHas(row.dataset.key)){ document.querySelectorAll(`.row[data-key="${CSS.escape(row.dataset.key)}"]`).forEach(r => r.classList.add("heard")); refreshPractice(true); if(++offHeard === 3) maybeOffer(location.hash.slice(1), 1500); }   // « Practicar » n'apparaît qu'après la fin du son
 }
 /* Version espagnole : la phrase est lue par la voix du téléphone (synthèse vocale du navigateur, gratuite).
    On prend une voix d'Espagne (es-ES) si le téléphone en a une, sinon n'importe quelle voix espagnole. */
@@ -1287,8 +1287,8 @@ function tour(name, force){
    À la première utilisation, et à chaque visite pour qui n'a pas de compte (« Ahora no »).
    Il fait vraiment écouter les 3 phrases : le bouton « Practicar » se débloque et reste sur la page. */
 const PT_TXT = {
-  es:{ introT:"Así funciona la guía", intro:"Te enseño a usarla en 30 segundos, con las tres primeras frases.", again:"¡Hola de nuevo! Crea tu cuenta gratis para guardar tu progreso y tus listas, y no volver a ver este tutorial.",
-       start:"Empezar", skip:"Saltar", seeT:"Ver tutorial", acc:"Crear cuenta", next:"Siguiente",
+  es:{ introT:"Así funciona la guía", intro:"Te enseño a usarla en 30 segundos, con las tres primeras frases.", accT:"¿Guardamos tu progreso?", accP:"Crea tu cuenta gratis y no pierdas las frases que escuchaste ni tus listas.",
+       start:"Empezar", skip:"Saltar", seeT:"Ver tutorial", offT:"¿Es tu primera vez aquí?", offP:"Te muestro cómo usar la guía en 30 segundos.", no:"Ahora no", acc:"Crear cuenta", next:"Siguiente",
        catsT:"Las categorías", cats:"Aquí eliges lo que quieres aprender: saludos, compras, transporte… Desliza para ver más.",
        tabsT:"Los temas", tabs:"Cada categoría tiene varios temas. Toca uno para cambiar de página.",
        spk:"Este icono te permite escuchar la pronunciación.", tapIcon:"Toca el icono",
@@ -1302,8 +1302,8 @@ const PT_TXT = {
        listsT:"Mis listas", lists:"Aquí encuentras las frases que guardaste con el corazón.",
        parisT:"La Guía de París 🗼", paris:"¿Vas a París? Aquí tienes los lugares que no te puedes perder, con consejos prácticos.",
        endT:"¡Listo para viajar! 🇫🇷", end:"Ahora explora la guía a tu ritmo. ¡Bon voyage!", go:"¡Vamos!" },
-  en:{ introT:"How the guide works", intro:"Let me show you how to use it in 30 seconds, with the first three phrases.", again:"Welcome back! Create a free account to save your progress and lists, and skip this tutorial next time.",
-       start:"Start", skip:"Skip", seeT:"See tutorial", acc:"Create account", next:"Next",
+  en:{ introT:"How the guide works", intro:"Let me show you how to use it in 30 seconds, with the first three phrases.", accT:"Save your progress?", accP:"Create a free account and keep the phrases you’ve heard and your lists.",
+       start:"Start", skip:"Skip", seeT:"See tutorial", offT:"First time here?", offP:"Let me show you how the guide works in 30 seconds.", no:"Not now", acc:"Create account", next:"Next",
        catsT:"Categories", cats:"Choose what you want to learn here: greetings, shopping, transport… Swipe to see more.",
        tabsT:"Topics", tabs:"Each category has several topics. Tap one to change page.",
        spk:"This icon lets you hear the pronunciation.", tapIcon:"Tap the icon",
@@ -1317,8 +1317,8 @@ const PT_TXT = {
        listsT:"My lists", lists:"Find the phrases you saved with the heart here.",
        parisT:"The Paris Guide 🗼", paris:"Going to Paris? Here are the places you can't miss, with practical tips.",
        endT:"Ready to travel! 🇫🇷", end:"Now explore the guide at your own pace. Bon voyage!", go:"Let's go!" },
-  fr:{ introT:"Comment marche le guide", intro:"Je te montre en 30 secondes, avec les trois premières phrases.", again:"",
-       start:"Commencer", skip:"Passer", seeT:"Voir le tuto", acc:"Créer un compte", next:"Suivant",
+  fr:{ introT:"Comment marche le guide", intro:"Je te montre en 30 secondes, avec les trois premières phrases.", accT:"", accP:"",
+       start:"Commencer", skip:"Passer", seeT:"Voir le tuto", offT:"C'est ta première fois ici ?", offP:"Je te montre comment marche le guide en 30 secondes.", no:"Plus tard", acc:"Créer un compte", next:"Suivant",
        catsT:"Les catégories", cats:"Ici, tu choisis ce que tu veux apprendre : salutations, achats, transports… Fais glisser pour en voir plus.",
        tabsT:"Les thèmes", tabs:"Chaque catégorie a plusieurs thèmes. Touche-en un pour changer de page.",
        spk:"Cette icône te permet d'écouter la prononciation.", tapIcon:"Touche l'icône",
@@ -1333,11 +1333,12 @@ const PT_TXT = {
        parisT:"", paris:"",
        endT:"En route pour l'Espagne ! 🇪🇸", end:"Maintenant, explore le guide à ton rythme. ¡Buen viaje!", go:"C'est parti !" }
 };
-let ptOn = false, ptPending = false, ptBack = "";
+let ptOn = false, ptPending = false, ptBack = "", ptStart = 0;
 const ptRow = i => document.querySelectorAll('.card[data-g="0"] .row')[i];
 function ptRect(el){ return el ? el.getBoundingClientRect() : null; }
 async function ptListen(row){ if(!row) return; if(!row.classList.contains("heard")) await playRow(row); else playRow(row); }
-function openTuto(){
+function openTuto(from = 0){
+  ptStart = from; closeOffer();
   try{ sessionStorage.setItem("evoala-tuto-s", "1"); }catch(e){}
   ptBack = location.hash.slice(1) || "guia";
   if(location.hash !== "#s0t0"){ ptPending = true; location.hash = "s0t0"; }
@@ -1347,11 +1348,9 @@ function pageTuto(){
   if(ptOn || !ptRow(2)) return;
   ptOn = true;
   let T, S;
-  const guest = !(window.EvoAuth && window.EvoAuth.user);
-  let again = false; try{ const n = +(localStorage.getItem("evoala-tuto-count") || 0) + 1; localStorage.setItem("evoala-tuto-count", String(n)); again = AUTH_ON && guest && n >= 2; }catch(e){}
   const f = (i, q) => () => ptRow(i)?.querySelector(q);
   const build = () => { T = PT_TXT[LANG] || PT_TXT.es; S = [
-    { title: T.introT, text: again ? T.again : T.intro, next: T.start, skip: true, account: again },
+    { title: T.introT, text: T.intro, next: T.start, skip: true },
     { el: () => document.querySelector(".catwrap"), title: T.catsT, text: T.cats },
     { el: () => document.querySelector(".ptabs"), title: T.tabsT, text: T.tabs },
     { el: f(0, ".spk"), round: true, text: T.spk, wait: T.tapIcon, act: () => ptListen(ptRow(0)) },
@@ -1373,13 +1372,14 @@ function pageTuto(){
   blk.className = "tr-blk"; spot.className = "tr-spot none"; bub.className = "tr-bub"; hand.id = "tr-hand"; lab.id = "tr-lab";
   hand.innerHTML = `<svg viewBox="-4 -8 52 66"><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path class="ray" d="M18 -6V-1M8.5 -2l3 3.5M27.5 -2l-3 3.5M3 8h5M28 8h5"/></g><path d="M14 31V10a4 4 0 0 1 8 0v15v-1.5a4 4 0 0 1 8 0V27v-1a4 4 0 0 1 8 0v3.5a3.5 3.5 0 0 1 7 0V42c0 8-6 14-14 14h-6c-5 0-8-2.5-11-6.5L5.2 40.6a3.6 3.6 0 0 1 5.4-4.8L14 39.5Z" fill="#fff" stroke="#2E2550" stroke-width="2.6" stroke-linejoin="round"/><path d="M22 25v5M30 26.5v4M38 28.5v3.5" stroke="#2E2550" stroke-width="2.2" stroke-linecap="round"/></svg>`;
   document.body.append(blk, spot, bub, hand, lab);
-  let k = 0, busy = false, handI = 0, handT = null;
+  let k = ptStart, busy = false, handI = 0, handT = null;
   const count = () => k >= 1 && k < S.length - 1 ? `${k} / ${S.length - 2}` : "";
-  function finish(goBack){
+  function finish(){
     try{ localStorage.setItem("evoala-tuto", "1"); }catch(e){}
     [blk, spot, bub, hand, lab].forEach(el => el.remove()); document.body.classList.remove("pt-tap"); ptOn = false; clearInterval(handT); LANG_HOOKS.delete(relang);
     removeEventListener("resize", place); removeEventListener("scroll", place);
-    // on reste sur la page : le bouton « Practicar » débloqué y est visible
+    // venu d'une autre page (lien direct, ampoule) : on y retourne ; sinon on reste, le bouton « Practicar » débloqué est visible
+    if(/^s\d/.test(ptBack) && ptBack !== "s0t0" && location.hash === "#s0t0") location.hash = ptBack; else maybeOffer(location.hash.slice(1));
   }
   function place(){
     const s = S[k], el = s.el && s.el(), r = ptRect(el);
@@ -1410,14 +1410,12 @@ function pageTuto(){
     clearInterval(handT); handI = 0;
     if(s.hands) handT = setInterval(() => { handI++; place(); }, 1400);   // la main tape une icône, puis descend taper la suivante
     bub.innerHTML = `<img src="img/ui/evo.png" alt=""><div class="bt">${s.act ? "" : `<b>${s.title}</b>`}<p>${s.text}</p>
-      <div class="bf"><span class="cnt">${count()}</span>${s.skip && !s.account ? `<button class="sk" data-ptskip>${T.skip}</button>` : ""}${s.account ? `<button class="sk acc" data-ptnext>${T.seeT}</button><button class="nx" data-ptacc>${T.acc}</button>`
-        : s.act ? "" : `<button class="nx" data-ptnext>${s.next || T.next}</button>`}</div></div>`;
+      <div class="bf"><span class="cnt">${count()}</span>${s.skip ? `<button class="sk" data-ptskip>${T.skip}</button>` : ""}${s.act ? "" : `<button class="nx" data-ptnext>${s.next || T.next}</button>`}</div></div>`;
     place(); setTimeout(place, el ? 420 : 0);
   }
   bub.addEventListener("click", e => {
-    if(e.target.closest("[data-ptskip]")) return finish(true);
-    if(e.target.closest("[data-ptacc]")){ finish(false); location.hash = "cuenta"; return; }
-    if(e.target.closest("[data-ptnext]")){ if(S[k].end) return finish(true); k++; show(); }
+    if(e.target.closest("[data-ptskip]")) return finish();
+    if(e.target.closest("[data-ptnext]")){ if(S[k].end) return finish(); k++; show(); }
   });
   blk.addEventListener("click", async e => {                      // on ne laisse passer que le toucher sur la zone demandée
     const s = S[k]; if(!s.act || busy) return;
@@ -1432,20 +1430,38 @@ function pageTuto(){
   LANG_HOOKS.add(relang);
   show();
 }
-function maybeTuto(h, tries = 0){
-  if(!/^s\d/.test(h)) return;                                  // on voit d'abord le hub et ses thèmes ; le tuto s'ouvre au premier thème choisi
-  let doneS = false, done = false; try{ doneS = !!sessionStorage.getItem("evoala-tuto-s"); done = !!localStorage.getItem("evoala-tuto"); }catch(e){}
-  if(doneS) return;                                              // déjà vu pendant cette visite
-  if(AUTH_ON && !window.EvoAuth && tries < 12){ setTimeout(() => maybeTuto(location.hash.slice(1), tries + 1), 250); return; }
-  const A = window.EvoAuth;
-  if(A && !A.disabled && !A.ready && tries < 24){ setTimeout(() => maybeTuto(location.hash.slice(1), tries + 1), 250); return; }
-  const loggedIn = !!(A && A.user);
-  if((loggedIn || !AUTH_ON) && done) return;                     // avec un compte (ou sans comptes, version espagnole) : une seule fois
-  openTuto(); return location.hash !== "#" + h;
+/* ---------- Propositions : une petite carte en bas, sans bloquer la page ----------
+   5 s après l'arrivée sur une page du guide : le tutoriel, une seule fois par appareil.
+   Ensuite, sans compte : la création de compte, après 3 phrases écoutées ou à une prochaine visite. Une fois par visite. */
+const flag = (st, k, v) => { try{ return v ? st.setItem(k, "1") : !!st.getItem(k); }catch(e){ return true; } };
+let offT = null, offHeard = 0;
+function closeOffer(){ clearTimeout(offT); document.querySelector(".tr-bub.offer")?.remove(); }
+function maybeOffer(h, wait = 5000){
+  clearTimeout(offT);
+  if(!/^s\d/.test(h)) return closeOffer();
+  if(!document.querySelector(".tr-bub.offer")) offT = setTimeout(offer, wait);
+}
+function offer(){
+  const A = window.EvoAuth, h = location.hash.slice(1);
+  if(ptOn || ptPending || tourOn || QPLAY || document.querySelector(".tr-bub.offer,.row.playing,#sheet.open,.thx,.cmod") || (AUTH_ON && (!A || (!A.disabled && !A.ready)))) return maybeOffer(h, 1500);
+  const seenTuto = flag(localStorage, "evoala-tuto"), now = flag(sessionStorage, "evoala-tuto-s");
+  const kind = !seenTuto ? "tuto" : AUTH_ON && !A.disabled && !A.user && !flag(sessionStorage, "evoala-acc-s") && (!now || offHeard >= 3) ? "acc" : "";
+  if(!kind) return;
+  const el = document.createElement("div"); el.className = "tr-bub offer"; el.setAttribute("role", "status");
+  const draw = () => { const T = PT_TXT[LANG] || PT_TXT.es, tu = kind === "tuto";
+    el.innerHTML = `<img src="img/ui/evo.png" alt=""><div class="bt"><b>${tu ? T.offT : T.accT}</b><p>${tu ? T.offP : T.accP}</p>
+      <div class="bf"><button class="sk" data-offno>${T.no}</button><button class="nx" data-offyes>${tu ? T.seeT : T.acc}</button></div></div>`; };
+  draw(); document.body.append(el); LANG_HOOKS.add(draw);
+  flag(sessionStorage, kind === "tuto" ? "evoala-tuto-s" : "evoala-acc-s", 1);
+  el.addEventListener("click", e => {
+    const yes = e.target.closest("[data-offyes]"); if(!yes && !e.target.closest("[data-offno]")) return;
+    LANG_HOOKS.delete(draw); closeOffer();
+    if(kind === "tuto"){ flag(localStorage, "evoala-tuto", 1); if(yes) openTuto(1); }
+    else if(yes){ try{ sessionStorage.setItem("evoala-after", location.hash.slice(1)); }catch(e){} location.hash = "cuenta"; }
+  });
 }
 function route(){
   const h = location.hash.slice(1);
-  if(maybeTuto(h)) return;
   delete app.dataset.list; PVIEW = null; if(QPLAY) stopQueue(); closeSheet();
   let m;
   let where = "home";
@@ -1468,6 +1484,7 @@ function route(){
   nav.innerHTML = where === "hub" || where === "onb" ? "" : navbar(where);
   initCats(); scrollTo(0,0); preload();
   if(ptPending && h === "s0t0"){ ptPending = false; setTimeout(pageTuto, 500); }
+  maybeOffer(h);
   if(where === "hub" && document.querySelector(".feat")) tour("hub");
   else if(h === "guia") setTimeout(() => tour("guia"), 500);
 }
